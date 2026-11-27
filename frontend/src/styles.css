@@ -1,0 +1,110 @@
+/* Global Styles pour 9arrabi */
+
+html, body {
+  background-color: #f0f4f8 !important;
+  color: #1e293b;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* ===========================
+   NAVBAR
+   =========================== */
+.main-navbar {
+  background: linear-gradient(90deg, #0a1628 0%, #0d2347 50%, #0a1628 100%) !important;
+  padding: 0 0;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  height: 62px;
+}
+
+.main-navbar .container {
+  height: 62px;
+}
+
+.brand-logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 8px rgba(14, 165, 233, 0.4);
+}
+
+.brand-title {
+  color: #ffffff !important;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.brand-arabic {
+  color: #38bdf8 !important;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.nav-link-custom {
+  color: #94a3b8 !important;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  letter-spacing: 0.1px;
+}
+
+.nav-link-custom:hover {
+  color: #e2e8f0 !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.nav-link-custom.active {
+  background-color: rgba(14, 165, 233, 0.18) !important;
+  color: #38bdf8 !important;
+  border: 1px solid rgba(56, 189, 248, 0.3) !important;
+}
+
+.nav-link-proposer {
+  background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.35);
+  padding: 8px 18px;
+}
+
+.nav-link-proposer:hover {
+  background: linear-gradient(135deg, #38bdf8, #0ea5e9) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.5);
+  transform: translateY(-1px);
+}
+
+.nav-link-proposer.active {
+  background: linear-gradient(135deg, #0369a1, #0284c7) !important;
+  color: #ffffff !important;
+  border: none !important;
+}

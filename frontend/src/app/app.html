@@ -1,0 +1,630 @@
+<div class="app-wrapper">
+  <!-- Navbar principale sombre (fidèle à la maquette) -->
+  <header class="main-navbar">
+    <div class="container d-flex align-items-center justify-content-between">
+      <!-- Logo 9arrabi + قرابي -->
+      <a href="javascript:void(0)" class="d-flex align-items-center gap-2 text-decoration-none" (click)="activeNav = 'services'">
+        <div class="brand-icon">
+          <i class="fa-solid fa-wrench"></i>
+        </div>
+        <span class="brand-title">9arrabi</span>
+        <span class="brand-arabic">قرابي</span>
+      </a>
+
+      <!-- Menu Navigation -->
+      <nav class="d-flex align-items-center gap-2">
+        <button
+          type="button"
+          class="nav-link-custom"
+          [class.active]="activeNav === 'services'"
+          (click)="activeNav = 'services'"
+        >
+          <i class="fa-solid fa-wrench"></i> Services
+        </button>
+
+        <button
+          type="button"
+          class="nav-link-custom"
+          [class.active]="activeNav === 'mes-prestations'"
+          (click)="activeNav = 'mes-prestations'"
+        >
+          <i class="fa-solid fa-briefcase"></i> Mes Prestations
+        </button>
+
+        <button
+          type="button"
+          class="nav-link-custom nav-link-proposer"
+          [class.active]="activeNav === 'proposer'"
+          (click)="openNewService()"
+        >
+          <i class="fa-solid fa-plus"></i> Proposer
+        </button>
+
+        <button
+          type="button"
+          class="nav-link-custom"
+          [class.active]="activeNav === 'devis'"
+          (click)="openAllDevis()"
+        >
+          <i class="fa-regular fa-file-lines"></i> Devis
+        </button>
+
+        <button
+          type="button"
+          class="nav-link-custom"
+          [class.active]="activeNav === 'dashboard'"
+          (click)="activeNav = 'dashboard'; loadStats()"
+        >
+          <i class="fa-solid fa-chart-pie"></i> Dashboard & Revenus
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Notification Toast -->
+  <div *ngIf="toastMessage" class="toast-custom alert" [ngClass]="'alert-' + toastType" role="alert">
+    <i class="fa-solid me-2" [ngClass]="toastType === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+    {{ toastMessage }}
+  </div>
+
+  <main class="container my-4">
+    <!-- ========================================================================= -->
+    <!--                          1. CATALOGUE DES SERVICES                        -->
+    <!-- ========================================================================= -->
+    <div *ngIf="activeNav === 'services'">
+      <!-- En-tête de page (Image 1) -->
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <h2 class="page-title mb-1 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-wrench text-muted fs-4"></i> Catalogue des Services
+          </h2>
+          <div class="page-subtitle">
+            Trouvez un prestataire qualifié près de chez vous pour vos besoins du quotidien.
+          </div>
+        </div>
+
+        <button class="btn btn-primary-custom" (click)="openNewService()">
+          + Devenir Prestataire / Proposer
+        </button>
+      </div>
+
+      <!-- Filtres & Recherche (Image 1) -->
+      <div class="card border-0 shadow-sm p-4 mb-4 rounded-3 bg-white">
+        <div class="row g-3 align-items-end">
+          <!-- Recherche par mot-clé -->
+          <div class="col-md-3">
+            <label class="form-label small fw-bold text-muted mb-1">Recherche par mot-clé</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="ex: fuite, clim, peinture..."
+              [(ngModel)]="searchKeyword"
+              (keyup.enter)="onSearch()"
+            />
+          </div>
+
+          <!-- Filtre Catégorie -->
+          <div class="col-md-3">
+            <label class="form-label small fw-bold text-muted mb-1">Catégorie</label>
+            <select class="form-select" [(ngModel)]="filterCategorie" (change)="applyFilters()">
+              <option value="">Toutes les catégories</option>
+              <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+            </select>
+          </div>
+
+          <!-- Filtre Prix Max -->
+          <div class="col-md-2">
+            <label class="form-label small fw-bold text-muted mb-1">Prix max (DT)</label>
+            <input
+              type="number"
+              class="form-control"
+              placeholder="ex: 100"
+              [(ngModel)]="filterPrixMax"
+              (keyup.enter)="applyFilters()"
+            />
+          </div>
+
+          <!-- Boutons Filtrer, Réinitialiser et Trier -->
+          <div class="col-md-4 d-flex gap-2">
+            <button class="btn btn-primary-custom flex-grow-1" (click)="applyFilters()">
+              <i class="fa-solid fa-filter me-1"></i> Filtrer
+            </button>
+            <button class="btn btn-outline-secondary" (click)="resetFilters()" title="Réinitialiser">
+              <i class="fa-solid fa-xmark me-1"></i> Réinitialiser
+            </button>
+            <button class="btn btn-outline-primary" (click)="toggleSort()" title="Inverser le tri par prix">
+              <i class="fa-solid" [ngClass]="sortDirection === 'asc' ? 'fa-arrow-down-1-9' : 'fa-arrow-up-9-1'"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spinner -->
+      <div *ngIf="loading" class="spinner-wrap">
+        <div class="spinner-border text-primary" role="status"></div>
+      </div>
+
+      <!-- Empty state -->
+      <div *ngIf="!loading && services.length === 0" class="empty-state">
+        <i class="fa-solid fa-magnifying-glass d-block"></i>
+        <p>Aucun service trouvé. Essayez d'autres filtres.</p>
+      </div>
+
+      <!-- Grille de Cartes Services -->
+      <div class="row g-4" *ngIf="!loading && services.length > 0">
+        <div class="col-md-6 col-lg-4" *ngFor="let s of services">
+          <div class="custom-card p-4 h-100 d-flex flex-column">
+            <!-- Catégorie badge bleu ciel en haut à gauche -->
+            <div class="mb-2">
+              <span class="badge-service-cat">{{ s.categorie || 'SERVICE' }}</span>
+            </div>
+
+            <!-- Titre & Description -->
+            <h5 class="service-title">{{ s.nom }}</h5>
+            <p class="service-desc flex-grow-1">{{ s.description }}</p>
+
+            <!-- Tarif jaune & Durée -->
+            <div class="d-flex align-items-center gap-3 mb-4">
+              <span class="price-pill-yellow">
+                <i class="fa-solid fa-sack-dollar text-warning"></i> {{ s.prix ?? 0 }} DT
+              </span>
+              <span class="duration-text">
+                <i class="fa-regular fa-clock"></i> {{ s.duree ?? 1 }} h
+              </span>
+            </div>
+
+            <!-- Bouton bleu plein : Consulter & Demander Devis -->
+            <button class="btn-card-action" (click)="openNewDevisModal(s)">
+              Consulter & Demander Devis →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!--                     2. MES PRESTATIONS (IMAGE 3)                          -->
+    <!-- ========================================================================= -->
+    <div *ngIf="activeNav === 'mes-prestations'">
+      <!-- Bannière sombre Espace Prestataire (Image 3) -->
+      <div class="prestataire-banner mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div>
+            <div class="prestataire-badge mb-2">
+              <i class="fa-solid fa-briefcase"></i> ESPACE PRESTATAIRE
+            </div>
+            <h2 class="fw-bold mb-1">Mes Prestations de Services</h2>
+            <p class="text-white-50 mb-0">
+              Gérez vos offres de services, mettez à jour vos tarifs et suivez les demandes de devis.
+            </p>
+          </div>
+
+          <button class="btn btn-yellow" (click)="openNewService()">
+            + Ajouter un nouveau service
+          </button>
+        </div>
+      </div>
+
+      <!-- Cartes Prestataire avec "Actif" et les 3 boutons (Image 3) -->
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4" *ngFor="let s of services">
+          <div class="custom-card p-4 h-100 d-flex flex-column">
+            <!-- En-tête : Catégorie à gauche, "Actif" à droite -->
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge-service-cat">{{ s.categorie }}</span>
+              <span class="badge-actif">Actif</span>
+            </div>
+
+            <!-- Titre & Description -->
+            <h5 class="service-title">{{ s.nom }}</h5>
+            <p class="service-desc flex-grow-1">{{ s.description }}</p>
+
+            <!-- Box Tarif & Durée estimée -->
+            <div class="prestataire-info-box d-flex justify-content-between">
+              <div>
+                <div class="info-label">TARIF</div>
+                <div class="info-val">{{ s.prix }} DT</div>
+              </div>
+              <div class="text-end">
+                <div class="info-label">DURÉE ESTIMÉE</div>
+                <div class="info-val">{{ s.duree }} h</div>
+              </div>
+            </div>
+
+            <!-- 3 Boutons d'action -->
+            <div class="d-flex gap-2">
+              <button
+                class="btn btn-sm btn-action-view flex-grow-1"
+                (click)="viewDevisForService(s)"
+              >
+                <i class="fa-solid fa-eye me-1"></i> Voir détails & devis
+              </button>
+              <button
+                class="btn btn-sm btn-action-edit"
+                (click)="editService(s)"
+              >
+                <i class="fa-solid fa-pen me-1"></i> Modifier
+              </button>
+              <button
+                class="btn btn-sm btn-action-delete"
+                (click)="deleteService(s.idServicePrestation)"
+              >
+                <i class="fa-solid fa-trash me-1"></i> Supprimer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!--                     3. PROPOSER / MODIFIER UN SERVICE (IMAGE 4)           -->
+    <!-- ========================================================================= -->
+    <div *ngIf="activeNav === 'proposer'">
+      <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+          <div class="card border-0 shadow-sm p-4 p-md-5 rounded-4 bg-white">
+            <h3 class="fw-bold text-dark d-flex align-items-center gap-2 mb-1" style="color: #4f46e5 !important;">
+              <i class="fa-solid" [ngClass]="isEditMode ? 'fa-pen-to-square' : 'fa-plus'"></i>
+              <span>{{ isEditMode ? 'Modifier la prestation' : 'Proposer un service' }}</span>
+            </h3>
+            <p class="text-muted small mb-4">
+              {{ isEditMode ? 'Mettez à jour les informations et tarifs de votre prestation existante.' : 'Décrivez votre prestation pour que les clients vous trouvent.' }}
+            </p>
+
+            <form (ngSubmit)="saveService()">
+              <div class="mb-3">
+                <label class="form-label small fw-bold text-dark">Nom du service *</label>
+                <input
+                  type="text"
+                  class="form-control py-2"
+                  placeholder="ex: Réparation de plomberie"
+                  [(ngModel)]="newService.nom"
+                  name="serviceNom"
+                  required
+                />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label small fw-bold text-dark">Catégorie *</label>
+                <select class="form-select py-2" [(ngModel)]="newService.categorie" name="serviceCat" required>
+                  <option value="">-- Choisissez une catégorie --</option>
+                  <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label small fw-bold text-dark">Description *</label>
+                <textarea
+                  class="form-control"
+                  rows="4"
+                  placeholder="Décrivez votre service, vos compétences, vos interventions..."
+                  [(ngModel)]="newService.description"
+                  name="serviceDesc"
+                  required
+                ></textarea>
+              </div>
+
+              <div class="row mb-4">
+                <div class="col-6">
+                  <label class="form-label small fw-bold text-dark">Tarif indicatif (DT) *</label>
+                  <div class="input-group">
+                    <input
+                      type="number"
+                      class="form-control py-2"
+                      placeholder="ex: 50"
+                      [(ngModel)]="newService.prix"
+                      name="servicePrix"
+                      required
+                    />
+                    <span class="input-group-text bg-light text-muted fw-bold">DT</span>
+                  </div>
+                </div>
+
+                <div class="col-6">
+                  <label class="form-label small fw-bold text-dark">Durée estimée (heures)</label>
+                  <input
+                    type="number"
+                    class="form-control py-2"
+                    placeholder="ex: 2"
+                    [(ngModel)]="newService.duree"
+                    name="serviceDuree"
+                  />
+                </div>
+              </div>
+
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-light flex-grow-1" (click)="activeNav = 'mes-prestations'">
+                  Annuler
+                </button>
+                <button type="submit" class="btn btn-primary-custom flex-grow-1 py-2" [disabled]="isSubmitting">
+                  {{ isSubmitting ? 'Enregistrement...' : (isEditMode ? 'Enregistrer les modifications' : 'Publier le service') }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!--                     4. GESTION DES DEVIS (IMAGE 2)                        -->
+    <!-- ========================================================================= -->
+    <div *ngIf="activeNav === 'devis'">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2 class="page-title mb-0 d-flex align-items-center gap-2">
+          <i class="fa-regular fa-clipboard text-warning"></i>
+          <span>{{ selectedServiceFilter ? 'Devis pour : ' + selectedServiceFilter.nom : 'Gestion des devis' }}</span>
+        </h2>
+
+        <button *ngIf="selectedServiceFilter" class="btn btn-outline-primary btn-sm fw-bold px-3 rounded-pill" (click)="openAllDevis()">
+          <i class="fa-solid fa-rotate-left me-1"></i> Voir tous les devis
+        </button>
+      </div>
+
+      <!-- Filtres en pilules (Exactement comme Image 2) -->
+      <div class="d-flex align-items-center gap-2 mb-4 flex-wrap">
+        <button
+          type="button"
+          class="filter-pill"
+          [class.active-all]="selectedDevisStatut === 'TOUS'"
+          (click)="filterDevisByStatut('TOUS')"
+        >
+          Tous les devis
+        </button>
+
+        <button
+          type="button"
+          class="filter-pill"
+          [class.active-attente]="selectedDevisStatut === 'EN_ATTENTE'"
+          (click)="filterDevisByStatut('EN_ATTENTE')"
+        >
+          ⏳ En attente
+        </button>
+
+        <button
+          type="button"
+          class="filter-pill"
+          [class.active-accepte]="selectedDevisStatut === 'ACCEPTE'"
+          (click)="filterDevisByStatut('ACCEPTE')"
+        >
+          ✔ Acceptés
+        </button>
+
+        <button
+          type="button"
+          class="filter-pill"
+          [class.active-annule]="selectedDevisStatut === 'REFUSE'"
+          (click)="filterDevisByStatut('REFUSE')"
+        >
+          ✖ Refusés
+        </button>
+
+        <button
+          type="button"
+          class="filter-pill"
+          [class.active-annule]="selectedDevisStatut === 'ANNULE'"
+          (click)="filterDevisByStatut('ANNULE')"
+        >
+          🚫 Annulés
+        </button>
+      </div>
+
+      <!-- Tableau bleu des devis (Image 2) -->
+      <div class="devis-table-card">
+        <div class="table-responsive">
+          <table class="table devis-table mb-0 align-middle">
+            <thead>
+              <tr>
+                <th style="width: 50px;">#</th>
+                <th>Service</th>
+                <th>Prix proposé</th>
+                <th>Date souhaitée</th>
+                <th>Conditions</th>
+                <th>Statut</th>
+                <th class="text-center" style="width: 140px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="devisList.length === 0">
+                <td colspan="7" class="text-center py-5">
+                  <div class="empty-state" style="padding: 20px 0;">
+                    <i class="fa-regular fa-folder-open d-block" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    <p class="text-muted fw-semibold mt-2 mb-0">Aucun devis disponible pour ce filtre.</p>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngFor="let d of devisList">
+                <td class="text-muted fw-bold">{{ d.idDevis }}</td>
+                <td>
+                  <a href="javascript:void(0)" class="fw-bold text-decoration-none" style="color: #0284c7;">
+                    {{ d.servicePrestation?.nom || 'Prestation générale' }}
+                  </a>
+                </td>
+                <td class="fw-bold text-dark">{{ d.prixPropose }} DT</td>
+                <td class="text-muted">{{ d.date }}</td>
+                <td class="text-muted">{{ d.condition || d.description }}</td>
+                <td>
+                  <span
+                    class="status-badge-custom"
+                    [ngClass]="{
+                      'status-badge-attente': d.statut === 'EN_ATTENTE',
+                      'status-badge-accepte': d.statut === 'ACCEPTE',
+                      'status-badge-annule': d.statut === 'ANNULE',
+                      'status-badge-refuse': d.statut === 'REFUSE'
+                    }"
+                  >
+                    <span *ngIf="d.statut === 'EN_ATTENTE'">⏳ En attente</span>
+                    <span *ngIf="d.statut === 'ACCEPTE'">✔ Accepté</span>
+                    <span *ngIf="d.statut === 'ANNULE'">🚫 Annulé</span>
+                    <span *ngIf="d.statut === 'REFUSE'">✖ Refusé</span>
+                  </span>
+                </td>
+                <td class="text-center">
+                  <!-- Actions : Accepter (vert), Refuser (rouge), Supprimer (poubelle) -->
+                  <div class="d-flex justify-content-center align-items-center gap-2">
+                    <button
+                      *ngIf="d.statut === 'EN_ATTENTE'"
+                      class="btn btn-sm btn-outline-success p-1 rounded-2"
+                      (click)="accepterDevis(d.idDevis)"
+                      title="Accepter le devis"
+                      style="line-height: 1;"
+                    >
+                      <i class="fa-regular fa-square-check fs-6"></i>
+                    </button>
+                    <button
+                      *ngIf="d.statut === 'EN_ATTENTE'"
+                      class="btn btn-sm btn-outline-danger p-1 rounded-circle"
+                      (click)="annulerDevis(d.idDevis)"
+                      title="Refuser / Annuler"
+                      style="width: 28px; height: 28px;"
+                    >
+                      <i class="fa-solid fa-ban fs-7"></i>
+                    </button>
+                    <button
+                      class="btn btn-sm text-muted p-1"
+                      (click)="deleteDevis(d.idDevis)"
+                      title="Supprimer définitivement"
+                    >
+                      <i class="fa-regular fa-trash-can fs-6"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!--            5. DASHBOARD & STATISTIQUES (FONCTIONNALITES AVANCEES)         -->
+    <!-- ========================================================================= -->
+    <div *ngIf="activeNav === 'dashboard'">
+      <div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
+        <h3 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-chart-pie text-primary"></i> Indicateurs & Chiffre d'Affaires
+        </h3>
+        <p class="text-muted small mb-4">
+          Statistiques calculées en direct avec les requêtes JPQL (<code>&#64;Query</code>) et mots-clés Spring Data JPA :
+        </p>
+
+        <!-- Sélecteur de service -->
+        <div class="row align-items-center mb-4">
+          <div class="col-md-6">
+            <label class="form-label fw-bold text-dark">Choisir une prestation :</label>
+            <select
+              class="form-select form-select-lg"
+              [(ngModel)]="selectedServiceForStats"
+              (change)="onSelectStatsService()"
+            >
+              <option *ngFor="let s of services" [value]="s.idServicePrestation">
+                {{ s.nom }} — {{ s.categorie }} (ID: {{ s.idServicePrestation }})
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Cartes KPIs Financiers -->
+        <div class="row g-4" *ngIf="selectedServiceForStats">
+          <div class="col-md-5">
+            <div class="kpi-card text-white shadow" style="background: linear-gradient(135deg, #0d2347 0%, #0a1628 100%);">
+              <div class="small text-uppercase fw-semibold" style="color: #7dd3fc; letter-spacing: 1px;">Chiffre d'Affaires Réalisé</div>
+              <div class="display-5 fw-bold my-2">{{ chiffreAffaires ?? 0 }} <span class="fs-4">DT</span></div>
+              <small style="color: #64748b;">Requête JPQL &#64;Query: SUM(prixPropose) WHERE statut='ACCEPTE'</small>
+            </div>
+          </div>
+
+          <div class="col-md-7">
+            <div class="card border-0 p-4 rounded-4 bg-white h-100 shadow-sm" style="border: 1px solid #e2e8f0 !important;">
+              <h6 class="fw-bold text-dark mb-3">Répartition des demandes reçues :</h6>
+              <div class="row g-3 text-center">
+                <div class="col-4">
+                  <div class="kpi-card bg-white border" style="border-color: #fde047 !important;">
+                    <div class="text-warning fs-2 fw-bold">{{ countEnAttente }}</div>
+                    <div class="text-muted small fw-semibold mt-1">En attente</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="kpi-card bg-white border" style="border-color: #86efac !important;">
+                    <div class="text-success fs-2 fw-bold">{{ countAccepte }}</div>
+                    <div class="text-muted small fw-semibold mt-1">Acceptés</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="kpi-card bg-white border" style="border-color: #fca5a5 !important;">
+                    <div class="text-danger fs-2 fw-bold">{{ countAnnule }}</div>
+                    <div class="text-muted small fw-semibold mt-1">Refusés / Annulés</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Demande de Devis Client -->
+  <div class="modal-overlay" *ngIf="showDevisModal">
+    <div class="modal-content-custom">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <h5 class="fw-bold mb-1 text-dark">Demander un devis</h5>
+          <span class="badge" style="background: #dbeafe; color: #1d4ed8; font-weight: 700; font-size: 0.82rem;">{{ selectedServiceForDevis?.nom }}</span>
+        </div>
+        <button type="button" class="btn-close" (click)="showDevisModal = false"></button>
+      </div>
+
+      <form (ngSubmit)="saveDevis()">
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-dark">Description de votre besoin</label>
+          <textarea
+            class="form-control"
+            rows="3"
+            [(ngModel)]="newDevis.description"
+            name="modalDevisDesc"
+            required
+            placeholder="Décrivez votre problème ou demande..."
+          ></textarea>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-bold text-dark">Prix proposé (DT)</label>
+            <input type="number" class="form-control" [(ngModel)]="newDevis.prixPropose" name="modalDevisPrix" required />
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-bold text-dark">Date souhaitée</label>
+            <input type="date" class="form-control" [(ngModel)]="newDevis.date" name="modalDevisDate" />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-dark">Conditions particulières (optionnel)</label>
+          <input
+            type="text"
+            class="form-control"
+            [(ngModel)]="newDevis.condition"
+            name="modalDevisCond"
+            placeholder="ex: Urgent, le matin uniquement..."
+          />
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 pt-2">
+          <button type="button" class="btn btn-light" (click)="showDevisModal = false">Annuler</button>
+          <button type="submit" class="btn btn-primary-custom" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Envoi en cours...' : 'Envoyer ma demande' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer style="background: #0a1628; color: #64748b; text-align: center; padding: 20px 0; margin-top: 40px; font-size: 0.85rem;">
+    <div class="container">
+      <span style="color: #94a3b8;">9arrabi</span> — Microservice Prestation · Angular 22 + Spring Boot
+    </div>
+  </footer>
+</div>
