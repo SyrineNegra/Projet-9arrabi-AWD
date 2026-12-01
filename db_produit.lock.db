@@ -1,0 +1,6 @@
+#FileLock
+#Tue Dec 01 14:42:10 CET 2026
+hostName=host.docker.internal
+id=1a231d76947ab5756617e89e727bdb530c567dc47e6
+method=file
+server=192.168.100.252\:10395
