@@ -1,6 +1,7 @@
 package tn.esprit.spring.produit.web.controller.dto;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.web.bind.annotation.RequestBody;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -25,6 +26,7 @@ public class ProduitController
 
     @GetMapping("/listeProduit")
     @Operation(description="Cette méthode récupère la liste des produits.")
+    @ApiResponse(responseCode = "200", description = "Liste des produits")
     public List<Produit> listerProduits()
     {
         return produitService.listerProduits();

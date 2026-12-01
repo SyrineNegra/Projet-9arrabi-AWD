@@ -20,12 +20,6 @@ public class CommandeController
     @Operation(description="Cette méthode ajoute une commande dans la BD")
     public Commande ajouterCommande(@Valid @RequestBody Commande s)
     {
-        System.out.println("=== DEBUG COMMANDE ===");
-        System.out.println("date           = " + s.getDate());
-        System.out.println("status         = " + s.getStatus());
-        System.out.println("total          = " + s.getTotal());
-        System.out.println("fraisLivraison = " + s.getFraisLivraison());
-        System.out.println("produit        = " + s.getProduit());
         return CommandeService.ajouterCommande(s);
     }
 

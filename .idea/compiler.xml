@@ -8,8 +8,9 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="eureka" />
+        <module name="gateway" />
       </profile>
-      <profile name="Annotation profile for produit" enabled="true">
+      <profile name="Annotation profile for reservation" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -31,6 +32,7 @@
       <module name="eureka" options="-parameters" />
       <module name="evenement" options="-parameters" />
       <module name="forum" options="-parameters" />
+      <module name="gateway" options="-parameters" />
       <module name="localisation" options="-parameters" />
       <module name="prestation" options="-parameters" />
       <module name="produit" options="-parameters" />
