@@ -63,9 +63,22 @@ public class CodePromoController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PostMapping("/utiliser/{code}")
+    public ResponseEntity<CodePromo> utiliserCode(@PathVariable String code) {
+        try {
+            return codePromoService.utiliserCode(code)
+                    .map(ResponseEntity::ok)
+                    .orElse(ResponseEntity.notFound().build());
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimerCodePromo(@PathVariable Long id) {
-        codePromoService.supprimerCodePromo(id);
+        if (!codePromoService.supprimerCodePromo(id)) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.noContent().build();
     }
 }

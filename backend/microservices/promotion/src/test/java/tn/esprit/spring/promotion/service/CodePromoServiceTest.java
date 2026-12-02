@@ -96,4 +96,39 @@ class CodePromoServiceTest {
         assertTrue(hasQuota.isPresent());
         assertTrue(hasQuota.get());
     }
+
+    @Test
+    void utiliserCode_decrementeQuotaEtPasseEpuiseAZero() {
+        Promotion promo = new Promotion();
+        promo.setStatut(StatutPromotion.ACTIVE);
+
+        CodePromo code = new CodePromo();
+        code.setCode("PROMO-111");
+        code.setQuota(1);
+        code.setStatus(StatutCodePromo.ACTIF);
+        code.setDateExpiration(LocalDate.now().plusDays(3));
+        code.setPromotion(promo);
+
+        when(codePromoRepository.findByCode("PROMO-111")).thenReturn(Optional.of(code));
+        when(codePromoRepository.save(any(CodePromo.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Optional<CodePromo> result = codePromoService.utiliserCode("PROMO-111");
+        assertTrue(result.isPresent());
+        assertEquals(0, result.get().getQuota());
+        assertEquals(StatutCodePromo.EPUISE, result.get().getStatus());
+    }
+
+    @Test
+    void utiliserCode_expire_passeStatutExpireEtLanceException() {
+        CodePromo code = new CodePromo();
+        code.setCode("PROMO-OLD");
+        code.setStatus(StatutCodePromo.ACTIF);
+        code.setDateExpiration(LocalDate.now().minusDays(1));
+
+        when(codePromoRepository.findByCode("PROMO-OLD")).thenReturn(Optional.of(code));
+        when(codePromoRepository.save(any(CodePromo.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertThrows(IllegalStateException.class, () -> codePromoService.utiliserCode("PROMO-OLD"));
+        assertEquals(StatutCodePromo.EXPIRE, code.getStatus());
+    }
 }

@@ -83,4 +83,30 @@ class PromotionServiceTest {
         assertTrue(valid.isPresent());
         assertTrue(valid.get());
     }
+
+    @Test
+    void creerPromotion_pourcentageSuperieurA100_lanceException() {
+        Promotion promo = new Promotion();
+        promo.setTitre("Promo excessive");
+        promo.setTypeReduction(TypeReduction.POURCENTAGE);
+        promo.setValeur(120.0);
+
+        assertThrows(IllegalArgumentException.class, () -> promotionService.creerPromotion(promo));
+    }
+
+    @Test
+    void modifierPromotion_datesInvalides_lanceException() {
+        Promotion details = new Promotion();
+        details.setTitre("Promo modifiée");
+        details.setDateDebut(LocalDate.now().plusDays(5));
+        details.setDateFin(LocalDate.now());
+
+        assertThrows(IllegalArgumentException.class, () -> promotionService.modifierPromotion(1L, details));
+    }
+
+    @Test
+    void supprimerPromotion_inexistante_retourneFalse() {
+        when(promotionRepository.existsById(99L)).thenReturn(false);
+        assertFalse(promotionService.supprimerPromotion(99L));
+    }
 }

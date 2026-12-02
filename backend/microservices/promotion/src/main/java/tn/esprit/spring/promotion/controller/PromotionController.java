@@ -40,14 +40,20 @@ public class PromotionController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Promotion> modifierPromotion(@PathVariable Long id, @RequestBody Promotion promotion) {
-        return promotionService.modifierPromotion(id, promotion)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        try {
+            return promotionService.modifierPromotion(id, promotion)
+                    .map(ResponseEntity::ok)
+                    .orElse(ResponseEntity.notFound().build());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimerPromotion(@PathVariable Long id) {
-        promotionService.supprimerPromotion(id);
+        if (!promotionService.supprimerPromotion(id)) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.noContent().build();
     }
 
