@@ -28,6 +28,8 @@ public class Promotion {
     @Enumerated(EnumType.STRING)
     private TypeReduction typeReduction;
 
+    private Double valeur;
+
     private LocalDate dateDebut;
 
     private LocalDate dateFin;

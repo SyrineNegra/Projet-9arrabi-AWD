@@ -2,6 +2,7 @@ package tn.esprit.spring.promotion.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.spring.promotion.entity.CodePromo;
 import tn.esprit.spring.promotion.entity.Promotion;
 import tn.esprit.spring.promotion.entity.StatutCodePromo;
@@ -87,7 +88,45 @@ public class CodePromoService {
                 .map(codePromo -> codePromo.getQuota() != null && codePromo.getQuota() > 0);
     }
 
-    public void supprimerCodePromo(Long id) {
+    @Transactional
+    public Optional<CodePromo> utiliserCode(String code) {
+        Optional<CodePromo> codePromoOpt = codePromoRepository.findByCode(code);
+        if (codePromoOpt.isEmpty()) {
+            return Optional.empty();
+        }
+        CodePromo codePromo = codePromoOpt.get();
+
+        if (codePromo.getDateExpiration() != null && LocalDate.now().isAfter(codePromo.getDateExpiration())) {
+            codePromo.setStatus(StatutCodePromo.EXPIRE);
+            codePromoRepository.save(codePromo);
+            throw new IllegalStateException("Le code promo est expiré.");
+        }
+        if (codePromo.getStatus() != StatutCodePromo.ACTIF) {
+            throw new IllegalStateException("Le code promo n'est pas actif.");
+        }
+        Promotion promotion = codePromo.getPromotion();
+        if (promotion != null && promotion.getStatut() != StatutPromotion.ACTIVE) {
+            throw new IllegalStateException("La promotion associée n'est pas active.");
+        }
+        if (codePromo.getQuota() != null) {
+            if (codePromo.getQuota() <= 0) {
+                codePromo.setStatus(StatutCodePromo.EPUISE);
+                codePromoRepository.save(codePromo);
+                throw new IllegalStateException("Le quota du code promo est épuisé.");
+            }
+            codePromo.setQuota(codePromo.getQuota() - 1);
+            if (codePromo.getQuota() == 0) {
+                codePromo.setStatus(StatutCodePromo.EPUISE);
+            }
+        }
+        return Optional.of(codePromoRepository.save(codePromo));
+    }
+
+    public boolean supprimerCodePromo(Long id) {
+        if (!codePromoRepository.existsById(id)) {
+            return false;
+        }
         codePromoRepository.deleteById(id);
+        return true;
     }
 }
