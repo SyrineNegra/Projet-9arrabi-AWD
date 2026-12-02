@@ -25,7 +25,9 @@ public class GatewayApplication {
                 .route("forum", r -> r.path("/forum/**").uri("lb://forum"))
                 .route("localisation", r -> r.path("/localisation/**").uri("lb://localisation"))
                 .route("prestation", r -> r.path("/prestation/**").uri("lb://prestation"))
-                .route("promotion", r -> r.path("/promotion/**").uri("lb://promotion"))
+                .route("promotion", r -> r.path("/promotion/**")
+                        .filters(f -> f.stripPrefix(1))
+                        .uri("lb://promotion"))
                 .route("reservation", r -> r.path("/reservation/**").uri("lb://reservation"))
                 .build();
 
