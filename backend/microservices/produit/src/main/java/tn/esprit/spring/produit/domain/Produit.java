@@ -31,9 +31,7 @@ public class Produit {
     @Column(nullable=false, length=30)
     @NotBlank
     private String categorie;
-    /*
     @OneToMany(mappedBy="produit")
     @JsonIgnore
-    List<Commande> commande;
-     */
+    List<Commande> commandes;
 }

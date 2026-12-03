@@ -8,6 +8,7 @@ public interface iCommandeService
 {
     Commande ajouterCommande(Commande c);
     List<Commande> listerCommandes();
+    Commande recupererCommande(Long id);
     Commande modifierCommande(Commande c, Long id);
     void supprimerCommande(Long id);
 

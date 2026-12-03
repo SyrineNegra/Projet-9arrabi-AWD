@@ -28,13 +28,13 @@ public class DevisRestController {
     }
 
     @Operation(description = "Récupère un devis par son identifiant")
-    @GetMapping("/retrieve-devis/{devis-id}")
+    @GetMapping("/{devis-id}")
     public Devis retrieveDevis(@PathVariable("devis-id") Long idDevis) {
         return devisService.retrieveDevis(idDevis);
     }
 
     @Operation(description = "Crée un nouveau devis associé à un service par son ID")
-    @PostMapping("/add-devis/{service-id}")
+    @PostMapping("/{service-id}")
     public Devis addDevisToService(@PathVariable("service-id") Long idServicePrestation, @RequestBody Devis devis) {
         ServicePrestation sp = new ServicePrestation();
         sp.setIdServicePrestation(idServicePrestation);
@@ -43,19 +43,19 @@ public class DevisRestController {
     }
 
     @Operation(description = "Crée un nouveau devis (statut initialisé à EN_ATTENTE automatiquement)")
-    @PostMapping("/add-devis")
+    @PostMapping
     public Devis addDevis(@RequestBody Devis devis) {
         return devisService.addDevis(devis);
     }
 
     @Operation(description = "Met à jour un devis existant")
-    @PutMapping("/modify-devis")
+    @PutMapping
     public Devis modifyDevis(@RequestBody Devis devis) {
         return devisService.modifyDevis(devis);
     }
 
     @Operation(description = "Supprime un devis par son identifiant")
-    @DeleteMapping("/remove-devis/{devis-id}")
+    @DeleteMapping("{devis-id}")
     public void removeDevis(@PathVariable("devis-id") Long idDevis) {
         devisService.removeDevis(idDevis);
     }

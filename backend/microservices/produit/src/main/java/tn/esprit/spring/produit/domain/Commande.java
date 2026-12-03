@@ -29,6 +29,7 @@ public class Commande
     @Column(nullable = false)
     private float fraisLivraison;
 
-    @ManyToOne(optional = false)
+    @ManyToOne
+    @JoinColumn(name="produit_id")
     Produit produit;
 }

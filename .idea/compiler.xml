@@ -10,19 +10,6 @@
         <module name="eureka" />
         <module name="gateway" />
       </profile>
-      <profile name="Annotation profile for reservation" enabled="true">
-        <sourceOutputDir name="target/generated-sources/annotations" />
-        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
-        <outputRelativeToContentRoot value="true" />
-        <processorPath useClasspath="false">
-          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
-        </processorPath>
-        <module name="forum" />
-        <module name="produit" />
-        <module name="reservation" />
-        <module name="evenement" />
-        <module name="promotion" />
-      </profile>
       <profile name="Annotation profile for prestation" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
@@ -33,6 +20,19 @@
         </processorPath>
         <module name="prestation" />
         <module name="localisation" />
+      </profile>
+      <profile name="Annotation profile for produit" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
+        </processorPath>
+        <module name="forum" />
+        <module name="reservation" />
+        <module name="produit" />
+        <module name="evenement" />
+        <module name="promotion" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>

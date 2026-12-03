@@ -13,27 +13,36 @@ import java.util.List;
 @AllArgsConstructor
 public class CommandeServiceIMPL implements iCommandeService
 {
-    CommandeRepository CommandeRepository;
+    CommandeRepository commandeRepository;
     @Override
     public Commande ajouterCommande(Commande s) {
-        return CommandeRepository.save(s);
+        return commandeRepository.save(s);
     }
 
     @Override
     public List<Commande> listerCommandes() {
-        return (List<Commande>)CommandeRepository.findAll();
+        return (List<Commande>)commandeRepository.findAll();
+    }
+
+    @Override
+    public Commande recupererCommande(Long id) {
+        return commandeRepository.findById(id).orElse(null);
     }
 
     @Override
     public Commande modifierCommande(Commande p, Long id) {
-        Commande Commandeamodifier=CommandeRepository.findById(id).orElse(null);
-        return CommandeRepository.save(Commandeamodifier);
+        Commande commandeamodifier=commandeRepository.findById(id).orElse(null);
+        commandeamodifier.setDate(p.getDate());
+        commandeamodifier.setStatus(p.getStatus());
+        commandeamodifier.setTotal(p.getTotal());
+        commandeamodifier.setFraisLivraison(p.getFraisLivraison());
+        return commandeRepository.save(commandeamodifier);
     }
 
     @Override
     public void supprimerCommande(Long id)
     {
-        CommandeRepository.deleteById(id);
+        commandeRepository.deleteById(id);
 
     }
 }
