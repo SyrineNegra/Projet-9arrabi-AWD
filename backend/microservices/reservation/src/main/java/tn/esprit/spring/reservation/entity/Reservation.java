@@ -1,5 +1,6 @@
 package tn.esprit.spring.reservation.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -32,6 +33,7 @@ public class Reservation {
     @Column(name = "user_id")
     private Long userId;
 
+    @JsonIgnore
     @OneToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE, CascadeType.REFRESH})
     @JoinColumn(name = "creneau_id")
     private Creneau creneau;
