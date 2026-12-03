@@ -14,26 +14,26 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @CrossOrigin(origins = "*")
-@RequestMapping("/service-prestation")
+@RequestMapping("/service")
 public class ServicePrestationRestController {
 
     // Injection par constructeur (Ch5 — le contrôleur n'appelle jamais le repository directement)
     private final IServicePrestationService servicePrestationService;
 
     @Operation(description = "Récupère la liste de tous les services prestation disponibles")
-    @GetMapping("/retrieve-all-service-prestations")
+    @GetMapping
     public List<ServicePrestation> retrieveAllServicePrestations() {
         return servicePrestationService.retrieveAllServicePrestations();
     }
 
     @Operation(description = "Récupère un service prestation par son identifiant")
-    @GetMapping("/retrieve-service-prestation/{service-prestation-id}")
+    @GetMapping("/{service-prestation-id}")
     public ServicePrestation retrieveServicePrestation(@PathVariable("service-prestation-id") Long idServicePrestation) {
         return servicePrestationService.retrieveServicePrestation(idServicePrestation);
     }
 
     @Operation(description = "Crée un nouveau service prestation")
-    @PostMapping("/add-service-prestation")
+    @PostMapping
     public ServicePrestation addServicePrestation(@RequestBody ServicePrestation servicePrestation) {
         return servicePrestationService.addServicePrestation(servicePrestation);
     }
@@ -45,7 +45,7 @@ public class ServicePrestationRestController {
     }
 
     @Operation(description = "Supprime un service prestation par son identifiant")
-    @DeleteMapping("/remove-service-prestation/{service-prestation-id}")
+    @DeleteMapping("/{service-prestation-id}")
     public void removeServicePrestation(@PathVariable("service-prestation-id") Long idServicePrestation) {
         servicePrestationService.removeServicePrestation(idServicePrestation);
     }
