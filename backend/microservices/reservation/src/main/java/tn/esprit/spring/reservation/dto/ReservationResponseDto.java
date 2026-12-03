@@ -1,5 +1,6 @@
 package tn.esprit.spring.reservation.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -17,5 +18,6 @@ public class ReservationResponseDto {
     private String description;
     private Long serviceId;
     private Long userId;
+    @JsonIgnore
     private CreneauDto creneau;
 }

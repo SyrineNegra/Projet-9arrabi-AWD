@@ -12,7 +12,7 @@ import tn.esprit.spring.reservation.service.IReservationService;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/services")
+@RequestMapping("/service")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class ReservationController {

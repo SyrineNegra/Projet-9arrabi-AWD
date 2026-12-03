@@ -19,11 +19,20 @@
         </processorPath>
         <module name="forum" />
         <module name="produit" />
-        <module name="localisation" />
         <module name="reservation" />
-        <module name="prestation" />
         <module name="evenement" />
         <module name="promotion" />
+      </profile>
+      <profile name="Annotation profile for prestation" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
+        </processorPath>
+        <module name="prestation" />
+        <module name="localisation" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
