@@ -10,6 +10,17 @@
         <module name="eureka" />
         <module name="gateway" />
       </profile>
+      <profile name="Annotation profile for prestation" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
+        </processorPath>
+        <module name="prestation" />
+        <module name="localisation" />
+      </profile>
       <profile name="Annotation profile for reservation" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
@@ -17,15 +28,16 @@
         <processorPath useClasspath="false">
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
         </processorPath>
-        <module name="forum" />
-        <module name="produit" />
-        <module name="localisation" />
         <module name="reservation" />
-        <module name="prestation" />
+        <module name="produit" />
         <module name="evenement" />
         <module name="promotion" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="forum" target="17" />
+      <module name="localisation (1)" target="17" />
+    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
@@ -34,6 +46,7 @@
       <module name="forum" options="-parameters" />
       <module name="gateway" options="-parameters" />
       <module name="localisation" options="-parameters" />
+      <module name="localisation (1)" options="-parameters" />
       <module name="prestation" options="-parameters" />
       <module name="produit" options="-parameters" />
       <module name="promotion" options="-parameters" />
