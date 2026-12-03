@@ -28,11 +28,13 @@ public class PromotionService {
 
     public Promotion creerPromotion(Promotion promotion) {
         validerPromotion(promotion);
+        promotion.setId(null);
         if (promotion.getStatut() == null) {
             promotion.setStatut(StatutPromotion.ACTIVE);
         }
         if (promotion.getCodesPromo() != null) {
             for (CodePromo codePromo : promotion.getCodesPromo()) {
+                codePromo.setId(null);
                 codePromo.setPromotion(promotion);
             }
         }
