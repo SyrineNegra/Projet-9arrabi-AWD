@@ -10,7 +10,7 @@ import tn.esprit.spring.promotion.service.PromotionService;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/promotions")
+@RequestMapping("/api/promotion")
 @RequiredArgsConstructor
 public class PromotionController {
 
