@@ -19,7 +19,7 @@ import tn.esprit.spring.localisation.service.iLocalisationService;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/localisations")
+@RequestMapping("/localisation")
 @Tag(name = "Localisation", description = "CRUD des localisations")
 public class LocalisationController {
 
