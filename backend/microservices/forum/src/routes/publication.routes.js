@@ -5,11 +5,11 @@ const ctrl = require('../controllers/publicationController');
  * @openapi
  * /api/forum/publications:
  *   get:
- *     summary: Get all publications
- *     description: Returns the list of all publications.
+ *     summary: Liste des publications
+ *     description: Retourne toutes les publications.
  *     responses:
  *       200:
- *         description: List of publications retrieved
+ *         description: OK
  */
 router.get('/', ctrl.getAll);
 
@@ -17,8 +17,8 @@ router.get('/', ctrl.getAll);
  * @openapi
  * /api/forum/publications/{id}:
  *   get:
- *     summary: Get publication by ID
- *     description: Returns a single publication by its ID.
+ *     summary: Détails d'une publication
+ *     description: Retourne une publication par ID.
  *     parameters:
  *       - in: path
  *         name: id
@@ -27,9 +27,9 @@ router.get('/', ctrl.getAll);
  *           type: integer
  *     responses:
  *       200:
- *         description: Publication found
+ *         description: OK
  *       404:
- *         description: Publication not found
+ *         description: Introuvable
  */
 router.get('/:id', ctrl.getById);
 
@@ -37,8 +37,8 @@ router.get('/:id', ctrl.getById);
  * @openapi
  * /api/forum/publications:
  *   post:
- *     summary: Create publication
- *     description: Creates a new publication.
+ *     summary: Créer une publication
+ *     description: Ajoute une publication.
  *     requestBody:
  *       required: true
  *       content:
@@ -58,7 +58,7 @@ router.get('/:id', ctrl.getById);
  *                 type: integer
  *     responses:
  *       200:
- *         description: Publication created
+ *         description: Créée
  */
 router.post('/', ctrl.create);
 
@@ -66,8 +66,8 @@ router.post('/', ctrl.create);
  * @openapi
  * /api/forum/publications/{id}:
  *   put:
- *     summary: Update publication
- *     description: Updates an existing publication by ID.
+ *     summary: Modifier une publication
+ *     description: Met à jour une publication par ID.
  *     parameters:
  *       - in: path
  *         name: id
@@ -93,9 +93,9 @@ router.post('/', ctrl.create);
  *                 type: integer
  *     responses:
  *       200:
- *         description: Publication updated
+ *         description: Mis à jour
  *       404:
- *         description: Publication not found
+ *         description: Introuvable
  */
 router.put('/:id', ctrl.update);
 
@@ -103,8 +103,8 @@ router.put('/:id', ctrl.update);
  * @openapi
  * /api/forum/publications/{id}:
  *   delete:
- *     summary: Delete publication
- *     description: Deletes a publication by ID.
+ *     summary: Supprimer une publication
+ *     description: Supprime une publication par ID.
  *     parameters:
  *       - in: path
  *         name: id
@@ -113,9 +113,9 @@ router.put('/:id', ctrl.update);
  *           type: integer
  *     responses:
  *       200:
- *         description: Publication deleted
+ *         description: Supprimée
  *       404:
- *         description: Publication not found
+ *         description: Introuvable
  */
 router.delete('/:id', ctrl.remove);
 

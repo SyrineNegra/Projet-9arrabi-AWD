@@ -1,6 +1,8 @@
 package tn.esprit.spring.produit.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.servers.Server;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;

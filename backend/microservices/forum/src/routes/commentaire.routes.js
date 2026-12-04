@@ -5,8 +5,8 @@ const ctrl = require('../controllers/commentaireController');
  * @openapi
  * /api/forum/commentaire:
  *   get:
- *     summary: Get all commentaires
- *     description: Returns all commentaires, optionally filtered by publicationId.
+ *     summary: Liste des commentaires
+ *     description: Retourne les commentaires (filtre optionnel par publicationId).
  *     parameters:
  *       - in: query
  *         name: publicationId
@@ -14,7 +14,7 @@ const ctrl = require('../controllers/commentaireController');
  *           type: integer
  *     responses:
  *       200:
- *         description: List of commentaires retrieved
+ *         description: OK
  */
 router.get('/', ctrl.getAll);
 
@@ -22,8 +22,8 @@ router.get('/', ctrl.getAll);
  * @openapi
  * /api/forum/commentaire/{id}:
  *   get:
- *     summary: Get commentaire by ID
- *     description: Returns a single commentaire by its ID.
+ *     summary: Détails d'un commentaire
+ *     description: Retourne un commentaire par ID.
  *     parameters:
  *       - in: path
  *         name: id
@@ -32,9 +32,9 @@ router.get('/', ctrl.getAll);
  *           type: integer
  *     responses:
  *       200:
- *         description: Commentaire found
+ *         description: OK
  *       404:
- *         description: Commentaire not found
+ *         description: Introuvable
  */
 router.get('/:id', ctrl.getById);
 
@@ -42,8 +42,8 @@ router.get('/:id', ctrl.getById);
  * @openapi
  * /api/forum/commentaire:
  *   post:
- *     summary: Create commentaire
- *     description: Creates a new commentaire.
+ *     summary: Créer un commentaire
+ *     description: Ajoute un commentaire.
  *     requestBody:
  *       required: true
  *       content:
@@ -59,9 +59,9 @@ router.get('/:id', ctrl.getById);
  *                 type: integer
  *     responses:
  *       200:
- *         description: Commentaire created
+ *         description: Créé
  *       404:
- *         description: Publication not found
+ *         description: Publication introuvable
  */
 router.post('/', ctrl.create);
 
@@ -69,8 +69,8 @@ router.post('/', ctrl.create);
  * @openapi
  * /api/forum/commentaire/{id}:
  *   put:
- *     summary: Update commentaire
- *     description: Updates an existing commentaire by ID.
+ *     summary: Modifier un commentaire
+ *     description: Met à jour un commentaire par ID.
  *     parameters:
  *       - in: path
  *         name: id
@@ -90,9 +90,9 @@ router.post('/', ctrl.create);
  *                 type: string
  *     responses:
  *       200:
- *         description: Commentaire updated
+ *         description: Mis à jour
  *       404:
- *         description: Commentaire not found
+ *         description: Introuvable
  */
 router.put('/:id', ctrl.update);
 
@@ -100,8 +100,8 @@ router.put('/:id', ctrl.update);
  * @openapi
  * /api/forum/commentaire/{id}:
  *   delete:
- *     summary: Delete commentaire
- *     description: Deletes a commentaire by ID.
+ *     summary: Supprimer un commentaire
+ *     description: Supprime un commentaire par ID.
  *     parameters:
  *       - in: path
  *         name: id
@@ -110,9 +110,9 @@ router.put('/:id', ctrl.update);
  *           type: integer
  *     responses:
  *       200:
- *         description: Commentaire deleted
+ *         description: Supprimé
  *       404:
- *         description: Commentaire not found
+ *         description: Introuvable
  */
 router.delete('/:id', ctrl.remove);
 
