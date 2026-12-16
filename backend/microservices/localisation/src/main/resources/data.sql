@@ -1,0 +1,2 @@
+INSERT INTO localisation_crud (id, adresse, latitude, longitude) VALUES (1, 'Tunis, Tunisie', 36.8065, 10.1815) ON DUPLICATE KEY UPDATE adresse = VALUES(adresse), latitude = VALUES(latitude), longitude = VALUES(longitude);
+INSERT INTO localisation_crud (id, adresse, latitude, longitude) VALUES (2, 'Sfax, Tunisie', 34.7406, 10.7603) ON DUPLICATE KEY UPDATE adresse = VALUES(adresse), latitude = VALUES(latitude), longitude = VALUES(longitude);

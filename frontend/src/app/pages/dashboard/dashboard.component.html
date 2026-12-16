@@ -1,0 +1,103 @@
+﻿<div class="row g-3 mb-4">
+  <div class="col-12 col-md-6 col-xl-3" *ngFor="let s of stats">
+    <a class="stat-card stat-link" [routerLink]="s.route">
+      <div class="stat-icon" [ngClass]="{
+        'bg-sage': s.name === 'Localisations',
+        'bg-clay': s.name === 'Prestations',
+        'bg-sand': s.name === 'Produits',
+        'bg-ink': s.name === 'Promotions' || s.name === 'Forum',
+        'bg-mint': s.name === 'Événements',
+        'bg-rose': s.name === 'Réservations'
+      }">
+        <i class="bi" [ngClass]="s.icon"></i>
+      </div>
+      <div>
+        <p class="stat-label">{{ s.name }}</p>
+        <p class="stat-value" [class.muted-val]="s.count === null && !s.loading">
+          {{ s.loading ? '—' : (s.count !== null ? s.count : 'N/A') }}
+        </p>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Aperçu de la plateforme</h2>
+          <p class="panel-sub">Accès rapide aux modules de 9arrabi.</p>
+        </div>
+      </div>
+      <div class="module-grid">
+        <a class="module-card" routerLink="/localisation">
+          <i class="bi bi-geo-alt-fill"></i>
+          <span class="module-name">Localisation</span>
+          <span class="module-desc">Gérer les adresses et positions sur la carte</span>
+          <span class="module-cta">Ouvrir <i class="bi bi-arrow-right"></i></span>
+        </a>
+        <a class="module-card" routerLink="/prestation">
+          <i class="bi bi-briefcase-fill"></i>
+          <span class="module-name">Prestation</span>
+          <span class="module-desc">Services et devis</span>
+          <span class="module-cta">Voir la page <i class="bi bi-arrow-right"></i></span>
+        </a>
+        <a class="module-card" routerLink="/produit">
+          <i class="bi bi-box-seam-fill"></i>
+          <span class="module-name">Produit</span>
+          <span class="module-desc">Catalogue et commandes</span>
+          <span class="module-cta">Voir la page <i class="bi bi-arrow-right"></i></span>
+        </a>
+        <a class="module-card" routerLink="/promotion">
+          <i class="bi bi-percent"></i>
+          <span class="module-name">Promotion</span>
+          <span class="module-desc">Offres et codes promo</span>
+          <span class="module-cta">Voir la page <i class="bi bi-arrow-right"></i></span>
+        </a>
+        <a class="module-card" routerLink="/evenement">
+          <i class="bi bi-calendar-event-fill"></i>
+          <span class="module-name">Événement</span>
+          <span class="module-desc">Publication et participation</span>
+          <span class="module-cta">Voir la page <i class="bi bi-arrow-right"></i></span>
+        </a>
+        <a class="module-card" routerLink="/reservation">
+          <i class="bi bi-bookmark-check-fill"></i>
+          <span class="module-name">Réservation</span>
+          <span class="module-desc">Créneaux et réservations</span>
+          <span class="module-cta">Voir la page <i class="bi bi-arrow-right"></i></span>
+        </a>
+        <a class="module-card" routerLink="/forum">
+          <i class="bi bi-chat-dots-fill"></i>
+          <span class="module-name">Forum</span>
+          <span class="module-desc">Espace d'échange</span>
+          <span class="module-cta">Voir la page <i class="bi bi-arrow-right"></i></span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Localisations récentes</h2>
+          <p class="panel-sub">Dernières entrées enregistrées.</p>
+        </div>
+        <a class="btn btn-sm btn-outline-brand" routerLink="/localisation">Voir tout</a>
+      </div>
+      <div class="recent-list">
+        <div class="empty-hint" *ngIf="loading">Chargement...</div>
+        <div class="empty-hint" *ngIf="!loading && error">{{ error }}</div>
+        <div class="empty-hint" *ngIf="!loading && !error && recent.length === 0">Aucune localisation pour le moment.</div>
+        <div class="recent-item" *ngFor="let loc of recent">
+          <div class="recent-dot"><i class="bi bi-geo-alt"></i></div>
+          <div class="min-w-0">
+            <p class="recent-addr">{{ loc.adresse }}</p>
+            <p class="recent-coord">{{ loc.latitude }}, {{ loc.longitude }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

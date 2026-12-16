@@ -1,0 +1,26 @@
+﻿.placeholder-page {
+  max-width: 520px;
+  margin: 60px auto;
+  text-align: center;
+  padding: 50px 30px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.placeholder-icon {
+  width: 72px; height: 72px;
+  margin: 0 auto 18px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  border-radius: 20px;
+  display: grid; place-items: center;
+  font-size: 30px;
+}
+.placeholder-page h2 {
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-size: 30px;
+  margin: 6px 0 12px;
+  color: var(--ink);
+}
+.placeholder-text { color: var(--muted); margin: 0 0 24px; font-size: 15px; line-height: 1.6; }

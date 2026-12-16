@@ -1,0 +1,60 @@
+﻿<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">9</div>
+      <div>
+        <div class="brand-name">9arrabi</div>
+        <div class="brand-sub">Plateforme locale</div>
+      </div>
+    </div>
+
+    <nav class="nav flex-column gap-1">
+      <a class="nav-link-btn" routerLink="/dashboard" routerLinkActive="active">
+        <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+      </a>
+      <a class="nav-link-btn" routerLink="/localisation" routerLinkActive="active">
+        <i class="bi bi-geo-alt-fill"></i><span>Localisation</span>
+      </a>
+
+      <a class="nav-link-btn" routerLink="/prestation" routerLinkActive="active">
+        <i class="bi bi-briefcase-fill"></i><span>Prestation</span>
+      </a>
+      <a class="nav-link-btn" routerLink="/produit" routerLinkActive="active">
+        <i class="bi bi-box-seam-fill"></i><span>Produit</span>
+      </a>
+      <a class="nav-link-btn" routerLink="/promotion" routerLinkActive="active">
+        <i class="bi bi-percent"></i><span>Promotion</span>
+      </a>
+      <a class="nav-link-btn" routerLink="/evenement" routerLinkActive="active">
+        <i class="bi bi-calendar-event-fill"></i><span>Événement</span>
+      </a>
+      <a class="nav-link-btn" routerLink="/reservation" routerLinkActive="active">
+        <i class="bi bi-bookmark-check-fill"></i><span>Réservation</span>
+      </a>
+      <a class="nav-link-btn" routerLink="/forum" routerLinkActive="active">
+        <i class="bi bi-chat-dots-fill"></i><span>Forum</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <span class="dot"></span>
+      <span class="sidebar-foot-text">API: {{ api.apiBaseUrl }}</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow mb-1">Espace administration</p>
+        <h1 class="page-title mb-0">{{ pageTitle }}</h1>
+      </div>
+      <div class="topbar-right">
+        <label class="api-label" for="apiBaseInput">API</label>
+        <input id="apiBaseInput" class="form-control form-control-sm api-input" type="text" [(ngModel)]="apiBaseInput" placeholder="http://localhost:8091" />
+        <button class="btn btn-sm btn-brand" (click)="saveApiBase()">Enregistrer</button>
+      </div>
+    </header>
+
+    <router-outlet></router-outlet>
+  </main>
+</div>
