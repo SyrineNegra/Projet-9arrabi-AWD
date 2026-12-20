@@ -40,10 +40,13 @@ public class CodePromoService {
             return Optional.empty();
         }
         Promotion promotion = promotionOpt.get();
+        codePromo.setId(null);
 
         if (codePromo.getCode() == null || codePromo.getCode().isBlank()) {
             String generated = "PROMO-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
             codePromo.setCode(generated);
+        } else if (codePromoRepository.findByCode(codePromo.getCode()).isPresent()) {
+            throw new IllegalArgumentException("Ce code promo existe déjà.");
         }
         if (codePromo.getStatus() == null) {
             codePromo.setStatus(StatutCodePromo.ACTIF);
