@@ -33,5 +33,63 @@ public interface DevisRepository extends JpaRepository<Devis, Long> {
     // Calcul du montant total des devis acceptés pour un service (JPQL @Query)
     @Query("SELECT COALESCE(SUM(d.prixPropose), 0.0) FROM Devis d WHERE d.servicePrestation.idServicePrestation = :idService AND d.statut = :statut")
     Double sumPrixProposeByServiceAndStatut(@Param("idService") Long idService, @Param("statut") StatutDevis statut);
+
+    // Recherche par statut et catégorie, triée par prix croissant
+    @Query("SELECT d FROM Devis d LEFT JOIN d.servicePrestation s " +
+            "WHERE (:statut IS NULL OR d.statut = :statut) " +
+            "AND (:categorie IS NULL OR :categorie = '' OR LOWER(s.categorie) LIKE LOWER(CONCAT('%', :categorie, '%'))) " +
+            "ORDER BY d.prixPropose ASC")
+    List<Devis> searchDevisOrderByPrixAsc(@Param("statut") StatutDevis statut, @Param("categorie") String categorie);
+
+    // Recherche par statut et catégorie, triée par prix décroissant
+    @Query("SELECT d FROM Devis d LEFT JOIN d.servicePrestation s " +
+            "WHERE (:statut IS NULL OR d.statut = :statut) " +
+            "AND (:categorie IS NULL OR :categorie = '' OR LOWER(s.categorie) LIKE LOWER(CONCAT('%', :categorie, '%'))) " +
+            "ORDER BY d.prixPropose DESC")
+    List<Devis> searchDevisOrderByPrixDesc(@Param("statut") StatutDevis statut, @Param("categorie") String categorie);
+
+    // Mes devis (filtrés par clientUsername, statut et catégorie), triés par prix croissant
+    @Query("SELECT d FROM Devis d LEFT JOIN d.servicePrestation s " +
+            "WHERE d.clientUsername = :clientUsername " +
+            "AND (:statut IS NULL OR d.statut = :statut) " +
+            "AND (:categorie IS NULL OR :categorie = '' OR LOWER(s.categorie) LIKE LOWER(CONCAT('%', :categorie, '%'))) " +
+            "ORDER BY d.prixPropose ASC")
+    List<Devis> searchMesDevisOrderByPrixAsc(@Param("clientUsername") String clientUsername, @Param("statut") StatutDevis statut, @Param("categorie") String categorie);
+
+    // Mes devis (filtrés par clientUsername, statut et catégorie), triés par prix décroissant
+    @Query("SELECT d FROM Devis d LEFT JOIN d.servicePrestation s " +
+            "WHERE d.clientUsername = :clientUsername " +
+            "AND (:statut IS NULL OR d.statut = :statut) " +
+            "AND (:categorie IS NULL OR :categorie = '' OR LOWER(s.categorie) LIKE LOWER(CONCAT('%', :categorie, '%'))) " +
+            "ORDER BY d.prixPropose DESC")
+    List<Devis> searchMesDevisOrderByPrixDesc(@Param("clientUsername") String clientUsername, @Param("statut") StatutDevis statut, @Param("categorie") String categorie);
+
+    // Devis reçus sur les prestations d'un prestataire donné, triés par prix croissant
+    @Query("SELECT d FROM Devis d JOIN d.servicePrestation s " +
+            "WHERE s.prestataireUsername = :prestataireUsername " +
+            "AND (:statut IS NULL OR d.statut = :statut) " +
+            "AND (:categorie IS NULL OR :categorie = '' OR LOWER(s.categorie) LIKE LOWER(CONCAT('%', :categorie, '%'))) " +
+            "ORDER BY d.prixPropose ASC")
+    List<Devis> searchDevisPrestataireOrderByPrixAsc(@Param("prestataireUsername") String prestataireUsername, @Param("statut") StatutDevis statut, @Param("categorie") String categorie);
+
+    // Devis reçus sur les prestations d'un prestataire donné, triés par prix décroissant
+    @Query("SELECT d FROM Devis d JOIN d.servicePrestation s " +
+            "WHERE s.prestataireUsername = :prestataireUsername " +
+            "AND (:statut IS NULL OR d.statut = :statut) " +
+            "AND (:categorie IS NULL OR :categorie = '' OR LOWER(s.categorie) LIKE LOWER(CONCAT('%', :categorie, '%'))) " +
+            "ORDER BY d.prixPropose DESC")
+    List<Devis> searchDevisPrestataireOrderByPrixDesc(@Param("prestataireUsername") String prestataireUsername, @Param("statut") StatutDevis statut, @Param("categorie") String categorie);
+
+    // Anti-spam : vérifie si le client a déjà un devis EN_ATTENTE sur cette prestation
+    boolean existsByServicePrestationIdServicePrestationAndClientUsernameAndStatut(
+            Long idServicePrestation, String clientUsername, StatutDevis statut);
+
+    // Statistiques globales d'un prestataire
+    long countByServicePrestationPrestataireUsernameAndStatut(String prestataireUsername, StatutDevis statut);
+
+    @Query("SELECT COALESCE(SUM(d.prixPropose), 0.0) FROM Devis d " +
+            "WHERE d.servicePrestation.prestataireUsername = :prestataireUsername " +
+            "AND d.statut = tn.esprit.spring.prestation.entities.StatutDevis.ACCEPTE")
+    Double sumChiffreAffairesByPrestataire(@Param("prestataireUsername") String prestataireUsername);
 }
 

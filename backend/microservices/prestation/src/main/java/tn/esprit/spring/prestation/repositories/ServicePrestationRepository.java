@@ -28,5 +28,10 @@ public interface ServicePrestationRepository extends JpaRepository<ServicePresta
 
     // Tri des services d'une catégorie par prix croissant (Ch11 : OrderBy)
     List<ServicePrestation> findByCategorieIgnoreCaseOrderByPrixAsc(String categorie);
+
+    // Prestations créées par un prestataire donné
+    List<ServicePrestation> findByPrestataireUsername(String prestataireUsername);
+
+    long countByPrestataireUsername(String prestataireUsername);
 }
 

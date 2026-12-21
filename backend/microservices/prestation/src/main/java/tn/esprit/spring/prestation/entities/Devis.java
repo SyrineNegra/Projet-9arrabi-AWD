@@ -43,6 +43,11 @@ public class Devis {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate dureeEstimee;
 
+    // Nom d'utilisateur Keycloak du client ayant proposé le devis
+    private String clientUsername;
+    private String clientNom;
+    private String clientTelephone;
+
     // Côté propriétaire de la relation : c'est Devis qui porte la clé étrangère (Ch3 : ManyToOne)
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "idServicePrestation")

@@ -2,6 +2,7 @@ package tn.esprit.spring.prestation.services;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import tn.esprit.spring.prestation.entities.ServicePrestation;
 import tn.esprit.spring.prestation.repositories.ServicePrestationRepository;
@@ -37,25 +38,49 @@ public class ServicePrestationServiceImpl implements IServicePrestationService {
     }
 
     @Override
-    public ServicePrestation modifyServicePrestation(ServicePrestation servicePrestation) {
+    public ServicePrestation modifyServicePrestation(ServicePrestation servicePrestation, String currentUsername, boolean isAdmin) {
         log.info("Modification du service id : {}", servicePrestation.getIdServicePrestation());
         if (servicePrestation.getIdServicePrestation() == null) {
             throw new IllegalArgumentException("L'identifiant idServicePrestation est obligatoire pour la modification");
         }
         // On récupère le service existant en base pour conserver ses relations (les devis existants)
         ServicePrestation existant = retrieveServicePrestation(servicePrestation.getIdServicePrestation());
+        verifyOwner(existant, currentUsername, isAdmin, "modifier");
         if (servicePrestation.getNom() != null) existant.setNom(servicePrestation.getNom());
         if (servicePrestation.getDescription() != null) existant.setDescription(servicePrestation.getDescription());
         if (servicePrestation.getPrix() != null) existant.setPrix(servicePrestation.getPrix());
         if (servicePrestation.getDuree() != null) existant.setDuree(servicePrestation.getDuree());
         if (servicePrestation.getCategorie() != null) existant.setCategorie(servicePrestation.getCategorie());
+        if (servicePrestation.getPrestataireNom() != null) existant.setPrestataireNom(servicePrestation.getPrestataireNom());
+        if (servicePrestation.getPrestataireTelephone() != null) existant.setPrestataireTelephone(servicePrestation.getPrestataireTelephone());
         return servicePrestationRepository.save(existant);
     }
 
     @Override
-    public void removeServicePrestation(Long idServicePrestation) {
+    public ServicePrestation modifyServicePrestation(ServicePrestation servicePrestation) {
+        return modifyServicePrestation(servicePrestation, null, true);
+    }
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public void removeServicePrestation(Long idServicePrestation, String currentUsername, boolean isAdmin) {
         log.info("Suppression du service id : {}", idServicePrestation);
-        servicePrestationRepository.deleteById(idServicePrestation);
+        ServicePrestation sp = retrieveServicePrestation(idServicePrestation);
+        verifyOwner(sp, currentUsername, isAdmin, "supprimer");
+        servicePrestationRepository.delete(sp);
+    }
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public void removeServicePrestation(Long idServicePrestation) {
+        removeServicePrestation(idServicePrestation, null, true);
+    }
+
+    private void verifyOwner(ServicePrestation sp, String currentUsername, boolean isAdmin, String action) {
+        if (isAdmin) return;
+        if (sp.getPrestataireUsername() == null || !sp.getPrestataireUsername().equals(currentUsername)) {
+            throw new AccessDeniedException("Vous ne pouvez " + action + " que vos propres prestations.");
+        }
     }
 
     @Override
@@ -93,5 +118,11 @@ public class ServicePrestationServiceImpl implements IServicePrestationService {
     public List<ServicePrestation> retrieveByCategorieSortedByPrix(String categorie) {
         log.info("Tri des services par prix croissant pour la catégorie : {}", categorie);
         return servicePrestationRepository.findByCategorieIgnoreCaseOrderByPrixAsc(categorie);
+    }
+
+    @Override
+    public List<ServicePrestation> retrieveMesPrestations(String prestataireUsername) {
+        log.info("Récupération des prestations du prestataire : {}", prestataireUsername);
+        return servicePrestationRepository.findByPrestataireUsername(prestataireUsername);
     }
 }

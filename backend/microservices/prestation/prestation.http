@@ -1,0 +1,18 @@
+### 1. Récupérer un token JWT depuis Keycloak (utilisateur ahmed / admin)
+POST http://localhost:8180/realms/9arrabi_Realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=prestation&client_secret=FbQ2bYaF2XbleOZ7PyyUrGphDjmr9V8AAlTN6p4WUGkRW590m0Vy99UijUcWDKHw4KVxsSGbmPAn8ufQsn8f6N&username=ahmed&password=1234&grant_type=password
+
+> {% client.global.set("auth_token", response.body.access_token); %}
+
+### 2. Tester SANS token via l'API Gateway (doit retourner 401 Unauthorized)
+GET http://localhost:8085/prestation/service
+
+### 3. Tester AVEC token via l'API Gateway (doit retourner 200 OK)
+GET http://localhost:8085/prestation/service
+Authorization: Bearer {{auth_token}}
+
+### 4. Tester les devis AVEC token via l'API Gateway (doit retourner 200 OK)
+GET http://localhost:8085/prestation/devis/retrieve-all-devis
+Authorization: Bearer {{auth_token}}

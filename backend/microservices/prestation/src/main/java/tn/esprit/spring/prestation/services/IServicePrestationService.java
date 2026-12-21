@@ -15,7 +15,11 @@ public interface IServicePrestationService {
 
     ServicePrestation modifyServicePrestation(ServicePrestation servicePrestation);
 
+    ServicePrestation modifyServicePrestation(ServicePrestation servicePrestation, String currentUsername, boolean isAdmin);
+
     void removeServicePrestation(Long idServicePrestation);
+
+    void removeServicePrestation(Long idServicePrestation, String currentUsername, boolean isAdmin);
 
     // Recherches métier (Ch11)
     List<ServicePrestation> retrieveByCategorie(String categorie);
@@ -30,4 +34,6 @@ public interface IServicePrestationService {
     List<ServicePrestation> retrieveAllSortedByPrix(String direction);
 
     List<ServicePrestation> retrieveByCategorieSortedByPrix(String categorie);
+
+    List<ServicePrestation> retrieveMesPrestations(String prestataireUsername);
 }

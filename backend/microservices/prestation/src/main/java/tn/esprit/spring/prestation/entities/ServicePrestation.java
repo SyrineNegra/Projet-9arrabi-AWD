@@ -33,9 +33,14 @@ public class ServicePrestation {
     // Catégorie du service : ex. "bricolage", "peinture", "cours"
     private String categorie;
 
+    // Nom d'utilisateur Keycloak du prestataire créateur
+    private String prestataireUsername;
+    private String prestataireNom;
+    private String prestataireTelephone;
+
     // Un service peut avoir plusieurs devis (Ch3 : OneToMany)
     // JsonIgnore évite la boucle infinie de sérialisation JSON Jackson
     @JsonIgnore
-    @OneToMany(mappedBy = "servicePrestation", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "servicePrestation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Devis> devis;
 }

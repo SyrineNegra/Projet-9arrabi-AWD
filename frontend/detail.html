@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détails Prestation — 9arrabi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=4">
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-logo">9</div>
+                <div>
+                    <span class="brand-title">9arrabi</span>
+                    <span class="brand-sub">Détails Prestation &amp; Devis associés</span>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <nav class="nav-links">
+                    <a href="index.html" class="nav-link">Prestations</a>
+                    <a href="devis.html" class="nav-link">Liste des Devis</a>
+                    <a href="prestataires.html" class="nav-link" id="navPrestataires" style="display: none;">Prestataires</a>
+                </nav>
+                <div class="user-pill">
+                    <span class="role-badge" id="roleBadge">ROLE</span>
+                    <span class="user-name" id="userNameDisplay">Utilisateur</span>
+                </div>
+                <button class="btn btn-outline-white btn-sm" id="btnLogout">Déconnexion</button>
+            </div>
+        </div>
+    </header>
+
+    <div id="toast" class="toast"></div>
+
+    <main class="container">
+        <div>
+            <a href="index.html" class="btn btn-outline-blue btn-sm">← Retour aux prestations</a>
+        </div>
+
+        <!-- Prestation Detail Card -->
+        <section class="card" id="detailCard" style="border-top: 5px solid var(--orange-main);">
+            <div class="section-head">
+                <div>
+                    <span class="cat-badge" id="detCategorie">-</span>
+                    <h2 id="detNom" style="color: var(--blue-dark); margin-top: 8px;">Chargement...</h2>
+                </div>
+                <span class="price-tag" id="detPrix" style="font-size: 24px;">- DT</span>
+            </div>
+
+            <p id="detDescription" class="service-desc" style="font-size: 15px; margin-bottom: 14px;"></p>
+
+            <div class="service-meta" style="margin-bottom: 16px;">
+                ⏱ Durée estimée : <span id="detDuree">-</span> h &nbsp;|&nbsp; Référence : #<span id="detId">-</span><br>
+                👤 Prestataire : <strong id="detPrestataire">-</strong> &nbsp;|&nbsp; 📞 <span id="detPrestataireTel">-</span>
+            </div>
+
+            <div class="service-actions" id="detailActions"></div>
+        </section>
+
+        <!-- Linked Devis Card -->
+        <section class="card devis-section">
+            <div class="section-head">
+                <div>
+                    <h3>Devis liés à cette prestation <span class="count-pill" id="devisCount">0</span></h3>
+                    <small class="muted">Triés du plus récent au plus ancien</small>
+                </div>
+                <div class="devis-filters">
+                    <select id="filterDevisStatut">
+                        <option value="">Tous les statuts</option>
+                        <option value="EN_ATTENTE">EN_ATTENTE</option>
+                        <option value="ACCEPTE">ACCEPTE</option>
+                        <option value="REFUSE">REFUSE</option>
+                        <option value="ANNULE">ANNULE</option>
+                    </select>
+                    <button class="btn btn-outline-blue btn-sm" id="btnRefreshDevis">Actualiser</button>
+                </div>
+            </div>
+
+            <div id="serviceStatsBar" class="stats-bar" style="display: none;"></div>
+            <div id="devisList" class="devis-list"></div>
+        </section>
+    </main>
+
+    <!-- MODAL: Propose Devis (Client / Admin) -->
+    <div id="devisModal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Proposer un Devis</h3>
+                <button class="modal-close" data-close="devisModal">&times;</button>
+            </div>
+            <form id="devisForm" class="form-stack">
+                <div class="field">
+                    <label for="devPrix">Prix proposé (DT) *</label>
+                    <input type="number" id="devPrix" step="0.5" min="1" required placeholder="100">
+                </div>
+                <div class="field">
+                    <label for="devDureeEstimee">Date estimée de réalisation</label>
+                    <input type="date" id="devDureeEstimee">
+                </div>
+                <div class="field">
+                    <label for="devTelephone">Votre téléphone *</label>
+                    <input type="tel" id="devTelephone" required placeholder="ex: 55 112 233">
+                </div>
+                <div class="field">
+                    <label for="devCondition">Conditions</label>
+                    <input type="text" id="devCondition" placeholder="ex: Paiement à la livraison">
+                </div>
+                <div class="field">
+                    <label for="devDescription">Description / Message *</label>
+                    <textarea id="devDescription" rows="3" required placeholder="Précisez votre demande..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline-blue" data-close="devisModal">Annuler</button>
+                    <button type="submit" class="btn btn-orange">Envoyer le devis</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Edit Service (Prestataire / Admin) -->
+    <div id="serviceModal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Modifier la Prestation</h3>
+                <button class="modal-close" data-close="serviceModal">&times;</button>
+            </div>
+            <form id="serviceForm" class="form-stack">
+                <div class="field">
+                    <label for="srvNom">Nom du service *</label>
+                    <input type="text" id="srvNom" required>
+                </div>
+                <div class="field">
+                    <label for="srvCategorie">Catégorie *</label>
+                    <input type="text" id="srvCategorie" required>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="srvPrix">Prix (DT) *</label>
+                        <input type="number" id="srvPrix" step="0.5" min="0" required>
+                    </div>
+                    <div class="field">
+                        <label for="srvDuree">Durée (heures) *</label>
+                        <input type="number" id="srvDuree" step="0.5" min="0.5" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="srvTelephone">Téléphone du prestataire *</label>
+                    <input type="tel" id="srvTelephone" required placeholder="ex: 22 334 455">
+                </div>
+                <div class="field">
+                    <label for="srvDescription">Description</label>
+                    <textarea id="srvDescription" rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline-blue" data-close="serviceModal">Annuler</button>
+                    <button type="submit" class="btn btn-orange">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="detail.js?v=5"></script>
+</body>
+</html>
