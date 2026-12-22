@@ -1,7 +1,7 @@
 ﻿<div class="placeholder-page">
   <div class="placeholder-icon"><i class="bi" [ngClass]="icon"></i></div>
-  <p class="eyebrow">Module</p>
+  <span class="fo-pill soon"><i class="bi bi-clock-history"></i> Soon</span>
   <h2>{{ name }}</h2>
   <p class="placeholder-text">{{ description }}</p>
-  <a class="btn btn-brand" routerLink="/dashboard">Retour au dashboard</a>
+  <a class="fo-btn" [routerLink]="backRoute"><i class="bi bi-arrow-left"></i> {{ backLabel }}</a>
 </div>

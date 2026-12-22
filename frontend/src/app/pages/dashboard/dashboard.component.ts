@@ -26,13 +26,13 @@ export class DashboardComponent implements OnInit {
   error = '';
 
   stats: ModuleStat[] = [
-    { name: 'Localisations', icon: 'bi-geo-alt-fill', route: '/localisation', count: null, loading: true },
-    { name: 'Prestations', icon: 'bi-briefcase-fill', route: '/prestation', count: null, loading: true },
-    { name: 'Produits', icon: 'bi-box-seam-fill', route: '/produit', count: null, loading: true },
-    { name: 'Promotions', icon: 'bi-percent', route: '/promotion', count: null, loading: true },
-    { name: 'Événements', icon: 'bi-calendar-event-fill', route: '/evenement', count: null, loading: true },
-    { name: 'Réservations', icon: 'bi-bookmark-check-fill', route: '/reservation', count: null, loading: true },
-    { name: 'Forum', icon: 'bi-chat-dots-fill', route: '/forum', count: null, loading: true }
+    { name: 'Localisations', icon: 'bi-geo-alt-fill', route: '/admin/localisation', count: null, loading: true },
+    { name: 'Prestations', icon: 'bi-briefcase-fill', route: '/admin/prestation', count: null, loading: true },
+    { name: 'Produits', icon: 'bi-box-seam-fill', route: '/admin/produit', count: null, loading: true },
+    { name: 'Promotions', icon: 'bi-percent', route: '/admin/promotion', count: null, loading: true },
+    { name: 'Événements', icon: 'bi-calendar-event-fill', route: '/admin/evenement', count: null, loading: true },
+    { name: 'Réservations', icon: 'bi-bookmark-check-fill', route: '/admin/reservation', count: null, loading: true },
+    { name: 'Forum', icon: 'bi-chat-dots-fill', route: '/admin/forum', count: null, loading: true }
   ];
 
   constructor(private locService: LocalisationService, private http: HttpClient) {}

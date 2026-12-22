@@ -13,11 +13,15 @@ export class PlaceholderComponent {
   name = 'Module';
   icon = 'bi-grid';
   description = 'Cette page sera bientôt disponible.';
+  backRoute = '/';
+  backLabel = "Retour à l'accueil";
 
   constructor(route: ActivatedRoute) {
     const data = route.snapshot.data;
     this.name = data['name'] || this.name;
     this.icon = data['icon'] || this.icon;
     this.description = data['description'] || this.description;
+    this.backRoute = data['backRoute'] || this.backRoute;
+    this.backLabel = data['backLabel'] || this.backLabel;
   }
 }

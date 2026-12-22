@@ -1,0 +1,53 @@
+<section class="loc-header">
+  <div class="fo-container">
+    <span class="fo-eyebrow">Consultation</span>
+    <h1 class="fo-h1">Nos <span class="accent">localisations</span></h1>
+    <p class="fo-lead">Découvrez les adresses référencées sur la carte. Sélectionnez un lieu pour le centrer et afficher ses coordonnées.</p>
+  </div>
+</section>
+
+<section class="fo-container loc-section">
+  <div class="loc-toolbar">
+    <div class="loc-search">
+      <i class="bi bi-search"></i>
+      <input class="form-control" type="search" [(ngModel)]="query" (ngModelChange)="onSearch()" placeholder="Rechercher une adresse…" aria-label="Rechercher une adresse" />
+    </div>
+    <div class="loc-toolbar-right">
+      <span class="loc-count">{{ filtered.length }} {{ filtered.length > 1 ? 'lieux' : 'lieu' }}</span>
+      <button class="btn btn-sm btn-outline-brand" type="button" (click)="load()">
+        <i class="bi bi-arrow-clockwise"></i> Actualiser
+      </button>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="loc-list-panel">
+        <div class="loc-list-head">Liste des lieux</div>
+        <div class="loc-list">
+          <div class="loc-state" *ngIf="loading"><i class="bi bi-hourglass-split"></i> Chargement des localisations…</div>
+          <div class="loc-state text-danger" *ngIf="!loading && error"><i class="bi bi-exclamation-triangle"></i> {{ error }}</div>
+          <div class="loc-state" *ngIf="!loading && !error && filtered.length === 0">
+            <i class="bi bi-geo-alt"></i> Aucune localisation trouvée.
+          </div>
+          <button type="button" class="loc-item" *ngFor="let loc of filtered; let i = index"
+                  [class.selected]="selectedKey === (loc.id != null ? '' + loc.id : 'idx-' + i)"
+                  (click)="focusOn(loc)">
+            <span class="loc-item-icon"><i class="bi bi-geo-alt-fill"></i></span>
+            <span class="loc-item-body">
+              <span class="loc-item-addr">{{ loc.adresse }}</span>
+              <span class="loc-item-coord">{{ loc.latitude }}, {{ loc.longitude }}</span>
+            </span>
+            <i class="bi bi-arrow-right-short loc-item-arrow"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="loc-map-panel">
+        <div id="client-map" class="loc-map"></div>
+      </div>
+    </div>
+  </div>
+</section>

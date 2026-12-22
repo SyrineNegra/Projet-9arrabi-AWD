@@ -1,8 +1,8 @@
 ﻿.placeholder-page {
   max-width: 520px;
-  margin: 60px auto;
+  margin: 64px auto;
   text-align: center;
-  padding: 50px 30px;
+  padding: 52px 30px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 18px;
