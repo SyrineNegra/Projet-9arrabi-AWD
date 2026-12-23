@@ -1,0 +1,108 @@
+<section class="fo-hero">
+  <div class="fo-container hero-grid">
+    <div class="hero-copy">
+      <span class="fo-eyebrow">Votre ville, vos découvertes</span>
+      <h1 class="fo-h1">Tout ce qui se fait <span class="accent">près de chez vous</span></h1>
+      <p class="fo-lead">9arrabi rassemble les produits, les services et la vie locale au même endroit. Une plateforme pensée pour valoriser les commerces et les acteurs de votre quartier.</p>
+      <div class="hero-actions">
+        <a class="fo-btn" routerLink="/about"><i class="bi bi-info-circle"></i> Découvrir 9arrabi</a>
+        <a class="fo-btn fo-btn-outline" href="#modules">Voir les modules</a>
+      </div>
+      <div class="hero-trust">
+        <span><i class="bi bi-check-circle-fill"></i> Pensée pour le local</span>
+        <span><i class="bi bi-check-circle-fill"></i> Accès libre et simple</span>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="visual-card">
+        <div class="visual-head">
+          <div>
+            <p class="visual-label">L'écosystème 9arrabi</p>
+            <p class="visual-count">7</p>
+          </div>
+          <span class="visual-icon"><i class="bi bi-grid-1x2-fill"></i></span>
+        </div>
+        <div class="visual-lines">
+          <div class="visual-line" *ngFor="let m of modules">
+            <span class="visual-pin"><i class="bi bi-dot"></i></span>
+            <span class="visual-addr">{{ m.name }}</span>
+            <span class="visual-status" [class.live]="m.live" [class.soon]="!m.live">{{ m.live ? 'Disponible' : 'Soon' }}</span>
+          </div>
+        </div>
+        <a class="visual-link" href="#modules">Explorer les modules <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="visual-deco visual-deco-one"></div>
+      <div class="visual-deco visual-deco-two"></div>
+    </div>
+  </div>
+</section>
+
+<section class="fo-section" id="modules">
+  <div class="fo-container">
+    <div class="fo-section-head">
+      <span class="fo-eyebrow">Simple et local</span>
+      <h2 class="fo-h2">Comment ça marche ?</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="fo-card h-100">
+          <div class="fo-card-icon"><i class="bi bi-compass"></i></div>
+          <h3 class="fo-card-title">1. Explorez</h3>
+          <p class="fo-card-text">Découvrez les différents modules de la plateforme et les services dédiés au commerce local.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="fo-card h-100">
+          <div class="fo-card-icon"><i class="bi bi-search"></i></div>
+          <h3 class="fo-card-title">2. Choisissez</h3>
+          <p class="fo-card-text">Trouvez les produits, prestations ou offres qui correspondent à vos besoins.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="fo-card h-100">
+          <div class="fo-card-icon"><i class="bi bi-stars"></i></div>
+          <h3 class="fo-card-title">3. Profitez</h3>
+          <p class="fo-card-text">Commandez, réservez et participez à la vie de votre communauté, au plus près de chez vous.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fo-section">
+  <div class="fo-container">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+      <div class="fo-section-head mb-0">
+        <span class="fo-eyebrow">L'écosystème 9arrabi</span>
+        <h2 class="fo-h2">Tous les modules</h2>
+      </div>
+      <span class="fo-pill live"><i class="bi bi-check2-circle"></i> 1 disponible</span>
+    </div>
+    <div class="row g-4">
+      <div class="col-sm-6 col-lg-4" *ngFor="let m of modules">
+        <a class="fo-card h-100" [routerLink]="m.route">
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="fo-card-icon mb-0"><i class="bi" [ngClass]="m.icon"></i></div>
+            <span class="fo-pill" [class.live]="m.live" [class.soon]="!m.live">{{ m.live ? 'Disponible' : 'Soon' }}</span>
+          </div>
+          <h3 class="fo-card-title mt-3">{{ m.name }}</h3>
+          <p class="fo-card-text">{{ m.desc }}</p>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fo-section">
+  <div class="fo-container">
+    <div class="cta-band">
+      <div>
+        <span class="fo-eyebrow">En construction</span>
+        <h2 class="fo-h2">Une plateforme pensée pour vous</h2>
+        <p class="fo-lead">Découvrez la vision et les équipes derrière 9arrabi.</p>
+      </div>
+      <a class="fo-btn" routerLink="/about"><i class="bi bi-arrow-right"></i> À propos</a>
+    </div>
+  </div>
+</section>

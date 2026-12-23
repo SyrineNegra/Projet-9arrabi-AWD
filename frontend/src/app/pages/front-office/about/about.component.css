@@ -1,0 +1,32 @@
+.about-hero {
+  background:
+    radial-gradient(ellipse 600px 320px at 90% 0%, #dcebe3 0%, transparent 70%),
+    var(--bg);
+  padding: 76px 0 60px;
+  border-bottom: 1px solid var(--line);
+}
+.accent { color: var(--brand); }
+.about-story { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 56px; align-items: center; }
+.about-story p { color: var(--muted); font-size: 15px; line-height: 1.75; margin: 18px 0 0; }
+
+.story-panel {
+  background: #1f2f2c; border-radius: 18px; padding: 18px 28px; color: #fff;
+  display: flex; flex-direction: column;
+}
+.story-stat { display: flex; align-items: baseline; gap: 16px; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.12); }
+.story-stat:last-child { border-bottom: 0; }
+.story-stat strong { font-family: "Fraunces", Georgia, serif; font-size: 38px; color: #8fd4b9; min-width: 92px; }
+.story-stat span { font-size: 13px; color: #c9d8d4; }
+
+.team-card {
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 18px; display: flex; align-items: center; gap: 14px;
+}
+.team-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-size: 17px; }
+.team-module { font-size: 14px; font-weight: 700; margin: 0; color: var(--ink); }
+.team-member { font-size: 12px; margin: 3px 0 0; color: var(--muted); }
+
+@media (max-width: 860px) {
+  .about-hero { padding: 52px 0 40px; }
+  .about-story { grid-template-columns: 1fr; gap: 32px; }
+}

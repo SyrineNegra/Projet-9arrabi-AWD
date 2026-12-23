@@ -1,0 +1,109 @@
+﻿<div class="row g-3">
+  <div class="col-12 col-xl-4">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">{{ editingId != null ? 'Modifier la localisation' : 'Nouvelle localisation' }}</h2>
+          <p class="panel-sub">Cliquez sur la carte pour choisir l'emplacement, puis confirmez.</p>
+        </div>
+      </div>
+      <form class="p-3 pt-0" (ngSubmit)="save()">
+        <div class="map-pick-hint" [class.pending]="pendingPick">
+          <i class="bi" [ngClass]="pendingPick ? 'bi-geo-alt-fill' : 'bi-cursor-fill'"></i>
+          <span *ngIf="!pendingPick">Cliquez sur la carte pour ajouter une localisation.</span>
+          <span *ngIf="pendingPick">Emplacement sélectionné. Saisissez l'adresse puis confirmez.</span>
+        </div>
+
+        <div class="pending-coords" *ngIf="form.latitude != null && form.longitude != null">
+          <span class="coord-badge"><i class="bi bi-crosshair"></i> {{ form.latitude | number:'1.4-6' }}, {{ form.longitude | number:'1.4-6' }}</span>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="locAdresse">Adresse</label>
+          <input id="locAdresse" class="form-control" type="text" name="adresse" [(ngModel)]="form.adresse" placeholder="Ex: Avenue Habib Bourguiba, Tunis" required />
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label" for="locLat">Latitude</label>
+            <input id="locLat" class="form-control" type="number" step="any" name="latitude" [(ngModel)]="form.latitude" placeholder="36.8065" required />
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="locLng">Longitude</label>
+            <input id="locLng" class="form-control" type="number" step="any" name="longitude" [(ngModel)]="form.longitude" placeholder="10.1815" required />
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-brand flex-grow-1" [disabled]="saving || (editingId == null && !pendingPick && !form.adresse.trim())">
+            {{ saving ? 'Enregistrement...' : (editingId != null ? 'Enregistrer' : 'Confirmer l\'ajout') }}
+          </button>
+          <button type="button" class="btn btn-light border" (click)="resetForm()">Annuler</button>
+        </div>
+        <div class="form-msg mt-3" [class.success]="formMsgType === 'success'" [class.error]="formMsgType === 'error'" aria-live="polite">{{ formMsg }}</div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-8">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Carte des localisations</h2>
+          <p class="panel-sub">Cliquez sur la carte pour positionner une nouvelle localisation.</p>
+        </div>
+        <button class="btn btn-sm btn-outline-brand" (click)="load()">
+          <i class="bi bi-arrow-clockwise"></i> Actualiser
+        </button>
+      </div>
+      <div class="map-wrap">
+        <div id="map" class="map" [class.pick-mode]="editingId == null"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Liste des localisations</h2>
+          <p class="panel-sub">Cliquez sur une ligne pour la voir sur la carte.</p>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Adresse</th>
+              <th>Latitude</th>
+              <th>Longitude</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="loading">
+              <td colspan="5" class="empty-hint">Chargement...</td>
+            </tr>
+            <tr *ngIf="!loading && error">
+              <td colspan="5" class="empty-hint text-danger">{{ error }}</td>
+            </tr>
+            <tr *ngIf="!loading && !error && localisations.length === 0">
+              <td colspan="5" class="empty-hint">Aucune localisation enregistrée. Cliquez sur la carte pour en ajouter une.</td>
+            </tr>
+            <tr *ngFor="let loc of localisations" class="row-click" (click)="focusOnMap(loc)">
+              <td><span class="id-pill">{{ loc.id }}</span></td>
+              <td class="addr-cell">{{ loc.adresse }}</td>
+              <td class="coord-cell">{{ loc.latitude }}</td>
+              <td class="coord-cell">{{ loc.longitude }}</td>
+              <td>
+                <div class="actions-cell">
+                  <button class="action-btn" title="Modifier" (click)="edit(loc); $event.stopPropagation()"><i class="bi bi-pencil"></i></button>
+                  <button class="action-btn danger" title="Supprimer" (click)="remove(loc); $event.stopPropagation()"><i class="bi bi-trash3"></i></button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

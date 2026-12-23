@@ -1,0 +1,62 @@
+<section class="container py-4">
+    <h1 class="mb-3">Nos événements</h1>
+
+    <div class="d-flex gap-2 mb-4 align-items-center">
+        <input
+                type="search"
+                class="form-control prod-search"
+                placeholder="Rechercher..."
+                [(ngModel)]="query"
+        />
+        <span class="text-muted small">{{ filtered.length }} événement(s)</span>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2 class="panel-title">Liste des événements</h2>
+                <p class="panel-sub">Consultez les événements disponibles.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Titre</th>
+                    <th>Description</th>
+                    <th>Capacité</th>
+                    <th>Type</th>
+                    <th>Date début</th>
+                    <th>Date fin</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngIf="loading">
+                    <td colspan="7" class="empty-hint">Chargement...</td>
+                </tr>
+                <tr *ngIf="!loading && error">
+                    <td colspan="7" class="empty-hint text-danger">{{ error }}</td>
+                </tr>
+                <tr *ngIf="!loading && !error && filtered.length === 0">
+                    <td colspan="7" class="empty-hint">Aucun événement trouvé.</td>
+                </tr>
+                <tr
+                        *ngFor="let e of filtered; let i = index"
+                        [class.table-active]="selectedId !== null && selectedId === (e.id ?? i)"
+                        (click)="select(e)"
+                >
+                    <td><span class="id-pill">{{ e.id }}</span></td>
+                    <td>{{ e.titre }}</td>
+                    <td>{{ e.description }}</td>
+                    <td>{{ e.capacite }}</td>
+                    <td>{{ e.typeEvenement }}</td>
+                    <td>{{ e.dateDebut | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td>{{ e.dateFin | date:'dd/MM/yyyy HH:mm' }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
