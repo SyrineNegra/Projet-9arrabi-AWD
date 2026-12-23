@@ -1,0 +1,50 @@
+<div class="col-12">
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2 class="panel-title">Liste des prestations</h2>
+                <p class="panel-sub">Gérez votre catalogue de services.</p>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Description</th>
+                    <th>Prix</th>
+                    <th>Durée (min)</th>
+                    <th>Catégorie</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngIf="loading">
+                    <td colspan="7" class="empty-hint">Chargement...</td>
+                </tr>
+                <tr *ngIf="!loading && error">
+                    <td colspan="7" class="empty-hint text-danger">{{ error }}</td>
+                </tr>
+                <tr *ngIf="!loading && !error && (isEmpty || services.length === 0)">
+                    <td colspan="7" class="empty-hint">Aucune prestation enregistrée.</td>
+                </tr>
+                <tr *ngFor="let s of services">
+                    <td><span class="id-pill">{{ s.idServicePrestation }}</span></td>
+                    <td>{{ s.nom }}</td>
+                    <td>{{ s.description }}</td>
+                    <td>{{ s.prix }}</td>
+                    <td>{{ s.duree }}</td>
+                    <td>{{ s.categorie }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button class="action-btn" title="Modifier" (click)="edit(s)"><i class="bi bi-pencil"></i></button>
+                            <button class="action-btn danger" title="Supprimer" (click)="remove(s)"><i class="bi bi-trash3"></i></button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

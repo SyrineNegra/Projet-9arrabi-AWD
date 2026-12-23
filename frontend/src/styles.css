@@ -1,4 +1,7 @@
-﻿:root {
+﻿
+
+
+:root {
   --bg: #f6f4ef;
   --bg-warm: #efe9df;
   --surface: #ffffff;
@@ -35,7 +38,7 @@ button { font-family: inherit; }
 }
 
 .page-title {
-  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-family: Arial;
   font-size: 32px;
   font-weight: 700;
   color: var(--ink);
@@ -85,7 +88,7 @@ button { font-family: inherit; }
   font-weight: 700;
   margin: 0;
   color: var(--ink);
-  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-family: "Roboto";
 }
 .panel-sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 
@@ -112,14 +115,14 @@ button { font-family: inherit; }
 }
 .fo-eyebrow::before { content: ''; width: 22px; height: 2px; background: var(--clay); border-radius: 2px; }
 .fo-h1 {
-  font-family: "Fraunces", Georgia, serif; font-size: clamp(38px, 5vw, 62px);
+  font-size: clamp(38px, 5vw, 62px);
   line-height: 1.08; font-weight: 700; letter-spacing: -1.5px; margin: 18px 0 0; color: var(--ink);
 }
 .fo-h2 {
-  font-family: "Fraunces", Georgia, serif; font-size: clamp(26px, 3.2vw, 38px);
+  font-size: clamp(26px, 3.2vw, 38px);
   line-height: 1.15; font-weight: 700; letter-spacing: -0.6px; margin: 12px 0 0; color: var(--ink);
 }
-.fo-lead { font-size: 16px; color: var(--muted); line-height: 1.7; margin: 18px 0 0; max-width: 560px; }
+.fo-lead { font-size: 16px; color: var(--muted); line-height: 1.7; margin: 18px 0 0; }
 .fo-section { padding: 76px 0 0; }
 .fo-section-head { max-width: 620px; margin-bottom: 36px; }
 .fo-btn {
@@ -160,6 +163,6 @@ button { font-family: inherit; }
   width: 76px; height: 76px; border-radius: 22px; display: grid; place-items: center;
   background: var(--brand-soft); color: var(--brand); font-size: 34px; margin-bottom: 22px;
 }
-.fo-placeholder-page h2 { font-family: "Fraunces", Georgia, serif; font-size: 36px; margin: 10px 0 0; }
+.fo-placeholder-page h2 { font-family: "Roboto", Georgia, serif; font-size: 36px; margin: 10px 0 0; }
 .fo-placeholder-text { color: var(--muted); max-width: 440px; margin: 14px auto 26px; font-size: 15px; line-height: 1.65; }
 

@@ -1,9 +1,8 @@
 <section class="fo-hero">
-  <div class="fo-container hero-grid">
+  <div class="fo-container">
     <div class="hero-copy">
-      <span class="fo-eyebrow">Votre ville, vos découvertes</span>
       <h1 class="fo-h1">Tout ce qui se fait <span class="accent">près de chez vous</span></h1>
-      <p class="fo-lead">9arrabi rassemble les produits, les services et la vie locale au même endroit. Une plateforme pensée pour valoriser les commerces et les acteurs de votre quartier.</p>
+      <p class="fo-lead" style="width:;">9arrabi rassemble les produits, les services et la vie locale au même endroit. Une plateforme pensée pour valoriser les commerces et les acteurs de votre quartier.</p>
       <div class="hero-actions">
         <a class="fo-btn" routerLink="/about"><i class="bi bi-info-circle"></i> Découvrir 9arrabi</a>
         <a class="fo-btn fo-btn-outline" href="#modules">Voir les modules</a>
@@ -12,30 +11,7 @@
         <span><i class="bi bi-check-circle-fill"></i> Pensée pour le local</span>
         <span><i class="bi bi-check-circle-fill"></i> Accès libre et simple</span>
       </div>
-    </div>
-
-    <div class="hero-visual">
-      <div class="visual-card">
-        <div class="visual-head">
-          <div>
-            <p class="visual-label">L'écosystème 9arrabi</p>
-            <p class="visual-count">7</p>
-          </div>
-          <span class="visual-icon"><i class="bi bi-grid-1x2-fill"></i></span>
-        </div>
-        <div class="visual-lines">
-          <div class="visual-line" *ngFor="let m of modules">
-            <span class="visual-pin"><i class="bi bi-dot"></i></span>
-            <span class="visual-addr">{{ m.name }}</span>
-            <span class="visual-status" [class.live]="m.live" [class.soon]="!m.live">{{ m.live ? 'Disponible' : 'Soon' }}</span>
-          </div>
-        </div>
-        <a class="visual-link" href="#modules">Explorer les modules <i class="bi bi-arrow-right"></i></a>
-      </div>
-      <div class="visual-deco visual-deco-one"></div>
-      <div class="visual-deco visual-deco-two"></div>
-    </div>
-  </div>
+    </div></div>
 </section>
 
 <section class="fo-section" id="modules">

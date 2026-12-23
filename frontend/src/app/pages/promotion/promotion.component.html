@@ -1,0 +1,54 @@
+<div class="col-12">
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2 class="panel-title">Liste des promotions</h2>
+                <p class="panel-sub">Gérez vos offres et réductions.</p>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Titre</th>
+                    <th>Description</th>
+                    <th>Type</th>
+                    <th>Valeur</th>
+                    <th>Début</th>
+                    <th>Fin</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngIf="loading">
+                    <td colspan="9" class="empty-hint">Chargement...</td>
+                </tr>
+                <tr *ngIf="!loading && error">
+                    <td colspan="9" class="empty-hint text-danger">{{ error }}</td>
+                </tr>
+                <tr *ngIf="!loading && !error && (isEmpty || promotions.length === 0)">
+                    <td colspan="9" class="empty-hint">Aucune promotion enregistrée.</td>
+                </tr>
+                <tr *ngFor="let p of promotions">
+                    <td><span class="id-pill">{{ p.id }}</span></td>
+                    <td>{{ p.titre }}</td>
+                    <td>{{ p.description }}</td>
+                    <td>{{ p.typeReduction }}</td>
+                    <td>{{ p.valeur }}</td>
+                    <td>{{ p.dateDebut | date:'dd/MM/yyyy' }}</td>
+                    <td>{{ p.dateFin | date:'dd/MM/yyyy' }}</td>
+                    <td>{{ p.statut }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button class="action-btn" title="Modifier" (click)="edit(p)"><i class="bi bi-pencil"></i></button>
+                            <button class="action-btn danger" title="Supprimer" (click)="remove(p)"><i class="bi bi-trash3"></i></button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

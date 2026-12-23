@@ -20,18 +20,18 @@
     <div *ngIf="!loading && !error && filtered.length > 0" class="row g-3">
         <div class="col-12 col-sm-6 col-lg-4" *ngFor="let p of filtered; let i = index">
             <div class="card h-100" [class.border-primary]="selectedId !== null && selectedId === (p.id ?? i)"
-                    (click)="select(p)">
+                 (click)="select(p)">
                 <div class="card-body">
                     <div class="d-flex justify-content-between mb-2">
                         <span class="badge text-bg-light">{{ p.categorie || 'Général' }}</span>
-                        <strong>{{ (p.prix ?? 0) | number:'1.2-2' }}</strong>
+                        <strong>{{ p.prix | number:'1.2-2' }}</strong>
                     </div>
                     <h5 class="card-title">{{ p.nom }}</h5>
                     <p class="card-text text-muted small">{{ p.description }}</p>
                 </div>
                 <div class="card-footer bg-transparent small">
-          <span [class.text-danger]="(p.stock ?? 0) <= 0">
-            {{ (p.stock ?? 0) > 0 ? 'Stock : ' + p.stock : 'Rupture' }}
+          <span [class.text-danger]="p.stock <= 0">
+            {{ p.stock > 0 ? 'Stock : ' + p.stock : 'Rupture' }}
           </span>
                 </div>
             </div>

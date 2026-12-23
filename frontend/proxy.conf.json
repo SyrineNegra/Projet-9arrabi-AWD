@@ -23,13 +23,13 @@
     "changeOrigin": true,
     "logLevel": "warn"
   },
-  "/prestation": {
+  "/api/services": {
     "target": "http://localhost:8096",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "warn"
   },
-  "/reservation": {
+  "/api/reservations": {
     "target": "http://localhost:8086",
     "secure": false,
     "changeOrigin": true,

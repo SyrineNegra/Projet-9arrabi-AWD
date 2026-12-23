@@ -17,7 +17,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @CrossOrigin(origins = "*")
-@RequestMapping("/service")
+@RequestMapping("/api/services")
 public class ServicePrestationRestController {
 
     // Injection par constructeur (Ch5 — le contrôleur n'appelle jamais le repository directement)

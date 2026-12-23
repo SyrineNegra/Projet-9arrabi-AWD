@@ -1,0 +1,41 @@
+<section class="container py-4">
+    <h1 class="mb-3">Nos prestations</h1>
+
+    <div class="d-flex gap-2 mb-4 align-items-center">
+        <input
+                type="search"
+                class="form-control prod-search"
+                placeholder="Rechercher..."
+                [(ngModel)]="query"
+        />
+        <span class="text-muted small">{{ filtered.length }} prestation(s)</span>
+    </div>
+
+    <div *ngIf="loading" class="text-center text-muted py-4">Chargement...</div>
+    <div *ngIf="!loading && error" class="text-center text-danger py-4">{{ error }}</div>
+    <div *ngIf="!loading && !error && filtered.length === 0" class="text-center text-muted py-4">
+        Aucune prestation trouvée.
+    </div>
+
+    <div *ngIf="!loading && !error && filtered.length > 0" class="row g-3">
+        <div class="col-12 col-sm-6 col-lg-4" *ngFor="let s of filtered; let i = index">
+            <div
+                    class="card h-100"
+                    [class.border-primary]="selectedId !== null && selectedId === (s.idServicePrestation ?? i)"
+                    (click)="select(s)"
+            >
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="badge text-bg-light">{{ s.categorie || 'Général' }}</span>
+                        <strong>{{ s.prix | number:'1.2-2' }}</strong>
+                    </div>
+                    <h5 class="card-title">{{ s.nom }}</h5>
+                    <p class="card-text text-muted small">{{ s.description }}</p>
+                </div>
+                <div class="card-footer bg-transparent small text-muted">
+                    Durée : {{ s.duree }} min
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

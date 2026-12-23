@@ -9,15 +9,23 @@ import { LocalisationComponent } from './pages/localisation/localisation.compone
 import { PlaceholderComponent } from './pages/placeholder/placeholder.component';
 import { ProduitComponent } from './pages/produit/produit.component';
 import { ProduitFrontComponent } from './pages/front-office/produit-front/produit-front.component';
-import {EvenementComponent} from "./pages/evenement/evenement.component";
-import {EvenementFrontComponent} from "./pages/front-office/evenement-front/evenement-front.component";
+import { EvenementComponent } from './pages/evenement/evenement.component';
+import { EvenementFrontComponent } from './pages/front-office/evenement-front/evenement-front.component';
+import { PromotionComponent } from './pages/promotion/promotion.component';
+import { ReservationComponent } from './pages/reservation/reservation.component';
+import { PublicationComponent } from './pages/publication/publication.component';
+import {PrestationComponent} from "./pages/prestation/prestation.component";
+import {PrestationFrontComponent} from "./pages/front-office/prestation-front/prestation-front.component";
+import {PromotionFrontComponent} from "./pages/front-office/promotion-front/promotion-front.component";
+import {AjouterProduitComponent} from "./ajouter-produit/ajouter-produit.component";
 
 const moduleData = [
-  { path: 'prestation', name: 'Prestation', icon: 'bi-briefcase-fill', description: 'Gestion des services et des devis. Cette page sera bientôt disponible.', title: '9arrabi - Prestation' },
-  { path: 'promotion', name: 'Promotion', icon: 'bi-percent', description: 'Offres et codes promo. Cette page sera bientôt disponible.', title: '9arrabi - Promotion' },
   { path: 'reservation', name: 'Réservation', icon: 'bi-bookmark-check-fill', description: 'Créneaux et réservations des services. Cette page sera bientôt disponible.', title: '9arrabi - Réservation' },
+  { path: 'publication', name: 'Publication', icon: 'bi-newspaper', description: 'Actualités et publications. Cette page sera bientôt disponible.', title: '9arrabi - Publication' },
   { path: 'forum', name: 'Forum', icon: 'bi-chat-dots-fill', description: "Espace d'échange pour les utilisateurs. Cette page sera bientôt disponible.", title: '9arrabi - Forum' }
 ];
+
+const adminModulePaths = new Set(['prestation', 'promotion', 'reservation', 'publication']);
 
 export const routes: Routes = [
   {
@@ -27,8 +35,11 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', component: HomeComponent, title: '9arrabi - Accueil' },
       { path: 'about', component: AboutComponent, title: '9arrabi - À propos' },
       { path: 'produit', component: ProduitFrontComponent, title: 'Produits' },
+      { path: 'produit', component: ProduitComponent, title: '9arrabi - Produits' },
+      { path: 'prestation', component: PrestationFrontComponent, title: 'service' },
+      { path: 'promotion', component: PromotionFrontComponent, title: 'Promotion' },
       { path: 'evenement', component: EvenementFrontComponent, title: 'Evenements' },
-      { path: 'locations', component: ClientLocationsComponent, title: '9arrabi - Localisations' },
+      { path: 'locations', component: ClientLocationsComponent, title: 'Localisations' },
       ...moduleData.map(m => ({
         path: m.path,
         component: PlaceholderComponent,
@@ -42,20 +53,27 @@ export const routes: Routes = [
     component: AdminShellComponent,
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-      { path: 'dashboard', component: DashboardComponent, title: '9arrabi - Dashboard' },
-      { path: 'produit', component: ProduitComponent, title: '9arrabi - Produits' },
+      { path: 'dashboard', component: DashboardComponent, title: 'Dashboard' },
+      { path: 'produit', component: ProduitComponent, title: 'Produits' },
+      { path: 'produit/ajouter', component: AjouterProduitComponent, title: 'Ajouter un produit' },
+      { path: 'produit/:id/modifier', component: AjouterProduitComponent, title: 'Modifier un produit' },
       { path: 'evenement', component: EvenementComponent, title: 'Evenements' },
-      { path: 'localisation', component: LocalisationComponent, title: '9arrabi - Localisation' },
-      ...moduleData.map(m => ({
-        path: m.path,
-        component: PlaceholderComponent,
-        data: { name: m.name, icon: m.icon, description: m.description, backRoute: '/admin/dashboard', backLabel: 'Retour au dashboard' },
-        title: m.title
-      }))
+      { path: 'localisation', component: LocalisationComponent, title: 'Localisation' },
+      { path: 'prestation', component: PrestationComponent, title: 'Prestations' },
+      { path: 'promotion', component: PromotionComponent, title: 'Promotions' },
+      { path: 'reservation', component: ReservationComponent, title: 'Réservations' },
+      { path: 'publication', component: PublicationComponent, title: 'Publications' },
+      ...moduleData
+          .filter(m => !adminModulePaths.has(m.path))
+          .map(m => ({
+            path: m.path,
+            component: PlaceholderComponent,
+            data: { name: m.name, icon: m.icon, description: m.description, backRoute: '/admin/dashboard', backLabel: 'Retour au dashboard' },
+            title: m.title
+          }))
     ]
   },
-  { path: 'dashboard', redirectTo: 'admin/dashboard' },
-  { path: 'localisation', redirectTo: 'admin/localisation' },
-  { path: 'produit', redirectTo: 'admin/produit' },
+  { path: 'dashboard', pathMatch: 'full', redirectTo: 'admin/dashboard' },
+  { path: 'localisation', pathMatch: 'full', redirectTo: 'admin/localisation' },
   { path: '**', redirectTo: '' }
 ];

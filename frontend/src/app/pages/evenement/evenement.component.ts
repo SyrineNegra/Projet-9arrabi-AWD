@@ -9,7 +9,7 @@ import { Evenement } from '../../models/evenement.model';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './evenement.component.html',
-  styleUrl: './evenement.component.css'
+  styleUrl: '../../shared/tablestyle.css'
 })
 export class EvenementComponent implements OnInit {
   evenements: Evenement[] = [];

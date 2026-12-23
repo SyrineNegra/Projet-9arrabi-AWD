@@ -19,14 +19,14 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @CrossOrigin(origins = "*")
-@RequestMapping("/devis")
+@RequestMapping("/api/devis")
 public class DevisRestController {
 
     private final IDevisService devisService;
 
     @Operation(description = "Récupère tous les devis")
     @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE', 'CLIENT')")
-    @GetMapping("/retrieve-all-devis")
+    @GetMapping
     public List<Devis> retrieveAllDevis() {
         return devisService.retrieveAllDevis();
     }

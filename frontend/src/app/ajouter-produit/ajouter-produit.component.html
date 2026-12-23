@@ -1,0 +1,95 @@
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2 class="panel-title">{{ editingId != null ? 'Modifier le produit' : 'Nouveau produit' }}</h2>
+            <p class="panel-sub">Renseignez les informations du catalogue, puis confirmez.</p>
+        </div>
+    </div>
+
+    <form class="p-3 pt-0" (ngSubmit)="save()">
+        <div class="mb-3">
+            <label class="form-label" for="prodNom">Nom</label>
+            <input
+                    id="prodNom"
+                    class="form-control"
+                    type="text"
+                    name="nom"
+                    [(ngModel)]="form.nom"
+                    placeholder="Ex: Pack maintenance"
+                    required
+            />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="prodCategorie">Catégorie</label>
+            <input
+                    id="prodCategorie"
+                    class="form-control"
+                    type="text"
+                    name="categorie"
+                    [(ngModel)]="form.categorie"
+                    placeholder="Ex: Accessoires"
+            />
+        </div>
+
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="form-label" for="prodPrix">Prix</label>
+                <input
+                        id="prodPrix"
+                        class="form-control"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="prix"
+                        [(ngModel)]="form.prix"
+                        required
+                />
+            </div>
+            <div class="col-6">
+                <label class="form-label" for="prodStock">Stock</label>
+                <input
+                        id="prodStock"
+                        class="form-control"
+                        type="number"
+                        min="0"
+                        name="stock"
+                        [(ngModel)]="form.stock"
+                        required
+                />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="prodDescription">Description</label>
+            <textarea
+                    id="prodDescription"
+                    class="form-control"
+                    rows="3"
+                    name="description"
+                    [(ngModel)]="form.description"
+                    placeholder="Détails du produit..."
+            ></textarea>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button
+                    type="submit"
+                    class="btn btn-brand flex-grow-1"
+                    [disabled]="saving || !form.nom.trim()"
+            >
+                {{ saving ? 'Enregistrement...' : (editingId != null ? 'Enregistrer' : "Confirmer l'ajout") }}
+            </button>
+            <button type="button" class="btn btn-light border" (click)="cancel()">Annuler</button>
+        </div>
+
+        <div
+                class="form-msg mt-3"
+                [class.success]="formMsgType === 'success'"
+                [class.error]="formMsgType === 'error'"
+                aria-live="polite"
+        >
+            {{ formMsg }}
+        </div>
+    </form>
+</div>
