@@ -30,7 +30,16 @@ public class GatewayApplication {
                 .route("promotion", r -> r.path("/promotion/**")
                         .filters(f -> f.stripPrefix(1))
                         .uri("lb://promotion"))
-                .route("reservation", r -> r.path("/api/reservations/**").uri("lb://reservation"))
+                .route("reservation", r -> r.path(
+                        "/api/reservations/**",
+                        "/api/services/*/reservations",
+                        "/api/services/*/reservations/**",
+                        "/api/services/*/creneaux",
+                        "/api/services/*/creneaux/**"
+                ).uri("lb://reservation"))
+                .route("reservation-prefix", r -> r.path("/reservation/**")
+                        .filters(f -> f.stripPrefix(1))
+                        .uri("lb://reservation"))
                 .build();
 
     }
