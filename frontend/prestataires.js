@@ -1,6 +1,6 @@
 const API_BASE = "http://localhost:8085/prestation";
 const token = sessionStorage.getItem("kc_token");
-
+/*
 if (!token) {
     window.location.href = "index.html";
 }
@@ -126,3 +126,4 @@ document.getElementById("btnRefreshPrestataires").addEventListener("click", load
 
 initAdminGuard();
 loadPrestataires();
+*/
