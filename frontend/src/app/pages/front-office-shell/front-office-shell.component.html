@@ -1,63 +1,85 @@
-<div class="fo-shell">
-  <header class="fo-header">
-    <div class="fo-container fo-navbar">
-      <a class="fo-brand" routerLink="/" (click)="closeMenus()">
-        <span class="fo-brand-mark">9</span>
-        <span class="fo-brand-text">
+﻿<div class="fo-shell">
+    <header class="fo-header">
+        <div class="fo-container fo-navbar">
+            <a class="fo-brand" routerLink="/" (click)="closeMenus()">
+                <span class="fo-brand-mark">9</span>
+                <span class="fo-brand-text">
           <strong>9arrabi</strong>
           <small>Près de chez vous</small>
         </span>
-      </a>
+            </a>
 
-      <button class="fo-menu-toggle" type="button" aria-label="Ouvrir le menu" (click)="toggleMobile()">
-        <i class="bi" [ngClass]="mobileOpen ? 'bi-x-lg' : 'bi-list'"></i>
-      </button>
+            <button
+                    class="fo-menu-toggle"
+                    type="button"
+                    [attr.aria-label]="mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'"
+                    [attr.aria-expanded]="mobileOpen"
+                    (click)="toggleMobile()">
+                <i class="bi" [ngClass]="mobileOpen ? 'bi-x-lg' : 'bi-list'"></i>
+            </button>
 
-      <nav class="fo-nav" [class.open]="mobileOpen">
-        <a class="fo-nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenus()">Accueil</a>
-        <a class="fo-nav-link" routerLink="/about" routerLinkActive="active" (click)="closeMenus()">À propos</a>
-        <a class="fo-nav-link" routerLink="/locations" routerLinkActive="active" (click)="closeMenus()">Localisations</a>
-        <a class="fo-nav-link" *ngFor="let m of moduleLinks" [routerLink]="m.route" routerLinkActive="active" (click)="closeMenus()">{{ m.label }}</a>
+            <nav class="fo-nav" [class.open]="mobileOpen">
+                <a class="fo-nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenus()">Accueil</a>
+                <a class="fo-nav-link" routerLink="/about" routerLinkActive="active" (click)="closeMenus()">À propos</a>
+                <a class="fo-nav-link" routerLink="/prestation" routerLinkActive="active" (click)="closeMenus()">Services</a>
+                <a class="fo-nav-link" routerLink="/produit" routerLinkActive="active" (click)="closeMenus()">Produits</a>
+                <a class="fo-nav-link" routerLink="/evenement" routerLinkActive="active" (click)="closeMenus()">Événements</a>
+                <a class="fo-nav-link" routerLink="/locations" routerLinkActive="active" (click)="closeMenus()">Localisations</a>
+                <a class="fo-nav-link" routerLink="/promotion" routerLinkActive="active" (click)="closeMenus()">Promos</a>
+                <a class="fo-nav-link" routerLink="/forum" routerLinkActive="active" (click)="closeMenus()">Forum</a>
 
-        <a class="fo-admin-link" routerLink="/admin/dashboard" (click)="closeMenus()">
-          <i class="bi bi-shield-lock"></i> Administration
-        </a>
-      </nav>
-    </div>
-  </header>
+                <ng-container *ngIf="!user; else loggedIn">
+                    <a class="fo-nav-link fo-auth-link" routerLink="/login" routerLinkActive="active" (click)="closeMenus()">Connexion</a>
+                    <a class="fo-signup-link" routerLink="/signup" routerLinkActive="active" (click)="closeMenus()">Inscription</a>
+                </ng-container>
+                <ng-template #loggedIn>
+                    <span class="fo-user-pill" [title]="user?.email || ''"><i class="bi bi-person-circle"></i> {{ user?.name }}</span>
+                    <button class="fo-logout-link" type="button" (click)="logout()"><i class="bi bi-box-arrow-right"></i> Déconnexion</button>
+                </ng-template>
 
-  <main class="fo-main">
-    <router-outlet></router-outlet>
-  </main>
-
-  <footer class="fo-footer">
-    <div class="fo-container fo-footer-grid">
-      <div>
-        <a class="fo-brand" routerLink="/">
-          <span class="fo-brand-mark">9</span>
-          <span class="fo-brand-text"><strong>9arrabi</strong><small>Près de chez vous</small></span>
-        </a>
-        <p class="fo-footer-about">La plateforme locale pour découvrir les produits, les services et les lieux autour de vous.</p>
-      </div>
-      <div>
-        <p class="fo-footer-title">Navigation</p>
-        <div class="fo-footer-links">
-          <a routerLink="/">Accueil</a>
-          <a routerLink="/about">À propos</a>
-          <a routerLink="/locations">Localisations</a>
-          <a routerLink="/admin/dashboard">Administration</a>
+                <a class="fo-admin-link" routerLink="/admin/dashboard" (click)="closeMenus()">
+                    <i class="bi bi-shield-lock"></i> Administration
+                </a>
+            </nav>
         </div>
-      </div>
-      <div>
-        <p class="fo-footer-title">Modules</p>
-        <div class="fo-footer-links">
-          <a *ngFor="let m of moduleLinks" [routerLink]="m.route">{{ m.label }}</a>
+    </header>
+
+    <main class="fo-main">
+        <router-outlet></router-outlet>
+    </main>
+
+    <footer class="fo-footer">
+        <div class="fo-container fo-footer-grid">
+            <div>
+                <a class="fo-brand" routerLink="/">
+                    <span class="fo-brand-mark">9</span>
+                    <span class="fo-brand-text"><strong>9arrabi</strong><small>Près de chez vous</small></span>
+                </a>
+                <p class="fo-footer-about">La plateforme locale pour découvrir les produits, les services et les lieux autour de vous.</p>
+            </div>
+            <div>
+                <p class="fo-footer-title">Navigation</p>
+                <div class="fo-footer-links">
+                    <a routerLink="/">Accueil</a>
+                    <a routerLink="/about">À propos</a>
+                    <a routerLink="/locations">Localisations</a>
+                    <a routerLink="/admin/dashboard">Administration</a>
+                </div>
+            </div>
+            <div>
+                <p class="fo-footer-title">Modules</p>
+                <div class="fo-footer-links">
+                    <a routerLink="/produit">Produits</a>
+                    <a routerLink="/evenement">Événements</a>
+                    <a routerLink="/prestation">Prestations</a>
+                    <a routerLink="/promotion">Promotions</a>
+                    <a routerLink="/forum">Forum</a>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-    <div class="fo-container fo-footer-bottom">
-      <span>© {{ year }} 9arrabi. Tous droits réservés.</span>
-      <span>Conçu pour valoriser le commerce local.</span>
-    </div>
-  </footer>
+        <div class="fo-container fo-footer-bottom">
+            <span>© {{ year }} 9arrabi. Tous droits réservés.</span>
+            <span>Conçu pour valoriser le commerce local.</span>
+        </div>
+    </footer>
 </div>
