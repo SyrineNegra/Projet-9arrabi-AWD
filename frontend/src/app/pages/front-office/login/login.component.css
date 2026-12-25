@@ -1,0 +1,12 @@
+﻿.auth-page { padding: 64px 0 24px; background: linear-gradient(180deg, var(--bg-warm) 0%, var(--bg) 100%); min-height: calc(100vh - 72px); }
+.auth-wrap { display: flex; justify-content: center; }
+.auth-card { width: 100%; max-width: 460px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 34px 30px; box-shadow: var(--shadow); }
+.auth-title { font-family: "Fraunces", Georgia, serif; font-size: 34px; margin: 10px 0 0; color: var(--ink); }
+.auth-sub { color: var(--muted); font-size: 14px; margin: 10px 0 22px; line-height: 1.6; }
+.auth-form { display: flex; flex-direction: column; }
+.auth-submit { width: 100%; margin-top: 20px; }
+.auth-error { margin: 12px 0 0; color: #c0392b; font-size: 13px; }
+.auth-alt { margin: 18px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+.auth-alt a { color: var(--brand); font-weight: 600; text-decoration: none; }
+.auth-alt a:hover { text-decoration: underline; }
+@media (max-width: 520px) { .auth-card { padding: 26px 20px; } }
