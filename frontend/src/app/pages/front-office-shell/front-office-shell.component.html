@@ -27,8 +27,16 @@
                 <a class="fo-nav-link" routerLink="/locations" routerLinkActive="active" (click)="closeMenus()">Localisations</a>
                 <a class="fo-nav-link" routerLink="/promotion" routerLinkActive="active" (click)="closeMenus()">Promos</a>
                 <a class="fo-nav-link" routerLink="/forum" routerLinkActive="active" (click)="closeMenus()">Forum</a>
+                <ng-container *ngIf="!user; else loggedIn">
+                    <a class="fo-nav-link fo-auth-link" routerLink="/login" routerLinkActive="active" (click)="closeMenus()">Connexion</a>
+                    <a class="fo-signup-link" routerLink="/signup" routerLinkActive="active" (click)="closeMenus()">Inscription</a>
+                </ng-container>
+                <ng-template #loggedIn>
+                    <span class="fo-user-pill" [title]="user?.email || ''"><i class="bi bi-person-circle"></i> {{ user?.name }}</span>
+                    <button class="fo-logout-link" type="button" (click)="logout()"><i class="bi bi-box-arrow-right"></i> Déconnexion</button>
+                </ng-template>
 
-                <a class="fo-admin-link" routerLink="/admin/dashboard" (click)="closeMenus()">
+                <a *ngIf="auth.isAdmin" class="fo-admin-link" routerLink="/admin/dashboard" (click)="closeMenus()">
                     <i class="bi bi-shield-lock"></i> Administration
                 </a>
             </nav>

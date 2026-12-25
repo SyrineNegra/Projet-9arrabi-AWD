@@ -14,16 +14,20 @@ import { AuthService } from '../../../services/auth.service';
 export class SignupComponent {
   name = '';
   email = '';
+  telephone = '';
+  role: 'client' | 'prestataire' = 'client';
   password = '';
   confirmPassword = '';
   error = '';
   loading = false;
 
   constructor(private auth: AuthService, private router: Router) {
-    if (this.auth.isLoggedIn) this.router.navigate(['/']);
+    if (this.auth.isLoggedIn) {
+      this.router.navigate(['/']);
+    }
   }
 
-  submit(): void {
+  async submit(): Promise<void> {
     this.error = '';
     if (!this.name.trim() || !this.email.trim() || !this.password || !this.confirmPassword) {
       this.error = 'Veuillez remplir tous les champs.';
@@ -37,13 +41,28 @@ export class SignupComponent {
       this.error = 'Les mots de passe ne correspondent pas.';
       return;
     }
+
+    const parts = this.name.trim().split(/\s+/);
+    const firstName = parts[0] ?? '';
+    const lastName = parts.slice(1).join(' ');
+    const normalizedEmail = this.email.trim().toLowerCase();
+
     this.loading = true;
-    const res = this.auth.signup(this.name, this.email, this.password);
-    this.loading = false;
+    const res = await this.auth.registerInBackend({
+      username: normalizedEmail,
+      email: normalizedEmail,
+      firstName,
+      lastName,
+      telephone: this.telephone.trim(),
+      password: this.password,
+      role: this.role,
+    });
+
     if (!res.ok) {
+      this.loading = false;
       this.error = res.message;
       return;
     }
-    this.router.navigate(['/']);
+    await this.auth.login();
   }
 }

@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+﻿import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { AuthService } from '../../services/auth.service';
+import { AuthSession } from '../../models/auth.model';
 
 @Component({
   selector: 'app-front-office-shell',
@@ -13,6 +15,8 @@ import { filter } from 'rxjs/operators';
 export class FrontOfficeShellComponent {
   mobileOpen = false;
   year = new Date().getFullYear();
+  user: AuthSession | null = null;
+
 
   moduleLinks = [
     { label: 'Prestation', route: '/prestation', icon: 'bi-briefcase-fill' },
@@ -23,8 +27,10 @@ export class FrontOfficeShellComponent {
     { label: 'Forum', route: '/forum', icon: 'bi-chat-dots-fill' }
   ];
 
-  constructor(router: Router) {
-    router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => this.mobileOpen = false);
+  constructor(private router: Router, public auth: AuthService) {
+    this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => this.mobileOpen = false);
+    this.auth.session$.subscribe(u => this.user = u);
+
   }
 
   toggleMobile(): void {
@@ -34,4 +40,11 @@ export class FrontOfficeShellComponent {
   closeMenus(): void {
     this.mobileOpen = false;
   }
+
+  logout(): void {
+    this.auth.logout();
+    this.closeMenus();
+    this.router.navigate(['/']);
+  }
+
 }

@@ -13,7 +13,7 @@ export class PromotionService {
 
   private get base()
 {
-  return `${this.api.apiBaseUrl}/api/promotion`;
+  return `${this.api.apiBaseUrl}/api/promotions`;
 }
 
 list(): Observable<Promotion[]>

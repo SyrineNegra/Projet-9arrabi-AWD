@@ -17,7 +17,13 @@ import { PublicationComponent } from './pages/publication/publication.component'
 import {PrestationComponent} from "./pages/prestation/prestation.component";
 import {PrestationFrontComponent} from "./pages/front-office/prestation-front/prestation-front.component";
 import {PromotionFrontComponent} from "./pages/front-office/promotion-front/promotion-front.component";
-import {AjouterProduitComponent} from "./ajouter-produit/ajouter-produit.component";
+import {AjouterProduitComponent} from "./pages/ajouter-produit/ajouter-produit.component";
+import { LoginComponent } from './pages/front-office/login/login.component';
+import { SignupComponent } from './pages/front-office/signup/signup.component';
+import {adminGuard} from "./admin.guard";
+import {ForumComponent} from "./pages/forum/forum.component";
+import {AjouterPublicationComponent} from "./pages/ajouter-publication/ajouter-publication.component";
+import {AjouterCommentaireComponent} from "./pages/ajouter-commentaire/ajouter-commentaire.component";
 
 const moduleData = [
   { path: 'reservation', name: 'Réservation', icon: 'bi-bookmark-check-fill', description: 'Créneaux et réservations des services. Cette page sera bientôt disponible.', title: '9arrabi - Réservation' },
@@ -34,6 +40,8 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', component: HomeComponent, title: '9arrabi - Accueil' },
       { path: 'about', component: AboutComponent, title: '9arrabi - À propos' },
+      { path: 'login', component: LoginComponent, title: '9arrabi - Connexion' },
+      { path: 'signup', component: SignupComponent, title: '9arrabi - Inscription' },
       { path: 'produit', component: ProduitFrontComponent, title: 'Produits' },
       { path: 'produit', component: ProduitComponent, title: '9arrabi - Produits' },
       { path: 'prestation', component: PrestationFrontComponent, title: 'service' },
@@ -63,6 +71,11 @@ export const routes: Routes = [
       { path: 'promotion', component: PromotionComponent, title: 'Promotions' },
       { path: 'reservation', component: ReservationComponent, title: 'Réservations' },
       { path: 'publication', component: PublicationComponent, title: 'Publications' },
+      { path: 'forum', component: ForumComponent, title: 'Forum' },
+      { path: 'forum/publications/ajouter', component: AjouterPublicationComponent, title: 'Ajouter une publication' },
+      { path: 'forum/publications/:id/modifier', component: AjouterPublicationComponent, title: 'Modifier une publication' },
+      { path: 'forum/commentaires/ajouter', component: AjouterCommentaireComponent, title: 'Ajouter un commentaire' },
+      { path: 'forum/commentaires/:id/modifier', component: AjouterCommentaireComponent, title: 'Modifier un commentaire' },
       ...moduleData
           .filter(m => !adminModulePaths.has(m.path))
           .map(m => ({
@@ -75,5 +88,11 @@ export const routes: Routes = [
   },
   { path: 'dashboard', pathMatch: 'full', redirectTo: 'admin/dashboard' },
   { path: 'localisation', pathMatch: 'full', redirectTo: 'admin/localisation' },
+  {
+    path: 'admin/dashboard',
+    loadComponent: () => import('./pages/dashboard/dashboard.component').then(m => m.DashboardComponent),
+    canActivate: [adminGuard],
+  },
   { path: '**', redirectTo: '' }
+
 ];

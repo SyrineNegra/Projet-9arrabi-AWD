@@ -11,13 +11,20 @@ export class ReservationService {
 
   constructor(private http: HttpClient, private api: ApiConfigService) {}
 
+  private get baseUrl(): string {
+    const raw = (this.api.apiBaseUrl ?? '').trim();
+    if (!raw || raw === 'http://localhost:8086' || raw === 'http://127.0.0.1:8086') {
+      return '';
+    }
+    return raw.replace(/\/+$/, '');
+  }
+
   private get reservationsBase(): string {
-    const base = this.api.apiBaseUrl || 'http://localhost:8086';
-    return `${base}/api/reservations`;
+    return `${this.baseUrl}/api/reservations`;
   }
 
   private serviceReservationsBase(serviceId: number): string {
-    return `${this.api.apiBaseUrl}/api/services/${serviceId}/reservations`;
+    return `${this.baseUrl}/api/services/${serviceId}/reservations`;
   }
 
   // GET /api/reservations
@@ -53,7 +60,7 @@ export class ReservationService {
   ): Observable<Reservation> {
     let params = new HttpParams();
     if (reservationId != null) {
-      params = params.set('reservationId', reservationId);
+      params = params.set('reservationId', String(reservationId));
     }
     return this.http.put<Reservation>(this.serviceReservationsBase(serviceId), payload, { params });
   }
@@ -81,7 +88,7 @@ export class ReservationService {
 
   // DELETE /api/services/{id}/reservations/supprimer?reservationId=...
   deleteByParam(serviceId: number, reservationId: number): Observable<void> {
-    const params = new HttpParams().set('reservationId', reservationId);
+    const params = new HttpParams().set('reservationId', String(reservationId));
     return this.http.delete<void>(`${this.serviceReservationsBase(serviceId)}/supprimer`, { params });
   }
 }

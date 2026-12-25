@@ -1,38 +1,62 @@
 {
   "/localisation": {
-    "target": "http://localhost:8091",
+    "target": "http://localhost:8085",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "warn"
   },
   "/produit": {
-    "target": "http://localhost:8098",
-    "secure": false,
-    "changeOrigin": true,
-    "logLevel": "warn"
-  },
-  "/api": {
-    "target": "http://localhost:8084",
+    "target": "http://localhost:8085",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "warn"
   },
   "/evenement": {
-    "target": "http://localhost:8081",
+    "target": "http://localhost:8085",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/prestation": {
+    "target": "http://localhost:8085",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/api/promotions": {
+    "target": "http://localhost:8085",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "warn"
   },
   "/api/services": {
-    "target": "http://localhost:8096",
+    "target": "http://localhost:8085",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "warn"
   },
   "/api/reservations": {
-    "target": "http://localhost:8086",
+    "target": "http://localhost:8085",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "warn"
-  }
+  },
+  "/api": {
+    "target": "http://localhost:8085",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/auth": {
+    "target": "http://localhost:8085",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+    "/api/forum": {
+      "target": "http://localhost:8085",
+      "secure": false,
+      "changeOrigin": true,
+      "logLevel": "warn"
+    }
 }

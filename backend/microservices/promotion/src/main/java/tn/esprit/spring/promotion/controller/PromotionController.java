@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/promotion")
+@RequestMapping("/api/promotions")
 @RequiredArgsConstructor
 @Tag(name = "Promotions", description = "Gestion des promotions (CRUD, activation/désactivation et vérification de validité)")
 public class PromotionController {

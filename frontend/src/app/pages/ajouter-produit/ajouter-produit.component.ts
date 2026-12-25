@@ -2,8 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import {Produit} from "../models/produit.model";
-import {ProduitService} from "../services/produit.service";
+import {Produit} from "../../models/produit.model";
+import {ProduitService} from "../../services/produit.service";
 
 
 @Component({
@@ -11,7 +11,7 @@ import {ProduitService} from "../services/produit.service";
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './ajouter-produit.component.html',
-  styleUrl: '../shared/tablestyle.css'
+  styleUrl: '../../shared/tablestyle.css'
 })
 export class AjouterProduitComponent implements OnInit {
   form: Produit = this.emptyForm();

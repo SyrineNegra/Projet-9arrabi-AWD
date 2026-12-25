@@ -8,7 +8,7 @@ const commentaireRoutes = require('./routes/commentaire.routes');
 const app = express();
 
 app.use(cors({
-    origin: ['http://localhost:8085', 'http://localhost:8099'],
+    origin: ['http://localhost:8085', 'http://localhost:8199'],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
 }));

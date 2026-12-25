@@ -1,0 +1,130 @@
+<div class="col-12">
+    <div class="panel">
+        <div class="panel-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="panel-title">
+                    {{ activeTab === 'publications' ? 'Liste des publications' : 'Liste des commentaires' }}
+                </h2>
+                <p class="panel-sub">
+                    {{ activeTab === 'publications'
+                    ? 'Gérez les publications du forum.'
+                    : 'Gérez les commentaires associés aux publications.' }}
+                </p>
+            </div>
+            <button type="button" class="btn btn-brand" (click)="goToAdd()">
+                <i class="bi bi-plus-lg"></i>
+                {{ activeTab === 'publications' ? 'Ajouter une publication' : 'Ajouter un commentaire' }}
+            </button>
+        </div>
+
+        <!-- Tabs Publications / Commentaires -->
+        <ul class="nav nav-tabs px-3 pt-2" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button
+                        type="button"
+                        class="nav-link"
+                        [class.active]="activeTab === 'publications'"
+                        (click)="setTab('publications')">
+                    <i class="bi bi-journal-text me-1"></i> Publications
+                    <span class="badge bg-secondary ms-1">{{ publications.length }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button
+                        type="button"
+                        class="nav-link"
+                        [class.active]="activeTab === 'commentaires'"
+                        (click)="setTab('commentaires')">
+                    <i class="bi bi-chat-dots me-1"></i> Commentaires
+                    <span class="badge bg-secondary ms-1">{{ commentaires.length }}</span>
+                </button>
+            </li>
+        </ul>
+
+        <!-- Onglet Publications -->
+        <div *ngIf="activeTab === 'publications'" class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Titre</th>
+                    <th>Description</th>
+                    <th>Catégorie</th>
+                    <th>Likes</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngIf="loading">
+                    <td colspan="6" class="empty-hint">Chargement...</td>
+                </tr>
+                <tr *ngIf="!loading && error">
+                    <td colspan="6" class="empty-hint text-danger">{{ error }}</td>
+                </tr>
+                <tr *ngIf="!loading && !error && (isEmpty || publications.length === 0)">
+                    <td colspan="6" class="empty-hint">Aucune publication enregistrée.</td>
+                </tr>
+                <tr *ngFor="let pub of publications">
+                    <td><span class="id-pill">{{ pub.id }}</span></td>
+                    <td>{{ pub.titre }}</td>
+                    <td>{{ pub.description }}</td>
+                    <td>{{ pub.categorie }}</td>
+                    <td>{{ pub.nombre_likes ?? 0 }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button type="button" class="action-btn" title="Modifier" (click)="editPublication(pub)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button" class="action-btn danger" title="Supprimer" (click)="removePublication(pub)">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Onglet Commentaires -->
+        <div *ngIf="activeTab === 'commentaires'" class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Description</th>
+                    <th>Publication ID</th>
+                    <th>Image</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngIf="loading">
+                    <td colspan="5" class="empty-hint">Chargement...</td>
+                </tr>
+                <tr *ngIf="!loading && error">
+                    <td colspan="5" class="empty-hint text-danger">{{ error }}</td>
+                </tr>
+                <tr *ngIf="!loading && !error && (isEmpty || commentaires.length === 0)">
+                    <td colspan="5" class="empty-hint">Aucun commentaire enregistré.</td>
+                </tr>
+                <tr *ngFor="let com of commentaires">
+                    <td><span class="id-pill">{{ com.id }}</span></td>
+                    <td>{{ com.description }}</td>
+                    <td>{{ com.publicationId ?? '-' }}</td>
+                    <td>{{ com.image || '-' }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button type="button" class="action-btn" title="Modifier" (click)="editCommentaire(com)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button" class="action-btn danger" title="Supprimer" (click)="removeCommentaire(com)">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -4,7 +4,7 @@ const app = require('./app');
 const { sequelize } = require('./models');
 const eurekaClient = require('./config/eureka');
 
-const PORT = Number(process.env.PORT || 8099);
+const PORT = Number(process.env.PORT || 8199);
 
 async function startServer() {
   try {

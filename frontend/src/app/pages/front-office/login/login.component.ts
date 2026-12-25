@@ -18,22 +18,27 @@ export class LoginComponent {
   loading = false;
 
   constructor(private auth: AuthService, private router: Router) {
-    if (this.auth.isLoggedIn) this.router.navigate(['/']);
+    if (this.auth.isLoggedIn) {
+      this.router.navigate(['/']);
+    }
   }
 
-  submit(): void {
+  async submit(): Promise<void> {
     this.error = '';
     if (!this.email.trim() || !this.password) {
       this.error = 'Veuillez remplir tous les champs.';
       return;
     }
+
     this.loading = true;
-    const res = this.auth.login(this.email, this.password);
+    const res = await this.auth.loginWithCredentials(this.email, this.password);
     this.loading = false;
+
     if (!res.ok) {
       this.error = res.message;
       return;
     }
+
     this.router.navigate(['/']);
   }
 }

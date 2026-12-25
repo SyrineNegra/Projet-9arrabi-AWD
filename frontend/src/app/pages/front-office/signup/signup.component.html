@@ -1,31 +1,40 @@
 ﻿<section class="auth-page">
-  <div class="fo-container auth-wrap">
-    <div class="auth-card">
-      <span class="fo-eyebrow">Rejoignez-nous</span>
-      <h1 class="auth-title">Créer un compte</h1>
-      <p class="auth-sub">Inscrivez-vous pour profiter de 9arrabi.</p>
+    <div class="fo-container auth-wrap">
+        <div class="auth-card">
+            <span class="fo-eyebrow">Rejoignez-nous</span>
+            <h1 class="auth-title">Créer un compte</h1>
+            <p class="auth-sub">Inscrivez-vous pour profiter de 9arrabi.</p>
 
-      <form (ngSubmit)="submit()" class="auth-form" novalidate>
-        <label class="form-label" for="name">Nom complet</label>
-        <input id="name" class="form-control" type="text" name="name" [(ngModel)]="name" placeholder="Votre nom" autocomplete="name" required>
+            <form (ngSubmit)="submit()" class="auth-form" novalidate>
+                <label class="form-label" for="name">Nom complet</label>
+                <input id="name" class="form-control" type="text" name="name" [(ngModel)]="name" placeholder="Votre nom et prénom" autocomplete="name" required>
 
-        <label class="form-label mt-3" for="email">Email</label>
-        <input id="email" class="form-control" type="email" name="email" [(ngModel)]="email" placeholder="vous@exemple.com" autocomplete="email" required>
+                <label class="form-label mt-3" for="email">Email</label>
+                <input id="email" class="form-control" type="email" name="email" [(ngModel)]="email" placeholder="vous@exemple.com" autocomplete="email" required>
 
-        <label class="form-label mt-3" for="password">Mot de passe</label>
-        <input id="password" class="form-control" type="password" name="password" [(ngModel)]="password" placeholder="Au moins 6 caractères" autocomplete="new-password" required>
+                <label class="form-label mt-3" for="telephone">Téléphone</label>
+                <input id="telephone" class="form-control" type="tel" name="telephone" [(ngModel)]="telephone" placeholder="Ex: 22 123 456" autocomplete="tel">
 
-        <label class="form-label mt-3" for="confirmPassword">Confirmer le mot de passe</label>
-        <input id="confirmPassword" class="form-control" type="password" name="confirmPassword" [(ngModel)]="confirmPassword" placeholder="Répétez le mot de passe" autocomplete="new-password" required>
+                <label class="form-label mt-3" for="role">Type de compte</label>
+                <select id="role" class="form-control" name="role" [(ngModel)]="role">
+                    <option value="client">Client</option>
+                    <option value="prestataire">Prestataire</option>
+                </select>
 
-        <p class="auth-error" *ngIf="error">{{ error }}</p>
+                <label class="form-label mt-3" for="password">Mot de passe</label>
+                <input id="password" class="form-control" type="password" name="password" [(ngModel)]="password" placeholder="Au moins 6 caractères" autocomplete="new-password" required>
 
-        <button class="fo-btn auth-submit" type="submit" [disabled]="loading">
-          {{ loading ? 'Création...' : 'Créer mon compte' }}
-        </button>
-      </form>
+                <label class="form-label mt-3" for="confirmPassword">Confirmer le mot de passe</label>
+                <input id="confirmPassword" class="form-control" type="password" name="confirmPassword" [(ngModel)]="confirmPassword" placeholder="Répétez le mot de passe" autocomplete="new-password" required>
 
-      <p class="auth-alt">Déjà un compte ? <a routerLink="/login">Se connecter</a></p>
+                <p class="auth-error" *ngIf="error">{{ error }}</p>
+
+                <button class="fo-btn auth-submit" type="submit" [disabled]="loading">
+                    {{ loading ? 'Création...' : 'Créer mon compte' }}
+                </button>
+            </form>
+
+            <p class="auth-alt">Déjà un compte ? <a routerLink="/login">Se connecter</a></p>
+        </div>
     </div>
-  </div>
 </section>
