@@ -26,7 +26,6 @@ export class ForumService {
 
     constructor(private readonly http: HttpClient) {}
 
-    // Publications -> /api/forum/publications
     getPublications(): Observable<Publication[]> {
         return this.http.get<Publication[]>(`${this.base}/publications`);
     }

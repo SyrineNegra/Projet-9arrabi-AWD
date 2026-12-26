@@ -11,6 +11,18 @@
     "changeOrigin": true,
     "logLevel": "warn"
   },
+  "/commande": {
+    "target": "http://localhost:8085",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/participations": {
+    "target": "http://localhost:8085",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
   "/evenement": {
     "target": "http://localhost:8085",
     "secure": false,

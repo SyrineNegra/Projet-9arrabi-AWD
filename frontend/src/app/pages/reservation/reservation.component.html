@@ -1,45 +1,223 @@
 <div class="col-12">
     <div class="panel">
-        <div class="panel-header">
+        <div class="panel-header d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <h2 class="panel-title">Liste des réservations</h2>
-                <p class="panel-sub">Suivez et gérez les réservations clients.</p>
+                <h2 class="panel-title">Gestion des Réservations &amp; Créneaux</h2>
+                <p class="panel-sub">Gérez vos réservations, statuts et disponibilités de créneaux.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary btn-sm" routerLink="/admin/reservation/ajouter">
+                    <i class="bi bi-plus-lg me-1"></i>Ajouter réservation
+                </a>
+                <a class="btn btn-outline-secondary btn-sm" routerLink="/admin/reservation/creneaux/ajouter">
+                    <i class="bi bi-plus-lg me-1"></i>Ajouter créneau
+                </a>
             </div>
         </div>
-        <div class="table-responsive">
+
+        <div class="px-3 pt-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                <ul class="nav nav-pills gap-2">
+                    <li class="nav-item">
+                        <button
+                                type="button"
+                                class="nav-link"
+                                [class.active]="activeTab === 'reservations'"
+                                (click)="switchTab('reservations')"
+                        >
+                            Réservations
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button
+                                type="button"
+                                class="nav-link"
+                                [class.active]="activeTab === 'creneaux'"
+                                (click)="switchTab('creneaux')"
+                        >
+                            Créneaux
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="input-group input-group-sm" style="width: 210px;">
+                        <span class="input-group-text">Service ID</span>
+                        <input
+                                type="number"
+                                min="1"
+                                class="form-control"
+                                [(ngModel)]="serviceFilterId"
+                                placeholder="Tous"
+                        />
+                    </div>
+
+                    <div class="form-check mb-0" *ngIf="activeTab === 'creneaux'">
+                        <input
+                                id="onlyDisponiblesCheck"
+                                type="checkbox"
+                                class="form-check-input"
+                                [(ngModel)]="onlyDisponibles"
+                                (change)="loadCreneaux()"
+                        />
+                        <label class="form-check-label small" for="onlyDisponiblesCheck">
+                            Disponibles uniquement
+                        </label>
+                    </div>
+
+                    <button type="button" class="btn btn-outline-primary btn-sm" (click)="loadCurrentTab()">
+                        <i class="bi bi-funnel me-1"></i>Filtrer
+                    </button>
+                </div>
+            </div>
+
+            <div
+                    *ngIf="message"
+                    class="alert alert-dismissible fade show py-2 small"
+                    [ngClass]="messageType === 'error' ? 'alert-danger' : 'alert-success'"
+                    role="alert"
+            >
+                {{ message }}
+            </div>
+        </div>
+
+        <!-- Onglet Réservations -->
+        <div class="table-responsive" *ngIf="activeTab === 'reservations'">
             <table class="table table-hover align-middle mb-0">
                 <thead>
                 <tr>
                     <th>ID</th>
                     <th>Date</th>
                     <th>Statut</th>
-                    <th>Description</th>
-                    <th>Service ID</th>
+                    <th>Service</th>
                     <th>Utilisateur</th>
+                    <th>Créneau</th>
+                    <th>Description</th>
                     <th class="text-end">Actions</th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr *ngIf="loading">
-                    <td colspan="7" class="empty-hint">Chargement...</td>
+                <tr *ngIf="loadingReservations">
+                    <td colspan="8" class="empty-hint">Chargement des réservations...</td>
                 </tr>
-                <tr *ngIf="!loading && error">
-                    <td colspan="7" class="empty-hint text-danger">{{ error }}</td>
-                </tr>
-                <tr *ngIf="!loading && !error && (isEmpty || reservations.length === 0)">
-                    <td colspan="7" class="empty-hint">Aucune réservation enregistrée.</td>
+                <tr *ngIf="!loadingReservations && reservations.length === 0">
+                    <td colspan="8" class="empty-hint">Aucune réservation trouvée.</td>
                 </tr>
                 <tr *ngFor="let r of reservations">
                     <td><span class="id-pill">{{ r.id }}</span></td>
-                    <td>{{ r.date | date:'dd/MM/yyyy HH:mm' }}</td>
-                    <td>{{ r.statut }}</td>
-                    <td>{{ r.description }}</td>
-                    <td>{{ r.serviceId }}</td>
-                    <td>{{ r.userId }}</td>
+                    <td>{{ r.date }}</td>
                     <td>
-                        <div class="actions-cell">
-                            <button class="action-btn" title="Modifier" (click)="edit(r)"><i class="bi bi-pencil"></i></button>
-                            <button class="action-btn danger" title="Supprimer" (click)="remove(r)"><i class="bi bi-trash3"></i></button>
+                        <span
+                                class="badge"
+                                [ngClass]="{
+                                'bg-success-subtle text-success': r.statut === 'CONFIRMEE' || r.statut === 'CONFIRMÉE',
+                                'bg-danger-subtle text-danger': r.statut === 'ANNULEE' || r.statut === 'ANNULÉE',
+                                'bg-secondary-subtle text-secondary': r.statut !== 'CONFIRMEE' && r.statut !== 'CONFIRMÉE' && r.statut !== 'ANNULEE' && r.statut !== 'ANNULÉE'
+                            }"
+                        >
+                            {{ r.statut }}
+                        </span>
+                    </td>
+                    <td><span class="id-pill">#{{ r.serviceId }}</span></td>
+                    <td><span class="id-pill">#{{ r.userId }}</span></td>
+                    <td>
+                        <ng-container *ngIf="hasCreneauDetails(r.creneau); else creneauIdTpl">
+                            #{{ r.creneau!.id }} <span class="text-muted small">({{ r.creneau!.heureDebut }} - {{ r.creneau!.heureFin }})</span>
+                        </ng-container>
+                        <ng-template #creneauIdTpl>#{{ r.creneau?.id ?? r.creneauId }}</ng-template>
+                    </td>
+                    <td>{{ r.description }}</td>
+                    <td>
+                        <div class="actions-cell justify-content-end">
+                            <button
+                                    type="button"
+                                    class="action-btn"
+                                    title="Confirmer"
+                                    (click)="confirmer(r)"
+                            >
+                                <i class="bi bi-check-lg"></i>
+                            </button>
+                            <button
+                                    type="button"
+                                    class="action-btn"
+                                    title="Annuler"
+                                    (click)="annuler(r)"
+                            >
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                            <button
+                                    type="button"
+                                    class="action-btn danger"
+                                    title="Supprimer"
+                                    (click)="supprimerReservation(r)"
+                            >
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Onglet Créneaux -->
+        <div class="table-responsive" *ngIf="activeTab === 'creneaux'">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Service</th>
+                    <th>Date</th>
+                    <th>Début</th>
+                    <th>Fin</th>
+                    <th>Disponible</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngIf="!serviceFilterId">
+                    <td colspan="7" class="empty-hint">
+                        Saisissez un <strong>Service ID</strong> puis cliquez sur <em>Filtrer</em> pour afficher ses créneaux.
+                    </td>
+                </tr>
+                <tr *ngIf="serviceFilterId && loadingCreneaux">
+                    <td colspan="7" class="empty-hint">Chargement des créneaux...</td>
+                </tr>
+                <tr *ngIf="serviceFilterId && !loadingCreneaux && creneaux.length === 0">
+                    <td colspan="7" class="empty-hint">Aucun créneau pour ce service.</td>
+                </tr>
+                <tr *ngFor="let c of creneaux">
+                    <td><span class="id-pill">{{ c.id }}</span></td>
+                    <td><span class="id-pill">#{{ c.serviceId }}</span></td>
+                    <td>{{ c.date }}</td>
+                    <td>{{ c.heureDebut }}</td>
+                    <td>{{ c.heureFin }}</td>
+                    <td>
+                        <span
+                                class="badge"
+                                [ngClass]="c.disponible ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'"
+                        >
+                            {{ c.disponible ? 'Oui' : 'Non' }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="actions-cell justify-content-end">
+                            <button
+                                    type="button"
+                                    class="action-btn"
+                                    title="Vérifier disponibilité"
+                                    (click)="verifierDisponibilite(c)"
+                            >
+                                <i class="bi bi-calendar-check"></i>
+                            </button>
+                            <button
+                                    type="button"
+                                    class="action-btn danger"
+                                    title="Supprimer"
+                                    (click)="supprimerCreneau(c)"
+                            >
+                                <i class="bi bi-trash3"></i>
+                            </button>
                         </div>
                     </td>
                 </tr>

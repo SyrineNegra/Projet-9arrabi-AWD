@@ -24,6 +24,11 @@ import {adminGuard} from "./admin.guard";
 import {ForumComponent} from "./pages/forum/forum.component";
 import {AjouterPublicationComponent} from "./pages/ajouter-publication/ajouter-publication.component";
 import {AjouterCommentaireComponent} from "./pages/ajouter-commentaire/ajouter-commentaire.component";
+import {AjouterCommandeComponent} from "./pages/ajouter-commande/ajouter-commande.component";
+import {AjouterEvenementComponent} from "./pages/ajouter-evenement/ajouter-evenement.component";
+import {AjouterParticipationComponent} from "./pages/ajouter-participation/ajouter-participation.component";
+import {AjouterCreneauComponent} from "./pages/ajouter-creneau/ajouter-creneau.component";
+import {AjouterReservationComponent} from "./pages/ajouter-reservation/ajouter-reservation.component";
 
 const moduleData = [
   { path: 'reservation', name: 'Réservation', icon: 'bi-bookmark-check-fill', description: 'Créneaux et réservations des services. Cette page sera bientôt disponible.', title: '9arrabi - Réservation' },
@@ -65,11 +70,19 @@ export const routes: Routes = [
       { path: 'produit', component: ProduitComponent, title: 'Produits' },
       { path: 'produit/ajouter', component: AjouterProduitComponent, title: 'Ajouter un produit' },
       { path: 'produit/:id/modifier', component: AjouterProduitComponent, title: 'Modifier un produit' },
+      { path: 'produit/commandes/ajouter', component: AjouterCommandeComponent, title: 'Ajouter une commande' },
+      { path: 'produit/commandes/:id/modifier', component: AjouterCommandeComponent, title: 'Modifier une commande' },
       { path: 'evenement', component: EvenementComponent, title: 'Evenements' },
+      { path: 'evenement/ajouter', component: AjouterEvenementComponent, title: 'Ajouter un événement' },
+      { path: 'evenement/:id/modifier', component: AjouterEvenementComponent, title: 'Modifier un événement' },
+      { path: 'evenement/participations/ajouter', component: AjouterParticipationComponent, title: 'Ajouter une participation' },
       { path: 'localisation', component: LocalisationComponent, title: 'Localisation' },
       { path: 'prestation', component: PrestationComponent, title: 'Prestations' },
       { path: 'promotion', component: PromotionComponent, title: 'Promotions' },
       { path: 'reservation', component: ReservationComponent, title: 'Réservations' },
+      { path: 'reservation', component: ReservationComponent },
+      { path: 'reservation/ajouter', component: AjouterReservationComponent },
+      { path: 'reservation/creneaux/ajouter', component: AjouterCreneauComponent },
       { path: 'publication', component: PublicationComponent, title: 'Publications' },
       { path: 'forum', component: ForumComponent, title: 'Forum' },
       { path: 'forum/publications/ajouter', component: AjouterPublicationComponent, title: 'Ajouter une publication' },

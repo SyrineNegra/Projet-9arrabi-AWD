@@ -1,0 +1,62 @@
+<!-- src/app/components/ajouter-participation/ajouter-participation.component.html -->
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2 class="panel-title">Nouvelle participation</h2>
+            <p class="panel-sub">Associez une participation à un événement existant.</p>
+        </div>
+    </div>
+
+    <form class="p-3 pt-0" (ngSubmit)="save()">
+        <div class="mb-3">
+            <label class="form-label" for="partEvenement">Événement</label>
+            <select
+                    id="partEvenement"
+                    class="form-select"
+                    name="evenementId"
+                    [(ngModel)]="evenementId"
+                    required
+            >
+                <option [ngValue]="null" disabled>-- Choisir un événement --</option>
+                <option *ngFor="let ev of evenements" [ngValue]="ev.id">
+                    #{{ ev.id }} — {{ ev.titre }}
+                </option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="partStatut">Statut</label>
+            <select
+                    id="partStatut"
+                    class="form-select"
+                    name="statut"
+                    [(ngModel)]="statut"
+                    required
+            >
+                <option value="EN_ATTENTE">EN_ATTENTE</option>
+                <option value="CONFIRMEE">CONFIRMEE</option>
+                <option value="ANNULEE">ANNULEE</option>
+            </select>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button
+                    type="submit"
+                    class="btn btn-brand flex-grow-1"
+                    [disabled]="saving || evenementId == null"
+            >
+                {{ saving ? 'Enregistrement...' : "Confirmer l'ajout" }}
+            </button>
+            <button type="button" class="btn btn-light border" (click)="cancel()">Annuler</button>
+        </div>
+
+        <div
+                class="form-msg mt-3"
+                [class.success]="formMsgType === 'success'"
+                [class.error]="formMsgType === 'error'"
+                aria-live="polite"
+        >
+            {{ formMsg }}
+        </div>
+    </form>
+</div>

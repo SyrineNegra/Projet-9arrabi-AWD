@@ -1,158 +1,176 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Reservation } from '../../models/reservation.model';
-import { ReservationService } from '../../services/reservation.service';
+import { Creneau, ReservationService } from '../../services/reservation.service';
 
-interface ReservationForm {
-  date: Date;
-  statut: string;
-  description: string;
-  serviceId: number;
-  userId: string | number;
-}
+type ReservationTab = 'reservations' | 'creneaux';
 
 @Component({
   selector: 'app-reservation',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './reservation.component.html',
   styleUrl: '../../shared/tablestyle.css'
 })
 export class ReservationComponent implements OnInit {
+  activeTab: ReservationTab = 'reservations';
+
+  serviceFilterId: number | null = null;
+  onlyDisponibles = false;
+
   reservations: Reservation[] = [];
-  loading = true;
-  error = '';
-  isEmpty = false;
+  creneaux: Creneau[] = [];
 
-  form: ReservationForm = this.emptyForm();
-  editingId: number | null = null;
-  saving = false;
-  formMsg = '';
-  formMsgType: 'success' | 'error' | '' = '';
+  loadingReservations = false;
+  loadingCreneaux = false;
+  message = '';
+  messageType: 'success' | 'error' | '' = '';
 
-  constructor(private reservationService: ReservationService) {}
+  constructor(
+      private route: ActivatedRoute,
+      private router: Router,
+      private reservationService: ReservationService
+  ) {}
 
   ngOnInit(): void {
-    this.load();
+    this.route.queryParamMap.subscribe((params) => {
+      const tab = params.get('tab');
+      this.activeTab = tab === 'creneaux' ? 'creneaux' : 'reservations';
+
+      const svcParam = params.get('serviceId');
+      this.serviceFilterId = svcParam ? Number(svcParam) : null;
+
+      this.loadCurrentTab();
+    });
   }
 
-  private emptyForm(): ReservationForm {
-    return {
-      date: new Date(),
-      statut: '',
-      description: '',
-      serviceId: 0,
-      userId: ''
-    };
+  switchTab(tab: ReservationTab): void {
+    this.activeTab = tab;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        tab,
+        serviceId: this.serviceFilterId ?? null
+      },
+      queryParamsHandling: 'merge'
+    });
+    this.loadCurrentTab();
+  }
+  hasCreneauDetails(creneau: Reservation['creneau']): creneau is Creneau {
+    return !!creneau && 'heureDebut' in creneau && 'heureFin' in creneau;
+  }
+  loadCurrentTab(): void {
+    if (this.activeTab === 'creneaux') {
+      this.loadCreneaux();
+    } else {
+      this.loadReservations();
+    }
   }
 
-  load(serviceId?: number): void {
-    this.loading = true;
-    this.error = '';
-    const req$ = serviceId != null
-        ? this.reservationService.listByService(serviceId)
-        : this.reservationService.list();
+  loadReservations(): void {
+    this.loadingReservations = true;
+    const req$ =
+        this.serviceFilterId != null && this.serviceFilterId > 0
+            ? this.reservationService.listByService(this.serviceFilterId)
+            : this.reservationService.list();
 
     req$.subscribe({
-      next: (data) => {
-        this.reservations = data || [];
-        this.isEmpty = this.reservations.length === 0;
-        this.loading = false;
+      next: (items) => {
+        this.reservations = items || [];
+        this.loadingReservations = false;
       },
       error: () => {
-        this.error = 'Impossible de charger les réservations.';
-        this.loading = false;
+        this.loadingReservations = false;
+        this.showMsg('Impossible de charger les réservations.', 'error');
       }
     });
   }
 
-  edit(r: Reservation): void {
-    this.editingId = r.id;
-    this.form = {
-      date: new Date(r.date),
-      statut: String(r.statut ?? ''),
-      description: r.description,
-      serviceId: r.serviceId,
-      userId: r.userId
-    };
-    this.formMsg = '';
-    this.formMsgType = '';
-  }
-
-  resetForm(): void {
-    this.editingId = null;
-    this.form = this.emptyForm();
-    this.formMsg = '';
-    this.formMsgType = '';
-  }
-
-  save(): void {
-    if (!this.form.statut.trim()) {
-      this.showMsg('Le statut est requis.', 'error');
+  loadCreneaux(): void {
+    if (this.serviceFilterId == null || this.serviceFilterId <= 0) {
+      this.creneaux = [];
       return;
     }
 
-    const serviceId = Number(this.form.serviceId);
-    if (!serviceId) {
-      this.showMsg('Le service est requis.', 'error');
-      return;
-    }
-
-    const payload: Omit<Reservation, 'id'> = {
-      date: new Date(this.form.date),
-      statut: this.form.statut.trim(),
-      description: this.form.description.trim(),
-      serviceId,
-      userId: typeof this.form.userId === 'number' ? this.form.userId : this.form.userId.trim()
-    };
-
-    this.saving = true;
-    const req$ = this.editingId != null
-        ? this.reservationService.update(serviceId, this.editingId, payload as Reservation)
-        : this.reservationService.create(serviceId, payload as Reservation);
+    this.loadingCreneaux = true;
+    const req$ = this.onlyDisponibles
+        ? this.reservationService.listCreneauxDisponibles(this.serviceFilterId)
+        : this.reservationService.listCreneauxByService(this.serviceFilterId);
 
     req$.subscribe({
-      next: () => {
-        this.saving = false;
-        this.showMsg(this.editingId != null ? 'Réservation modifiée.' : 'Réservation ajoutée.', 'success');
-        this.resetForm();
-        this.load();
+      next: (items) => {
+        this.creneaux = items || [];
+        this.loadingCreneaux = false;
       },
-      error: (err) => {
-        this.saving = false;
-        this.showMsg(err?.error?.message || err?.error?.error || 'Erreur.', 'error');
+      error: () => {
+        this.loadingCreneaux = false;
+        this.showMsg('Impossible de charger les créneaux.', 'error');
       }
     });
   }
 
-  confirmReservation(r: Reservation): void {
-    this.reservationService.confirmer(r.serviceId, r.id).subscribe({
-      next: () => this.load(),
-      error: () => alert('Confirmation impossible.')
-    });
-  }
-
-  cancelReservation(r: Reservation): void {
-    this.reservationService.annuler(r.serviceId, r.id).subscribe({
-      next: () => this.load(),
-      error: () => alert('Annulation impossible.')
-    });
-  }
-
-  remove(r: Reservation): void {
-    if (!confirm(`Supprimer la réservation #${r.id} ?`)) return;
-    this.reservationService.delete(r.serviceId, r.id).subscribe({
+  confirmer(r: Reservation): void {
+    if (!r.id) return;
+    this.reservationService.confirmer(Number(r.serviceId), Number(r.id)).subscribe({
       next: () => {
-        if (this.editingId === r.id) this.resetForm();
-        this.load();
+        this.showMsg('Réservation confirmée.', 'success');
+        this.loadReservations();
       },
-      error: () => alert('Suppression impossible.')
+      error: () => this.showMsg('Erreur lors de la confirmation.', 'error')
+    });
+  }
+
+  annuler(r: Reservation): void {
+    if (!r.id) return;
+    this.reservationService.annuler(Number(r.serviceId), Number(r.id)).subscribe({
+      next: () => {
+        this.showMsg('Réservation annulée.', 'success');
+        this.loadReservations();
+      },
+      error: () => this.showMsg("Erreur lors de l'annulation.", 'error')
+    });
+  }
+
+  supprimerReservation(r: Reservation): void {
+    if (!r.id) return;
+    this.reservationService.delete(Number(r.serviceId), Number(r.id)).subscribe({
+      next: () => {
+        this.showMsg('Réservation supprimée.', 'success');
+        this.loadReservations();
+      },
+      error: () => this.showMsg('Erreur lors de la suppression.', 'error')
+    });
+  }
+
+  verifierDisponibilite(c: Creneau): void {
+    if (!c.id) return;
+    this.reservationService.verifierDisponibiliteCreneau(Number(c.id)).subscribe({
+      next: (res) => {
+        c.disponible = Boolean(res.disponible);
+        this.showMsg(
+            `Créneau #${c.id} : ${res.disponible ? 'Disponible' : 'Indisponible'}.`,
+            'success'
+        );
+      },
+      error: () => this.showMsg('Vérification impossible.', 'error')
+    });
+  }
+
+  supprimerCreneau(c: Creneau): void {
+    if (!c.id) return;
+    this.reservationService.deleteCreneau(Number(c.id)).subscribe({
+      next: () => {
+        this.showMsg('Créneau supprimé.', 'success');
+        this.loadCreneaux();
+      },
+      error: () => this.showMsg('Erreur lors de la suppression du créneau.', 'error')
     });
   }
 
   private showMsg(msg: string, type: 'success' | 'error'): void {
-    this.formMsg = msg;
-    this.formMsgType = type;
+    this.message = msg;
+    this.messageType = type;
   }
 }

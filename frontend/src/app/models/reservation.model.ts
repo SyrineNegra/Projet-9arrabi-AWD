@@ -1,11 +1,25 @@
-﻿export type ServiceId = number;
-export type KeycloakUserId = string;
+﻿export type ReservationStatut = 'EN_ATTENTE' | 'CONFIRMEE' | 'ANNULEE' | string;
+
+export interface Creneau {
+  id?: number;
+  date: string;
+  heureDebut: string;
+  heureFin: string;
+  disponible: boolean;
+  serviceId: number;
+}
 
 export interface Reservation {
-  id: number;
-  date: Date;
-  statut: String;
+  id?: number;
+  date: string;
+  statut: ReservationStatut;
   description: string;
-  serviceId: ServiceId;
-  userId: KeycloakUserId | number;
+  serviceId: number;
+  userId: number;
+  creneauId: number;
+  creneau?: Creneau | { id: number } | null;
+}
+
+export interface ReservationPayload extends Omit<Reservation, 'creneau'> {
+  creneau?: Creneau | { id: number } | null;
 }
