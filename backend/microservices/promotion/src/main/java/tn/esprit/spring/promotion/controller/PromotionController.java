@@ -6,6 +6,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.spring.promotion.client.ProduitClient;
+import tn.esprit.spring.promotion.dto.ProduitDTO;
 import tn.esprit.spring.promotion.entity.Promotion;
 import tn.esprit.spring.promotion.exception.ResourceNotFoundException;
 import tn.esprit.spring.promotion.service.PromotionService;
@@ -20,6 +22,8 @@ import java.util.Map;
 public class PromotionController {
 
     private final PromotionService promotionService;
+    private final ProduitClient produitClient;
+
 
     @Operation(summary = "Lister toutes les promotions", description = "Retourne la liste complète des promotions enregistrées.")
     @GetMapping
@@ -85,5 +89,15 @@ public class PromotionController {
                 "valide", valide,
                 "message", valide ? "La promotion est valide." : "La promotion n'est pas valide ou est expirée."
         ));
+    }
+
+    @GetMapping("/produits")
+    public List<ProduitDTO> getProduits() {
+        return produitClient.findAll();
+    }
+
+    @GetMapping("/produits/{id}")
+    public ProduitDTO getProduitById(@PathVariable Long id) {
+        return produitClient.findById(id);
     }
 }

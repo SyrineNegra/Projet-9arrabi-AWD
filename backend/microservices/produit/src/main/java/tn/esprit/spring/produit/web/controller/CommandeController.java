@@ -1,4 +1,4 @@
-package tn.esprit.spring.produit.web.controller.dto;
+package tn.esprit.spring.produit.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.RequestBody;

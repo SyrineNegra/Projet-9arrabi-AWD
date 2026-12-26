@@ -1,7 +1,12 @@
 package tn.esprit.spring.promotion.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import tn.esprit.spring.promotion.client.ProduitClient;
+import tn.esprit.spring.promotion.dto.ProduitDTO;
 import tn.esprit.spring.promotion.entity.CodePromo;
 import tn.esprit.spring.promotion.entity.Promotion;
 import tn.esprit.spring.promotion.entity.StatutPromotion;
@@ -108,4 +113,14 @@ public class PromotionService {
             return apresDebut && avantFin;
         });
     }
+    private ProduitClient produitClient;
+
+    public List<ProduitDTO> listerProduits() {
+        return produitClient.findAll();
+    }
+
+    public ProduitDTO recupererProduit(Long id) {
+        return produitClient.findById(id);
+    }
+
 }
