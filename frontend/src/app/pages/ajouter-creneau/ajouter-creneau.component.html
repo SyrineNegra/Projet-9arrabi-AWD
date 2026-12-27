@@ -1,43 +1,88 @@
-<div class="form-container">
-    <h2>Ajouter un créneau</h2>
-
-    <div *ngIf="formMsg" class="alert" [class.alert-error]="formMsgType === 'error'" [class.alert-success]="formMsgType === 'success'">
-        {{ formMsg }}
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2 class="panel-title">Nouveau créneau</h2>
+            <p class="panel-sub">Renseignez les horaires et la disponibilité du créneau, puis confirmez.</p>
+        </div>
     </div>
 
-    <form (ngSubmit)="save()">
-        <div class="form-group">
-            <label for="serviceId">Service ID *</label>
-            <input id="serviceId" name="serviceId" type="number" min="1" [(ngModel)]="serviceId" required />
+    <form class="p-3 pt-0" (ngSubmit)="save()">
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="form-label" for="serviceId">Service ID</label>
+                <input
+                        id="serviceId"
+                        class="form-control"
+                        name="serviceId"
+                        type="number"
+                        min="1"
+                        [(ngModel)]="serviceId"
+                        required
+                />
+            </div>
+            <div class="col-6">
+                <label class="form-label" for="date">Date</label>
+                <input
+                        id="date"
+                        class="form-control"
+                        name="date"
+                        type="date"
+                        [(ngModel)]="date"
+                        required
+                />
+            </div>
         </div>
 
-        <div class="form-group">
-            <label for="date">Date *</label>
-            <input id="date" name="date" type="date" [(ngModel)]="date" required />
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="form-label" for="heureDebut">Heure début</label>
+                <input
+                        id="heureDebut"
+                        class="form-control"
+                        name="heureDebut"
+                        type="time"
+                        [(ngModel)]="heureDebut"
+                        required
+                />
+            </div>
+            <div class="col-6">
+                <label class="form-label" for="heureFin">Heure fin</label>
+                <input
+                        id="heureFin"
+                        class="form-control"
+                        name="heureFin"
+                        type="time"
+                        [(ngModel)]="heureFin"
+                        required
+                />
+            </div>
         </div>
 
-        <div class="form-group">
-            <label for="heureDebut">Heure début *</label>
-            <input id="heureDebut" name="heureDebut" type="time" [(ngModel)]="heureDebut" required />
+        <div class="form-check mb-3">
+            <input
+                    id="disponible"
+                    class="form-check-input"
+                    type="checkbox"
+                    name="disponible"
+                    [(ngModel)]="disponible"
+            />
+            <label class="form-check-label" for="disponible">Disponible</label>
         </div>
 
-        <div class="form-group">
-            <label for="heureFin">Heure fin *</label>
-            <input id="heureFin" name="heureFin" type="time" [(ngModel)]="heureFin" required />
-        </div>
-
-        <div class="form-group">
-            <label>
-                <input type="checkbox" name="disponible" [(ngModel)]="disponible" />
-                Disponible
-            </label>
-        </div>
-
-        <div class="form-actions">
-            <button type="submit" class="btn btn-primary" [disabled]="saving">
-                {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-brand flex-grow-1" [disabled]="saving">
+                {{ saving ? 'Enregistrement...' : "Confirmer l'ajout" }}
             </button>
-            <button type="button" class="btn" (click)="cancel()">Annuler</button>
+            <button type="button" class="btn btn-light border" (click)="cancel()">Annuler</button>
+        </div>
+
+        <div
+                class="form-msg mt-3"
+                [class.success]="formMsgType === 'success'"
+                [class.error]="formMsgType === 'error'"
+                aria-live="polite"
+        >
+            {{ formMsg }}
         </div>
     </form>
 </div>

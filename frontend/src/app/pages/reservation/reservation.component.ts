@@ -42,11 +42,15 @@ export class ReservationComponent implements OnInit {
       const svcParam = params.get('serviceId');
       this.serviceFilterId = svcParam ? Number(svcParam) : null;
 
-      this.loadCurrentTab();
+      this.loadReservations();
+      if (this.serviceFilterId != null && this.serviceFilterId > 0) {
+        this.loadCreneaux();
+      }
     });
   }
 
   switchTab(tab: ReservationTab): void {
+    if (this.activeTab === tab) return;
     this.activeTab = tab;
     this.router.navigate([], {
       relativeTo: this.route,
@@ -58,9 +62,11 @@ export class ReservationComponent implements OnInit {
     });
     this.loadCurrentTab();
   }
+
   hasCreneauDetails(creneau: Reservation['creneau']): creneau is Creneau {
     return !!creneau && 'heureDebut' in creneau && 'heureFin' in creneau;
   }
+
   loadCurrentTab(): void {
     if (this.activeTab === 'creneaux') {
       this.loadCreneaux();
@@ -134,7 +140,7 @@ export class ReservationComponent implements OnInit {
   }
 
   supprimerReservation(r: Reservation): void {
-    if (!r.id) return;
+    if (!r.id || !confirm(`Supprimer la réservation #${r.id} ?`)) return;
     this.reservationService.delete(Number(r.serviceId), Number(r.id)).subscribe({
       next: () => {
         this.showMsg('Réservation supprimée.', 'success');
@@ -159,7 +165,7 @@ export class ReservationComponent implements OnInit {
   }
 
   supprimerCreneau(c: Creneau): void {
-    if (!c.id) return;
+    if (!c.id || !confirm(`Supprimer le créneau #${c.id} ?`)) return;
     this.reservationService.deleteCreneau(Number(c.id)).subscribe({
       next: () => {
         this.showMsg('Créneau supprimé.', 'success');

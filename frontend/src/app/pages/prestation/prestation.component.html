@@ -1,45 +1,259 @@
+<!-- src/app/components/prestation/prestation.component.html -->
 <div class="col-12">
     <div class="panel">
-        <div class="panel-header">
+        <div class="panel-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
-                <h2 class="panel-title">Liste des prestations</h2>
-                <p class="panel-sub">Gérez votre catalogue de services.</p>
+                <h2 class="panel-title">
+                    {{ activeTab === 'services' ? 'Liste des prestations' : 'Liste des devis' }}
+                </h2>
+                <p class="panel-sub">
+                    {{ activeTab === 'services'
+                    ? 'Gérez votre catalogue de services et prestataires.'
+                    : 'Gérez les devis clients, statuts et affectations.' }}
+                </p>
             </div>
+            <button type="button" class="btn btn-brand" (click)="goToAdd()">
+                <i class="bi bi-plus-lg"></i>
+                {{ activeTab === 'services' ? 'Ajouter une prestation' : 'Ajouter un devis' }}
+            </button>
         </div>
-        <div class="table-responsive">
+
+        <!-- Tabs Services / Devis -->
+        <ul class="nav nav-tabs px-3 pt-2" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button
+                        type="button"
+                        class="nav-link"
+                        [class.active]="activeTab === 'services'"
+                        (click)="setTab('services')">
+                    <i class="bi bi-briefcase me-1"></i> Prestations
+                    <span class="badge bg-secondary ms-1">{{ services.length }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button
+                        type="button"
+                        class="nav-link"
+                        [class.active]="activeTab === 'devis'"
+                        (click)="setTab('devis')">
+                    <i class="bi bi-file-earmark-text me-1"></i> Devis
+                    <span class="badge bg-secondary ms-1">{{ devisList.length }}</span>
+                </button>
+            </li>
+        </ul>
+
+        <!-- Stats prestataire (si disponibles) -->
+        <div *ngIf="stats" class="d-flex flex-wrap gap-2 px-3 pt-3">
+            <span class="badge bg-secondary-subtle text-secondary">Prestations : {{ stats.nbPrestations }}</span>
+            <span class="badge bg-success-subtle text-success">CA : {{ stats.chiffreAffaires }}</span>
+            <span class="badge bg-secondary-subtle text-secondary">En attente : {{ stats.enAttente }}</span>
+            <span class="badge bg-success-subtle text-success">Acceptés : {{ stats.acceptes }}</span>
+            <span class="badge bg-danger-subtle text-danger">Refusés : {{ stats.refuses }}</span>
+        </div>
+
+        <div
+                *ngIf="feedback"
+                class="alert mx-3 mt-3 mb-0 py-2 small"
+                [class.alert-success]="feedbackType === 'success'"
+                [class.alert-danger]="feedbackType === 'error'"
+                role="alert">
+            {{ feedback }}
+        </div>
+
+        <!-- Filtres Prestations -->
+        <div *ngIf="activeTab === 'services'" class="d-flex flex-wrap align-items-center gap-2 px-3 pt-3 pb-2">
+            <input
+                    type="text"
+                    class="form-control form-control-sm"
+                    style="max-width: 210px;"
+                    [(ngModel)]="searchMotCle"
+                    placeholder="Mot-clé..."
+            />
+            <input
+                    type="text"
+                    class="form-control form-control-sm"
+                    style="max-width: 170px;"
+                    [(ngModel)]="filterCategorie"
+                    placeholder="Catégorie"
+            />
+            <input
+                    type="number"
+                    min="0"
+                    class="form-control form-control-sm"
+                    style="max-width: 130px;"
+                    [(ngModel)]="filterPrixMax"
+                    placeholder="Prix max"
+            />
+            <select class="form-select form-select-sm" style="max-width: 150px;" [(ngModel)]="sortPrix">
+                <option value="">Tri prix</option>
+                <option value="asc">Prix croissant</option>
+                <option value="desc">Prix décroissant</option>
+            </select>
+            <div class="form-check mb-0">
+                <input
+                        id="mesPrestationsCheck"
+                        type="checkbox"
+                        class="form-check-input"
+                        [(ngModel)]="onlyMesPrestations"
+                />
+                <label class="form-check-label small" for="mesPrestationsCheck">Mes prestations</label>
+            </div>
+            <button type="button" class="btn btn-brand btn-sm" (click)="applyServiceFilters()">
+                <i class="bi bi-funnel me-1"></i>Filtrer
+            </button>
+            <button type="button" class="btn btn-light border btn-sm" (click)="resetServiceFilters()">Reset</button>
+        </div>
+
+        <!-- Filtres Devis -->
+        <div *ngIf="activeTab === 'devis'" class="d-flex flex-wrap align-items-center gap-2 px-3 pt-3 pb-2">
+            <input
+                    type="number"
+                    min="1"
+                    class="form-control form-control-sm"
+                    style="max-width: 130px;"
+                    [(ngModel)]="devisServiceId"
+                    placeholder="Service ID"
+            />
+            <select class="form-select form-select-sm" style="max-width: 150px;" [(ngModel)]="devisStatut">
+                <option value="">Tous statuts</option>
+                <option value="EN_ATTENTE">EN_ATTENTE</option>
+                <option value="ACCEPTE">ACCEPTE</option>
+                <option value="REFUSE">REFUSE</option>
+                <option value="ANNULE">ANNULE</option>
+            </select>
+            <input
+                    type="text"
+                    class="form-control form-control-sm"
+                    style="max-width: 150px;"
+                    [(ngModel)]="devisCategorie"
+                    placeholder="Catégorie"
+            />
+            <input type="date" class="form-control form-control-sm" style="max-width: 155px;" [(ngModel)]="devisDateDebut" />
+            <input type="date" class="form-control form-control-sm" style="max-width: 155px;" [(ngModel)]="devisDateFin" />
+            <select class="form-select form-select-sm" style="max-width: 120px;" [(ngModel)]="devisDirection">
+                <option value="asc">Prix ↑</option>
+                <option value="desc">Prix ↓</option>
+            </select>
+            <button type="button" class="btn btn-brand btn-sm" (click)="applyDevisFilters()">
+                <i class="bi bi-funnel me-1"></i>Filtrer
+            </button>
+            <button type="button" class="btn btn-light border btn-sm" (click)="resetDevisFilters()">Reset</button>
+        </div>
+
+        <!-- Onglet Prestations -->
+        <div *ngIf="activeTab === 'services'" class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead>
                 <tr>
                     <th>ID</th>
                     <th>Nom</th>
                     <th>Description</th>
-                    <th>Prix</th>
-                    <th>Durée (min)</th>
                     <th>Catégorie</th>
+                    <th>Prix</th>
+                    <th>Durée (h)</th>
+                    <th>Prestataire</th>
                     <th class="text-end">Actions</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr *ngIf="loading">
-                    <td colspan="7" class="empty-hint">Chargement...</td>
+                    <td colspan="8" class="empty-hint">Chargement...</td>
                 </tr>
                 <tr *ngIf="!loading && error">
-                    <td colspan="7" class="empty-hint text-danger">{{ error }}</td>
+                    <td colspan="8" class="empty-hint text-danger">{{ error }}</td>
                 </tr>
                 <tr *ngIf="!loading && !error && (isEmpty || services.length === 0)">
-                    <td colspan="7" class="empty-hint">Aucune prestation enregistrée.</td>
+                    <td colspan="8" class="empty-hint">Aucune prestation enregistrée.</td>
                 </tr>
                 <tr *ngFor="let s of services">
                     <td><span class="id-pill">{{ s.idServicePrestation }}</span></td>
                     <td>{{ s.nom }}</td>
                     <td>{{ s.description }}</td>
+                    <td>{{ s.categorie }}</td>
                     <td>{{ s.prix }}</td>
                     <td>{{ s.duree }}</td>
-                    <td>{{ s.categorie }}</td>
+                    <td>
+                        {{ s.prestataireNom || s.prestataireUsername || '-' }}
+                        <small class="text-muted" *ngIf="s.prestataireTelephone">({{ s.prestataireTelephone }})</small>
+                    </td>
                     <td>
                         <div class="actions-cell">
-                            <button class="action-btn" title="Modifier" (click)="edit(s)"><i class="bi bi-pencil"></i></button>
-                            <button class="action-btn danger" title="Supprimer" (click)="remove(s)"><i class="bi bi-trash3"></i></button>
+                            <button type="button" class="action-btn" title="Modifier" (click)="editService(s)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button" class="action-btn danger" title="Supprimer" (click)="removeService(s)">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Onglet Devis -->
+        <div *ngIf="activeTab === 'devis'" class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Service</th>
+                    <th>Client</th>
+                    <th>Prix proposé</th>
+                    <th>Statut</th>
+                    <th>Description</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngIf="loading">
+                    <td colspan="8" class="empty-hint">Chargement...</td>
+                </tr>
+                <tr *ngIf="!loading && error">
+                    <td colspan="8" class="empty-hint text-danger">{{ error }}</td>
+                </tr>
+                <tr *ngIf="!loading && !error && (isEmpty || devisList.length === 0)">
+                    <td colspan="8" class="empty-hint">Aucun devis enregistré.</td>
+                </tr>
+                <tr *ngFor="let d of devisList">
+                    <td><span class="id-pill">{{ d.idDevis }}</span></td>
+                    <td>{{ d.date || '-' }}</td>
+                    <td>
+                        <span class="id-pill">#{{ d.servicePrestation?.idServicePrestation ?? '-' }}</span>
+                        <small class="text-muted ms-1" *ngIf="d.servicePrestation?.nom">{{ d.servicePrestation?.nom }}</small>
+                    </td>
+                    <td>{{ d.clientUsername || '-' }}</td>
+                    <td>{{ d.prixPropose }}</td>
+                    <td>
+                        <span
+                                class="badge"
+                                [ngClass]="{
+                                    'bg-success-subtle text-success': d.statut === 'ACCEPTE',
+                                    'bg-danger-subtle text-danger': d.statut === 'REFUSE' || d.statut === 'ANNULE',
+                                    'bg-secondary-subtle text-secondary': d.statut === 'EN_ATTENTE' || !d.statut
+                                }">
+                            {{ d.statut || 'EN_ATTENTE' }}
+                        </span>
+                    </td>
+                    <td>{{ d.description || '-' }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button type="button" class="action-btn" title="Accepter" (click)="accepterDevis(d)">
+                                <i class="bi bi-check-lg"></i>
+                            </button>
+                            <button type="button" class="action-btn" title="Refuser" (click)="refuserDevis(d)">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                            <button type="button" class="action-btn" title="Annuler" (click)="annulerDevis(d)">
+                                <i class="bi bi-slash-circle"></i>
+                            </button>
+                            <button type="button" class="action-btn" title="Modifier" (click)="editDevis(d)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button" class="action-btn danger" title="Supprimer" (click)="removeDevis(d)">
+                                <i class="bi bi-trash3"></i>
+                            </button>
                         </div>
                     </td>
                 </tr>

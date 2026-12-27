@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PrestationService } from '../../../services/prestation.service';
-import { Service } from '../../../models/service.model';
+import { ServicePrestation } from '../../../models/prestation.model';
 
 @Component({
   selector: 'app-prestation-front',
@@ -12,32 +12,63 @@ import { Service } from '../../../models/service.model';
   styleUrl: './prestation-front.component.css'
 })
 export class PrestationFrontComponent implements OnInit {
-  services: Service[] = [];
+  services: ServicePrestation[] = [];
   loading = true;
   error = '';
+
   query = '';
+  categorie = '';
+  prixMax: number | null = null;
+  sortPrix: '' | 'asc' | 'desc' = '';
   selectedId: number | null = null;
 
-  constructor(private PrestationService: PrestationService) {}
+  constructor(private prestationService: PrestationService) {}
 
   ngOnInit(): void {
     this.load();
   }
 
-  get filtered(): Service[] {
-    const q = this.query.trim().toLowerCase();
-    if (!q) return this.services;
-    return this.services.filter(s =>
-        (s.nom || '').toLowerCase().includes(q) ||
-        (s.description || '').toLowerCase().includes(q) ||
-        (s.categorie || '').toLowerCase().includes(q)
+  get categories(): string[] {
+    const set = new Set(
+        this.services
+            .map((s) => (s.categorie || '').trim())
+            .filter((c) => c.length > 0)
     );
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'fr'));
+  }
+
+  get filtered(): ServicePrestation[] {
+    const q = this.query.trim().toLowerCase();
+    const cat = this.categorie.trim().toLowerCase();
+    const max = this.prixMax != null && this.prixMax > 0 ? this.prixMax : null;
+
+    const list = this.services.filter((s) => {
+      const matchQuery =
+          !q ||
+          (s.nom || '').toLowerCase().includes(q) ||
+          (s.description || '').toLowerCase().includes(q) ||
+          (s.categorie || '').toLowerCase().includes(q) ||
+          (s.prestataireNom || '').toLowerCase().includes(q);
+
+      const matchCat = !cat || (s.categorie || '').toLowerCase() === cat;
+      const matchPrix = max == null || Number(s.prix) <= max;
+      return matchQuery && matchCat && matchPrix;
+    });
+
+    if (this.sortPrix === 'asc') {
+      return [...list].sort((a, b) => Number(a.prix) - Number(b.prix));
+    }
+    if (this.sortPrix === 'desc') {
+      return [...list].sort((a, b) => Number(b.prix) - Number(a.prix));
+    }
+    return list;
   }
 
   load(): void {
     this.loading = true;
     this.error = '';
-    this.PrestationService.list().subscribe({
+
+    this.prestationService.list().subscribe({
       next: (data) => {
         this.services = data || [];
         this.loading = false;
@@ -49,7 +80,52 @@ export class PrestationFrontComponent implements OnInit {
     });
   }
 
-  select(s: Service): void {
+  applyServerFilters(): void {
+    this.loading = true;
+    this.error = '';
+
+    const q = this.query.trim();
+    const cat = this.categorie.trim();
+    const max = this.prixMax != null && this.prixMax > 0 ? this.prixMax : null;
+
+    let req$ = this.prestationService.list();
+
+    if (q) {
+      req$ = this.prestationService.search(q);
+    } else if (cat && max != null) {
+      req$ = this.prestationService.byCategorieAndPrixMax(cat, max);
+    } else if (cat && this.sortPrix === 'asc') {
+      req$ = this.prestationService.byCategorieSortedByPrix(cat);
+    } else if (cat) {
+      req$ = this.prestationService.byCategorie(cat);
+    } else if (max != null) {
+      req$ = this.prestationService.byPrixMax(max);
+    } else if (this.sortPrix) {
+      req$ = this.prestationService.allSortedByPrix(this.sortPrix);
+    }
+
+    req$.subscribe({
+      next: (data) => {
+        this.services = data || [];
+        this.loading = false;
+      },
+      error: () => {
+        this.error = 'Impossible de filtrer les prestations.';
+        this.loading = false;
+      }
+    });
+  }
+
+  resetFilters(): void {
+    this.query = '';
+    this.categorie = '';
+    this.prixMax = null;
+    this.sortPrix = '';
+    this.selectedId = null;
+    this.load();
+  }
+
+  select(s: ServicePrestation): void {
     this.selectedId = s.idServicePrestation ?? null;
   }
 }

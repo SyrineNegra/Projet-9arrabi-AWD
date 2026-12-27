@@ -32,14 +32,9 @@ public class GatewayApplication {
                         .filters(f -> f.removeResponseHeader("Access-Control-Allow-Credentials"))
                         .uri("lb://prestation"))
                 .route("reservation", r -> r.path(
-                                "/reservation/v3/api-docs/**",
-                                "/reservation/api/**",
                                 "/api/reservations/**",
                                 "/api/services/*/reservations/**",
                                 "/api/services/*/creneaux/**")
-                        .filters(f -> f
-                                .rewritePath("^/reservation/(?<segment>.*)$", "/${segment}")
-                                .removeResponseHeader("Access-Control-Allow-Credentials"))
                         .uri("lb://reservation"))
                 .route("prestation-services", r -> r.path("/api/services/**")
                         .filters(f -> f.removeResponseHeader("Access-Control-Allow-Credentials"))
@@ -49,7 +44,10 @@ public class GatewayApplication {
                                 .stripPrefix(1)
                                 .removeResponseHeader("Access-Control-Allow-Credentials"))
                         .uri("lb://prestation"))
+                .route("devis", r -> r.path("/api/devis/**")
+                        .uri("lb://prestation"))
                 .route("promotion", r -> r.path("/api/promotions/**").uri("lb://promotion"))
+                .route("code-promo", r -> r.path("/api/code-promo/**").uri("lb://promotion"))
                 .route("participations", r -> r.path("/participations/**", "/evenement/participations/**").filters(f -> f.rewritePath("^/evenement(?<segment>.*)$", "${segment}").removeResponseHeader("Access-Control-Allow-Credentials")).uri("lb://evenement"))                .build();
     }
 }

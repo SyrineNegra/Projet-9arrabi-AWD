@@ -1,45 +1,55 @@
 <div class="col-12">
     <div class="panel">
-        <div class="panel-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="panel-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
-                <h2 class="panel-title">Gestion des Réservations &amp; Créneaux</h2>
-                <p class="panel-sub">Gérez vos réservations, statuts et disponibilités de créneaux.</p>
+                <h2 class="panel-title">
+                    {{ activeTab === 'reservations' ? 'Liste des réservations' : 'Liste des créneaux' }}
+                </h2>
+                <p class="panel-sub">
+                    {{ activeTab === 'reservations'
+                    ? 'Gérez vos réservations, statuts et disponibilités.'
+                    : 'Gérez les créneaux horaires et disponibilités par service.' }}
+                </p>
             </div>
             <div class="d-flex flex-wrap gap-2">
-                <a class="btn btn-primary btn-sm" routerLink="/admin/reservation/ajouter">
-                    <i class="bi bi-plus-lg me-1"></i>Ajouter réservation
+                <a class="btn btn-brand" routerLink="/admin/reservation/ajouter">
+                    <i class="bi bi-plus-lg"></i>
+                    Ajouter réservation
                 </a>
-                <a class="btn btn-outline-secondary btn-sm" routerLink="/admin/reservation/creneaux/ajouter">
-                    <i class="bi bi-plus-lg me-1"></i>Ajouter créneau
+                <a class="btn btn-outline-secondary" routerLink="/admin/reservation/creneaux/ajouter">
+                    <i class="bi bi-plus-lg"></i>
+                    Ajouter créneau
                 </a>
             </div>
         </div>
 
-        <div class="px-3 pt-3">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-                <ul class="nav nav-pills gap-2">
-                    <li class="nav-item">
-                        <button
-                                type="button"
-                                class="nav-link"
-                                [class.active]="activeTab === 'reservations'"
-                                (click)="switchTab('reservations')"
-                        >
-                            Réservations
-                        </button>
-                    </li>
-                    <li class="nav-item">
-                        <button
-                                type="button"
-                                class="nav-link"
-                                [class.active]="activeTab === 'creneaux'"
-                                (click)="switchTab('creneaux')"
-                        >
-                            Créneaux
-                        </button>
-                    </li>
-                </ul>
+        <!-- Tabs Réservations / Créneaux -->
+        <ul class="nav nav-tabs px-3 pt-2" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button
+                        type="button"
+                        class="nav-link"
+                        [class.active]="activeTab === 'reservations'"
+                        (click)="switchTab('reservations')">
+                    <i class="bi bi-calendar-event me-1"></i> Réservations
+                    <span class="badge bg-secondary ms-1">{{ reservations.length }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button
+                        type="button"
+                        class="nav-link"
+                        [class.active]="activeTab === 'creneaux'"
+                        (click)="switchTab('creneaux')">
+                    <i class="bi bi-clock me-1"></i> Créneaux
+                    <span class="badge bg-secondary ms-1">{{ creneaux.length }}</span>
+                </button>
+            </li>
+        </ul>
 
+        <!-- Filtres & Alertes -->
+        <div class="px-3 pt-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <div class="input-group input-group-sm" style="width: 210px;">
                         <span class="input-group-text">Service ID</span>
@@ -65,7 +75,7 @@
                         </label>
                     </div>
 
-                    <button type="button" class="btn btn-outline-primary btn-sm" (click)="loadCurrentTab()">
+                    <button type="button" class="btn btn-brand btn-sm" (click)="loadCurrentTab()">
                         <i class="bi bi-funnel me-1"></i>Filtrer
                     </button>
                 </div>
@@ -82,7 +92,7 @@
         </div>
 
         <!-- Onglet Réservations -->
-        <div class="table-responsive" *ngIf="activeTab === 'reservations'">
+        <div *ngIf="activeTab === 'reservations'" class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead>
                 <tr>
@@ -110,11 +120,10 @@
                         <span
                                 class="badge"
                                 [ngClass]="{
-                                'bg-success-subtle text-success': r.statut === 'CONFIRMEE' || r.statut === 'CONFIRMÉE',
-                                'bg-danger-subtle text-danger': r.statut === 'ANNULEE' || r.statut === 'ANNULÉE',
-                                'bg-secondary-subtle text-secondary': r.statut !== 'CONFIRMEE' && r.statut !== 'CONFIRMÉE' && r.statut !== 'ANNULEE' && r.statut !== 'ANNULÉE'
-                            }"
-                        >
+                                    'bg-success-subtle text-success': r.statut === 'CONFIRMEE' || r.statut === 'CONFIRMÉE',
+                                    'bg-danger-subtle text-danger': r.statut === 'ANNULEE' || r.statut === 'ANNULÉE',
+                                    'bg-secondary-subtle text-secondary': r.statut !== 'CONFIRMEE' && r.statut !== 'CONFIRMÉE' && r.statut !== 'ANNULEE' && r.statut !== 'ANNULÉE'
+                                }">
                             {{ r.statut }}
                         </span>
                     </td>
@@ -122,35 +131,33 @@
                     <td><span class="id-pill">#{{ r.userId }}</span></td>
                     <td>
                         <ng-container *ngIf="hasCreneauDetails(r.creneau); else creneauIdTpl">
-                            #{{ r.creneau!.id }} <span class="text-muted small">({{ r.creneau!.heureDebut }} - {{ r.creneau!.heureFin }})</span>
+                            #{{ r.creneau!.id }}
+                            <small class="text-muted">({{ r.creneau!.heureDebut }} - {{ r.creneau!.heureFin }})</small>
                         </ng-container>
                         <ng-template #creneauIdTpl>#{{ r.creneau?.id ?? r.creneauId }}</ng-template>
                     </td>
                     <td>{{ r.description }}</td>
                     <td>
-                        <div class="actions-cell justify-content-end">
+                        <div class="actions-cell">
                             <button
                                     type="button"
                                     class="action-btn"
                                     title="Confirmer"
-                                    (click)="confirmer(r)"
-                            >
+                                    (click)="confirmer(r)">
                                 <i class="bi bi-check-lg"></i>
                             </button>
                             <button
                                     type="button"
                                     class="action-btn"
                                     title="Annuler"
-                                    (click)="annuler(r)"
-                            >
+                                    (click)="annuler(r)">
                                 <i class="bi bi-x-lg"></i>
                             </button>
                             <button
                                     type="button"
                                     class="action-btn danger"
                                     title="Supprimer"
-                                    (click)="supprimerReservation(r)"
-                            >
+                                    (click)="supprimerReservation(r)">
                                 <i class="bi bi-trash3"></i>
                             </button>
                         </div>
@@ -161,7 +168,7 @@
         </div>
 
         <!-- Onglet Créneaux -->
-        <div class="table-responsive" *ngIf="activeTab === 'creneaux'">
+        <div *ngIf="activeTab === 'creneaux'" class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead>
                 <tr>
@@ -195,27 +202,24 @@
                     <td>
                         <span
                                 class="badge"
-                                [ngClass]="c.disponible ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'"
-                        >
+                                [ngClass]="c.disponible ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'">
                             {{ c.disponible ? 'Oui' : 'Non' }}
                         </span>
                     </td>
                     <td>
-                        <div class="actions-cell justify-content-end">
+                        <div class="actions-cell">
                             <button
                                     type="button"
                                     class="action-btn"
                                     title="Vérifier disponibilité"
-                                    (click)="verifierDisponibilite(c)"
-                            >
+                                    (click)="verifierDisponibilite(c)">
                                 <i class="bi bi-calendar-check"></i>
                             </button>
                             <button
                                     type="button"
                                     class="action-btn danger"
                                     title="Supprimer"
-                                    (click)="supprimerCreneau(c)"
-                            >
+                                    (click)="supprimerCreneau(c)">
                                 <i class="bi bi-trash3"></i>
                             </button>
                         </div>

@@ -15,7 +15,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class CreneauController {
 
     private final ICreneauService creneauService;

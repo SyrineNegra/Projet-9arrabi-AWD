@@ -35,7 +35,19 @@
     "changeOrigin": true,
     "logLevel": "warn"
   },
+  "/api/devis": {
+    "target": "http://localhost:8085",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
   "/api/promotions": {
+    "target": "http://localhost:8085",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/api/code-promo": {
     "target": "http://localhost:8085",
     "secure": false,
     "changeOrigin": true,

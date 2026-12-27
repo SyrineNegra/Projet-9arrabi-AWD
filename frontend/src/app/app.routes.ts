@@ -29,6 +29,9 @@ import {AjouterEvenementComponent} from "./pages/ajouter-evenement/ajouter-evene
 import {AjouterParticipationComponent} from "./pages/ajouter-participation/ajouter-participation.component";
 import {AjouterCreneauComponent} from "./pages/ajouter-creneau/ajouter-creneau.component";
 import {AjouterReservationComponent} from "./pages/ajouter-reservation/ajouter-reservation.component";
+import {AjouterPromotionComponent} from "./pages/ajouter-promotion/ajouter-promotion.component";
+import {AjouterPrestationComponent} from "./pages/ajouter-prestation/ajouter-prestation.component";
+import {AjouterDevisComponent} from "./pages/ajouter-devis/ajouter-devis.component";
 
 const moduleData = [
   { path: 'reservation', name: 'Réservation', icon: 'bi-bookmark-check-fill', description: 'Créneaux et réservations des services. Cette page sera bientôt disponible.', title: '9arrabi - Réservation' },
@@ -78,7 +81,14 @@ export const routes: Routes = [
       { path: 'evenement/participations/ajouter', component: AjouterParticipationComponent, title: 'Ajouter une participation' },
       { path: 'localisation', component: LocalisationComponent, title: 'Localisation' },
       { path: 'prestation', component: PrestationComponent, title: 'Prestations' },
+      { path: 'prestation', component: PrestationComponent, title: 'Prestations' },
+      { path: 'prestation/ajouter', component: AjouterPrestationComponent, title: 'Ajouter une prestation' },
+      { path: 'prestation/:id/modifier', component: AjouterPrestationComponent, title: 'Modifier une prestation' },
+      { path: 'prestation/devis/ajouter', component: AjouterDevisComponent, title: 'Ajouter un devis' },
+      { path: 'prestation/devis/:id/modifier', component: AjouterDevisComponent, title: 'Modifier un devis' },
       { path: 'promotion', component: PromotionComponent, title: 'Promotions' },
+      { path: 'promotion/ajouter', component: AjouterPromotionComponent, title: 'Ajouter une promotion' },
+      { path: 'promotion/:id/modifier', component: AjouterPromotionComponent, title: 'Modifier une promotion' },
       { path: 'reservation', component: ReservationComponent, title: 'Réservations' },
       { path: 'reservation', component: ReservationComponent },
       { path: 'reservation/ajouter', component: AjouterReservationComponent },

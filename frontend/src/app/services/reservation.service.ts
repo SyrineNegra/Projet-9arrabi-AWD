@@ -27,10 +27,7 @@ export class ReservationService {
 
   private get baseUrl(): string {
     const raw = (this.api?.apiBaseUrl ?? '').trim();
-    if (!raw || raw === 'http://localhost:8086' || raw === 'http://127.0.0.1:8086') {
-      return this.defaultGatewayBase;
-    }
-    return raw.replace(/\/+$/, '');
+    return `${this.api.apiBaseUrl}`;
   }
 
   private get reservationsBase(): string {
