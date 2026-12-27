@@ -1,12 +1,13 @@
 const { Eureka } = require('eureka-js-client');
 
 const PORT = Number(process.env.PORT || 8199);
+const HOST = process.env.EUREKA_INSTANCE_HOST || process.env.HOSTNAME || 'forum';
 
 const client = new Eureka({
     instance: {
         app: 'forum',
-        hostName: 'localhost',
-        ipAddr: '127.0.0.1',
+        hostName: HOST,
+        ipAddr: HOST,
         port: {
             $: PORT,
             '@enabled': 'true'
