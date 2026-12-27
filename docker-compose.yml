@@ -64,7 +64,7 @@ services:
 
   eureka:
     build: ./backend/eureka
-    image: 9arrabi/eureka-server:1.0
+    image: syrinen/eureka-server:1.0
     container_name: eureka-server
     ports:
       - "8761:8761"
@@ -79,7 +79,7 @@ services:
 
   evenement:
     build: ./backend/microservices/evenement
-    image: 9arrabi/evenement:1.0
+    image: syrinen/evenement:1.0
     container_name: evenement
     ports:
       - "8081:8081"
@@ -102,7 +102,7 @@ services:
 
   localisation:
     build: ./backend/microservices/localisation
-    image: 9arrabi/localisation:1.0
+    image: syrinen/localisation:1.0
     container_name: localisation
     ports:
       - "8091:8091"
@@ -126,7 +126,7 @@ services:
 
   prestation:
     build: ./backend/microservices/prestation
-    image: 9arrabi/prestation:1.0
+    image: syrinen/prestation:1.0
     container_name: prestation
     ports:
       - "8096:8096"
@@ -149,7 +149,7 @@ services:
 
   promotion:
     build: ./backend/microservices/promotion
-    image: 9arrabi/promotion:1.0
+    image: syrinen/promotion:1.0
     container_name: promotion
     ports:
       - "8084:8084"
@@ -172,7 +172,7 @@ services:
 
   produit:
     build: ./backend/microservices/produit
-    image: 9arrabi/produit:1.0
+    image: syrinen/produit:1.0
     container_name: produit
     ports:
       - "8098:8098"
@@ -191,7 +191,7 @@ services:
 
   reservation:
     build: ./backend/microservices/reservation
-    image: 9arrabi/reservation:1.0
+    image: syrinen/reservation:1.0
     container_name: reservation
     ports:
       - "8086:8086"
@@ -210,7 +210,7 @@ services:
 
   forum:
     build: ./backend/microservices/forum
-    image: 9arrabi/forum:1.0
+    image: syrinen/forum:1.0
     container_name: forum
     ports:
       - "8199:8199"
@@ -232,7 +232,7 @@ services:
 
   gateway:
     build: ./backend/gateway
-    image: 9arrabi/gateway:1.0
+    image: syrinen/gateway:1.0
     container_name: gateway
     ports:
       - "8085:8085"
@@ -249,7 +249,7 @@ services:
 
   frontend:
     build: ./frontend
-    image: 9arrabi/frontend:1.0
+    image: syrinen/frontend:1.0
     container_name: frontend
     restart: unless-stopped
     ports:
