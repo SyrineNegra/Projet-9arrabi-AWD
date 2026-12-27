@@ -55,18 +55,16 @@ public class ServicePrestationRestController {
     @Operation(description = "Met à jour un service prestation existant")
     //@PreAuthorize("hasAnyRole('admin', 'prestataire')")
     @PutMapping("/modify-service-prestation")
-    public ServicePrestation modifyServicePrestation(@RequestBody ServicePrestation servicePrestation, Authentication authentication) {
-        return servicePrestationService.modifyServicePrestation(servicePrestation, authentication.getName(), isAdmin(authentication));
+    public ServicePrestation modifyServicePrestation(@RequestBody ServicePrestation servicePrestation) {
+        return servicePrestationService.modifyServicePrestation(servicePrestation);
     }
 
     @Operation(description = "Supprime un service prestation par son identifiant")
     //@PreAuthorize("hasAnyRole('admin', 'prestataire')")
     @DeleteMapping("/{service-prestation-id}")
-    public void removeServicePrestation(@PathVariable("service-prestation-id") Long idServicePrestation, Authentication authentication) {
-        servicePrestationService.removeServicePrestation(idServicePrestation, authentication.getName(), isAdmin(authentication));
+    public void removeServicePrestation(@PathVariable("service-prestation-id") Long idServicePrestation) {
+        servicePrestationService.removeServicePrestation(idServicePrestation);
     }
-
-    // ---- Recherches (Ch8 : mots-clés Spring Data JPA) ----
 
     @Operation(description = "Recherche les services par catégorie (ex: bricolage, peinture, cours)")
     //@PreAuthorize("hasAnyRole('admin', 'prestataire', 'client')")
@@ -122,6 +120,7 @@ public class ServicePrestationRestController {
 
     private boolean isAdmin(Authentication auth) {
         return auth != null && auth.getAuthorities().stream()
-                .anyMatch(a -> "admin".equals(a.getAuthority()));
+                .anyMatch(a -> "admin".equalsIgnoreCase(a.getAuthority())
+                        || "ROLE_ADMIN".equalsIgnoreCase(a.getAuthority()));
     }
 }

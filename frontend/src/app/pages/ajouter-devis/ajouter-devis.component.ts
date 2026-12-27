@@ -39,7 +39,11 @@ export class AjouterDevisComponent implements OnInit {
 
   ngOnInit(): void {
     this.prestationService.list().subscribe({
-      next: (items) => (this.services = items || [])
+      next: (items) => (this.services = items || []),
+      error: () => {
+        this.formMsg = 'Impossible de charger la liste des prestations.';
+        this.formMsgType = 'error';
+      }
     });
 
     const idParam = this.route.snapshot.paramMap.get('id');
@@ -50,11 +54,13 @@ export class AjouterDevisComponent implements OnInit {
           this.serviceId = d.servicePrestation?.idServicePrestation ?? null;
           this.form = {
             idDevis: d.idDevis,
-            prixPropose: d.prixPropose,
-            dureeEstimee: d.dureeEstimee ?? '',
+            prixPropose: d.prixPropose ?? 0,
+            dureeEstimee: d.dureeEstimee ? String(d.dureeEstimee).slice(0, 10) : '',
             description: d.description ?? '',
             condition: d.condition ?? '',
-            clientTelephone: d.clientTelephone ?? ''
+            clientNom: d.clientNom ?? '',
+            clientTelephone: d.clientTelephone ?? '',
+            statut: d.statut
           };
         },
         error: () => {
@@ -66,39 +72,44 @@ export class AjouterDevisComponent implements OnInit {
   }
 
   save(): void {
-    this.saving = true;
     this.formMsg = '';
     this.formMsgType = '';
 
-    const selectedService =
-        this.serviceId != null
-            ? this.services.find((s) => s.idServicePrestation === this.serviceId) ?? null
-            : null;
+    const prix = Number(this.form.prixPropose);
+    if (!Number.isFinite(prix) || prix <= 0) {
+      this.formMsg = 'Le prix proposé doit être supérieur à 0.';
+      this.formMsgType = 'error';
+      return;
+    }
+
+    if (this.editingId == null && this.serviceId == null) {
+      this.formMsg = 'Veuillez sélectionner une prestation.';
+      this.formMsgType = 'error';
+      return;
+    }
+
+    const dureeStr = (this.form.dureeEstimee || '').trim();
+    if (dureeStr && dureeStr < this.todayIso) {
+      this.formMsg = 'La date prévue ne peut pas être dans le passé.';
+      this.formMsgType = 'error';
+      return;
+    }
+
+    this.saving = true;
 
     const payload: Devis = {
-      prixPropose: Number(this.form.prixPropose),
+      ...(this.editingId != null ? { idDevis: this.editingId } : {}),
+      prixPropose: prix,
       description: (this.form.description || '').trim(),
       condition: (this.form.condition || '').trim(),
+      clientNom: (this.form.clientNom || '').trim() || null,
       clientTelephone: (this.form.clientTelephone || '').trim() || null,
-      clientNom: (this.form.clientNom || '').trim() || null
+      dureeEstimee: dureeStr || undefined,
+      ...(this.editingId != null && this.form.statut ? { statut: this.form.statut } : {}),
+      ...(this.serviceId != null
+          ? { servicePrestation: { idServicePrestation: this.serviceId } as ServicePrestation }
+          : {})
     };
-
-    const dureeEstimee = (this.form.dureeEstimee || '').trim();
-    if (dureeEstimee) {
-      payload.dureeEstimee = dureeEstimee;
-    }
-
-    if (this.editingId != null) {
-      payload.idDevis = this.editingId;
-      if (selectedService) {
-        payload.servicePrestation = selectedService;
-      }
-      if (this.form.statut) {
-        payload.statut = this.form.statut;
-      }
-    } else if (selectedService) {
-      payload.servicePrestation = selectedService;
-    }
 
     const req$ =
         this.editingId != null
@@ -108,17 +119,26 @@ export class AjouterDevisComponent implements OnInit {
     req$.subscribe({
       next: () => {
         this.saving = false;
-        this.router.navigate(['../..'], { relativeTo: this.route, queryParams: { tab: 'devis' } });
+        this.router.navigate(['../..'], {
+          relativeTo: this.route,
+          queryParams: { tab: 'devis' }
+        });
       },
       error: (err) => {
         this.saving = false;
-        this.formMsg = err?.error?.message || "Erreur lors de l'enregistrement du devis.";
+        this.formMsg =
+            err?.error?.message ||
+            err?.error?.error ||
+            "Erreur lors de l'enregistrement du devis.";
         this.formMsgType = 'error';
       }
     });
   }
 
   cancel(): void {
-    this.router.navigate(['../..'], { relativeTo: this.route, queryParams: { tab: 'devis' } });
+    this.router.navigate(['../..'], {
+      relativeTo: this.route,
+      queryParams: { tab: 'devis' }
+    });
   }
 }

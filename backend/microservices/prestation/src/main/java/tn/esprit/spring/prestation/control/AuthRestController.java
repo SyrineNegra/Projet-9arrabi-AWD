@@ -13,8 +13,10 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
+import tn.esprit.spring.prestation.dto.KeycloakUserDTO;
 import tn.esprit.spring.prestation.entities.ServicePrestation;
 import tn.esprit.spring.prestation.repositories.ServicePrestationRepository;
+import tn.esprit.spring.prestation.services.KeycloakUserService;
 
 import java.util.List;
 import java.util.Map;
@@ -243,4 +245,18 @@ public class AuthRestController {
                 .body(List.class);
         return (String) clients.get(0).get("id");
     }
+
+    private final KeycloakUserService keycloakUserService;
+
+    @Operation(description = "Récupère la liste des utilisateurs du realm Keycloak avec leurs rôles")
+    @GetMapping("/users")
+    public ResponseEntity<List<KeycloakUserDTO>> getUsers(
+            @RequestParam(required = false) String role) {
+        List<KeycloakUserDTO> users = (role != null && !role.isBlank())
+                ? keycloakUserService.listUsersByRole(role)
+                : keycloakUserService.listUsers();
+        return ResponseEntity.ok(users);
+    }
+
+
 }

@@ -207,8 +207,8 @@ export class PrestationComponent implements OnInit {
   }
 
   goToAdd(): void {
-    const segment = this.activeTab === 'services' ? 'ajouter' : 'devis/ajouter';
-    this.router.navigate([segment], { relativeTo: this.route });
+    const path = this.activeTab === 'services' ? 'ajouter' : 'devis/ajouter';
+    this.router.navigate([path], { relativeTo: this.route });
   }
 
   editService(s: ServicePrestation): void {
@@ -216,6 +216,10 @@ export class PrestationComponent implements OnInit {
     this.router.navigate([s.idServicePrestation, 'modifier'], { relativeTo: this.route });
   }
 
+  editDevis(d: Devis): void {
+    if (d.idDevis == null) return;
+    this.router.navigate(['devis', d.idDevis, 'modifier'], { relativeTo: this.route });
+  }
   removeService(s: ServicePrestation): void {
     if (s.idServicePrestation == null || !confirm(`Supprimer "${s.nom}" ?`)) return;
     this.prestationService.delete(s.idServicePrestation).subscribe({
@@ -226,11 +230,6 @@ export class PrestationComponent implements OnInit {
       },
       error: () => this.setFeedback('Suppression impossible.', 'error')
     });
-  }
-
-  editDevis(d: Devis): void {
-    if (d.idDevis == null) return;
-    this.router.navigate(['devis', d.idDevis, 'modifier'], { relativeTo: this.route });
   }
 
   accepterDevis(d: Devis): void {

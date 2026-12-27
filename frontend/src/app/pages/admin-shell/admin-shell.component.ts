@@ -17,6 +17,7 @@ export class AdminShellComponent {
 
   private titles: Record<string, string> = {
     '/admin/dashboard': 'Dashboard',
+    '/admin/utilisateurs': 'Utilisateurs',
     '/admin/localisation': 'Localisation',
     '/admin/prestation': 'Prestation',
     '/admin/produit': 'Produit',

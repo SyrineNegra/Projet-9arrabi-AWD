@@ -377,4 +377,6 @@ export class AuthService {
         | undefined;
     this.sessionSubject.next(this.claimsToSession(claims));
   }
+
+
 }

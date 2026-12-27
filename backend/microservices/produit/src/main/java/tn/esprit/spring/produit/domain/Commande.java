@@ -34,4 +34,10 @@ public class Commande
     @ManyToOne
     @JoinColumn(name="produit_id")
     Produit produit;
+
+    @Transient
+    Long produitId;
+
+    @Transient
+    Integer quantite;
 }

@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiConfigService } from './api-config.service';
 import { Devis, PrestataireStatsDTO, ServicePrestation, StatutDevis } from '../models/prestation.model';
+import {KeycloakUser} from "../models/user.model";
 
 @Injectable({ providedIn: 'root' })
 export class PrestationService {
@@ -167,4 +168,13 @@ export class PrestationService {
   statsPrestataire(): Observable<PrestataireStatsDTO> {
     return this.http.get<PrestataireStatsDTO>(`${this.baseDevis}/stats-prestataire`);
   }
+
+
+getKeycloakUsers(role?: string): Observable<KeycloakUser[]> {
+  let params = new HttpParams();
+  if (role && role.trim()) {
+  params = params.set('role', role.trim());
+}
+return this.http.get<KeycloakUser[]>(`${this.api.apiBaseUrl}/auth/users`, { params });
+}
 }

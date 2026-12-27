@@ -1,0 +1,39 @@
+<div class="list-container">
+    <a routerLink="/forum" class="back-link">← Retour aux catégories</a>
+
+    <div class="toolbar">
+        <h1>{{ categorie }}</h1>
+        <div class="controls">
+            <input
+                    type="text"
+                    placeholder="Rechercher dans cette catégorie..."
+                    [(ngModel)]="searchTerm"
+                    (input)="appliquerFiltresEtTri()"
+            />
+            <select [(ngModel)]="sortBy" (change)="appliquerFiltresEtTri()">
+                <option value="likes_desc">Likes : décroissant</option>
+                <option value="likes_asc">Likes : croissant</option>
+                <option value="titre_asc">Titre : A → Z</option>
+                <option value="titre_desc">Titre : Z → A</option>
+            </select>
+        </div>
+    </div>
+
+    @if (loading) {
+        <p>Chargement...</p>
+    } @else if (filteredPublications.length === 0) {
+        <p class="empty">Aucune publication dans cette catégorie.</p>
+    } @else {
+        <div class="pub-list">
+            @for (pub of filteredPublications; track pub.id) {
+                <a [routerLink]="['/forum/publication', pub.id]" class="pub-card">
+                    <div>
+                        <h3>{{ pub.titre }}</h3>
+                        <p>{{ pub.description | slice:0:140 }}...</p>
+                    </div>
+                    <span class="likes">❤️ {{ pub.nombre_likes }}</span>
+                </a>
+            }
+        </div>
+    }
+</div>

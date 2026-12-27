@@ -7,9 +7,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.spring.promotion.entity.CodePromo;
+import tn.esprit.spring.promotion.entity.Promotion;
+import tn.esprit.spring.promotion.entity.StatutCodePromo;
+import tn.esprit.spring.promotion.entity.StatutPromotion;
+import tn.esprit.spring.promotion.entity.TypeReduction;
 import tn.esprit.spring.promotion.exception.ResourceNotFoundException;
 import tn.esprit.spring.promotion.service.CodePromoService;
 
+import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -51,16 +57,44 @@ public class CodePromoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @Operation(summary = "Valider un code promo", description = "Vérifie si le code est ACTIF, non expiré, dispose d'un quota > 0 et si sa promotion est ACTIVE.")
+    @Operation(summary = "Valider un code promo", description = "Vérifie si le code est ACTIF, non expiré, dispose d'un quota > 0 et retourne le détail de réduction.")
     @GetMapping("/valider/{code}")
-    public ResponseEntity<Map<String, Object>> validerCode(@PathVariable String code) {
-        boolean valide = codePromoService.validerCode(code)
+    public ResponseEntity validerCode(@PathVariable String code) {
+        CodePromo codePromo = codePromoService.getAllCodesPromo().stream()
+                .filter(c -> code.equals(c.getCode()))
+                .findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException("Code promo introuvable : " + code));
-        return ResponseEntity.ok(Map.of(
-                "code", code,
-                "valide", valide,
-                "message", valide ? "Le code promo est valide et utilisable." : "Le code promo est invalide, expiré, révoqué ou épuisé."
-        ));
+
+        boolean valide = codePromoService.validerCode(code).orElse(false);
+        Promotion promotion = codePromo.getPromotion();
+        TypeReduction typeReduction = promotion != null ? promotion.getTypeReduction() : null;
+        Double valeurReduction = promotion != null ? promotion.getValeur() : null;
+
+        LocalDate today = LocalDate.now();
+        String message = "Le code promo est valide et utilisable.";
+        if (!valide) {
+            if (codePromo.getStatus() == StatutCodePromo.REVOQUE) {
+                message = "Le code promo est révoqué.";
+            } else if (codePromo.getStatus() == StatutCodePromo.EPUISE || (codePromo.getQuota() != null && codePromo.getQuota() <= 0)) {
+                message = "Le quota du code promo est épuisé.";
+            } else if (codePromo.getDateExpiration() != null && today.isAfter(codePromo.getDateExpiration())) {
+                message = "Le code promo est expiré.";
+            } else if (promotion != null && promotion.getStatut() != StatutPromotion.ACTIVE) {
+                message = "La promotion associée n'est pas active.";
+            } else {
+                message = "Le code promo est invalide.";
+            }
+        }
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("code", codePromo.getCode());
+        body.put("codePromo", codePromo.getCode());
+        body.put("valide", valide);
+        body.put("typeReduction", typeReduction != null ? typeReduction.name() : null);
+        body.put("valeurReduction", valeurReduction);
+        body.put("quotaRestant", codePromo.getQuota());
+        body.put("message", message);
+        return ResponseEntity.ok(body);
     }
 
     @Operation(summary = "Révoquer un code promo", description = "Passe le statut du code promo à REVOQUE pour le rendre inutilisable.")
@@ -73,7 +107,7 @@ public class CodePromoController {
 
     @Operation(summary = "Vérifier le quota d'un code promo", description = "Indique si le code promo possède encore un quota supérieur à 0.")
     @GetMapping("/{id}/quota")
-    public ResponseEntity<Map<String, Object>> verifierQuota(@PathVariable Long id) {
+    public ResponseEntity verifierQuota(@PathVariable Long id) {
         boolean disponible = codePromoService.verifierQuota(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Code promo introuvable avec l'id : " + id));
         return ResponseEntity.ok(Map.of(
@@ -93,7 +127,7 @@ public class CodePromoController {
 
     @Operation(summary = "Supprimer un code promo", description = "Supprime un code promo par ID et retourne un message de confirmation (404 si introuvable).")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Map<String, String>> supprimerCodePromo(@PathVariable Long id) {
+    public ResponseEntity supprimerCodePromo(@PathVariable Long id) {
         if (!codePromoService.supprimerCodePromo(id)) {
             throw new ResourceNotFoundException("Code promo introuvable avec l'id : " + id);
         }

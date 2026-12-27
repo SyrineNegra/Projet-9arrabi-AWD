@@ -32,11 +32,14 @@ import {AjouterReservationComponent} from "./pages/ajouter-reservation/ajouter-r
 import {AjouterPromotionComponent} from "./pages/ajouter-promotion/ajouter-promotion.component";
 import {AjouterPrestationComponent} from "./pages/ajouter-prestation/ajouter-prestation.component";
 import {AjouterDevisComponent} from "./pages/ajouter-devis/ajouter-devis.component";
+import {ListeUtilisateursComponent} from "./pages/liste-utilisateurs/liste-utilisateurs.component";
+import {DetailsPublicationComponent} from "./pages/details-publication/details-publication.component";
+import {ForumFrontComponent} from "./pages/front-office/forum-front/forum-front.component";
+import {ListePublicationsComponent} from "./pages/liste-publications/liste-publications.component";
+import {CommanderProduitComponent} from "./pages/front-office/commander-produit/commander-produit.component";
 
 const moduleData = [
   { path: 'reservation', name: 'Réservation', icon: 'bi-bookmark-check-fill', description: 'Créneaux et réservations des services. Cette page sera bientôt disponible.', title: '9arrabi - Réservation' },
-  { path: 'publication', name: 'Publication', icon: 'bi-newspaper', description: 'Actualités et publications. Cette page sera bientôt disponible.', title: '9arrabi - Publication' },
-  { path: 'forum', name: 'Forum', icon: 'bi-chat-dots-fill', description: "Espace d'échange pour les utilisateurs. Cette page sera bientôt disponible.", title: '9arrabi - Forum' }
 ];
 
 const adminModulePaths = new Set(['prestation', 'promotion', 'reservation', 'publication']);
@@ -52,10 +55,15 @@ export const routes: Routes = [
       { path: 'signup', component: SignupComponent, title: '9arrabi - Inscription' },
       { path: 'produit', component: ProduitFrontComponent, title: 'Produits' },
       { path: 'produit', component: ProduitComponent, title: '9arrabi - Produits' },
+      { path: 'produits', component: ProduitFrontComponent },
+      { path: 'commander', component: CommanderProduitComponent },
       { path: 'prestation', component: PrestationFrontComponent, title: 'service' },
       { path: 'promotion', component: PromotionFrontComponent, title: 'Promotion' },
       { path: 'evenement', component: EvenementFrontComponent, title: 'Evenements' },
       { path: 'locations', component: ClientLocationsComponent, title: 'Localisations' },
+      { path: 'forum', component: ForumFrontComponent },
+      { path: 'forum/categorie/:categorie', component: ListePublicationsComponent },
+      { path: 'forum/publication/:id', component: DetailsPublicationComponent },
       ...moduleData.map(m => ({
         path: m.path,
         component: PlaceholderComponent,
@@ -70,6 +78,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'dashboard', component: DashboardComponent, title: 'Dashboard' },
+      { path: 'utilisateurs', component: ListeUtilisateursComponent, title: 'Utilisateurs' },
       { path: 'produit', component: ProduitComponent, title: 'Produits' },
       { path: 'produit/ajouter', component: AjouterProduitComponent, title: 'Ajouter un produit' },
       { path: 'produit/:id/modifier', component: AjouterProduitComponent, title: 'Modifier un produit' },

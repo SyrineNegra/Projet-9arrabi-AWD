@@ -3,10 +3,8 @@ package tn.esprit.spring.promotion.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.esprit.spring.promotion.entity.CodePromo;
-import tn.esprit.spring.promotion.entity.Promotion;
-import tn.esprit.spring.promotion.entity.StatutCodePromo;
-import tn.esprit.spring.promotion.entity.StatutPromotion;
+import tn.esprit.spring.promotion.dto.ValidationCodePromoResponse;
+import tn.esprit.spring.promotion.entity.*;
 import tn.esprit.spring.promotion.repository.CodePromoRepository;
 import tn.esprit.spring.promotion.repository.PromotionRepository;
 
@@ -131,5 +129,31 @@ public class CodePromoService {
         }
         codePromoRepository.deleteById(id);
         return true;
+    }
+
+    public ValidationCodePromoResponse validerCodeDetaille(String code) {
+        return codePromoRepository.findByCode(code)
+                .map(codePromo -> {
+                    Promotion promotion = codePromo.getPromotion();
+                    TypeReduction type = promotion != null ? promotion.getTypeReduction() : null;
+                    Double valeur = promotion != null ? promotion.getValeur() : null;
+                    Integer quota = codePromo.getQuota();
+
+                    if (codePromo.getStatus() != StatutCodePromo.ACTIF) {
+                        return new ValidationCodePromoResponse(false, code, type, valeur, quota, "Code promo inactif.");
+                    }
+                    if (quota != null && quota <= 0) {
+                        return new ValidationCodePromoResponse(false, code, type, valeur, 0, "Quota épuisé.");
+                    }
+                    LocalDate today = LocalDate.now();
+                    if (codePromo.getDateExpiration() != null && today.isAfter(codePromo.getDateExpiration())) {
+                        return new ValidationCodePromoResponse(false, code, type, valeur, quota, "Code promo expiré.");
+                    }
+                    if (promotion != null && promotion.getStatut() != StatutPromotion.ACTIVE) {
+                        return new ValidationCodePromoResponse(false, code, type, valeur, quota, "Promotion inactive.");
+                    }
+                    return new ValidationCodePromoResponse(true, code, type, valeur, quota, "Code promo valide.");
+                })
+                .orElseGet(() -> new ValidationCodePromoResponse(false, code, null, null, null, "Code promo introuvable."));
     }
 }

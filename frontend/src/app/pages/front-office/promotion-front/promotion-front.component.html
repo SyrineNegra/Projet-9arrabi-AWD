@@ -14,7 +14,7 @@
     <div *ngIf="loading" class="text-center text-muted py-4">Chargement...</div>
     <div *ngIf="!loading && error" class="text-center text-danger py-4">{{ error }}</div>
     <div *ngIf="!loading && !error && filtered.length === 0" class="text-center text-muted py-4">
-        Aucune promotion trouvée.
+        Aucune promotion active en cours.
     </div>
 
     <div *ngIf="!loading && !error && filtered.length > 0" class="list-group">

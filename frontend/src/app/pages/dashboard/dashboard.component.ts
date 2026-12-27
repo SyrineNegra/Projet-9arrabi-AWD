@@ -32,7 +32,8 @@ export class DashboardComponent implements OnInit {
     { name: 'Promotions', icon: 'bi-percent', route: '/admin/promotion', count: null, loading: true },
     { name: 'Événements', icon: 'bi-calendar-event-fill', route: '/admin/evenement', count: null, loading: true },
     { name: 'Réservations', icon: 'bi-bookmark-check-fill', route: '/admin/reservation', count: null, loading: true },
-    { name: 'Forum', icon: 'bi-chat-dots-fill', route: '/admin/forum', count: null, loading: true }
+    { name: 'Forum', icon: 'bi-chat-dots-fill', route: '/admin/forum', count: null, loading: true },
+    { name: 'Utilisateurs', icon: 'bi-people-fill', route: '/admin/utilisateurs', count: null, loading: true }
   ];
 
   constructor(private locService: LocalisationService, private http: HttpClient) {}
@@ -43,6 +44,7 @@ export class DashboardComponent implements OnInit {
     this.loadCount('/produit', 'Produits');
     this.loadCount('/api/promotion', 'Promotions');
     this.loadCount('/evenement', 'Événements');
+    this.loadCount('/auth/users', 'Utilisateurs');
     this.loadReservationCount();
     this.markUnavailable('Forum');
   }

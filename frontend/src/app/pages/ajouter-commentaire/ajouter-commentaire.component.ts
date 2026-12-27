@@ -53,11 +53,10 @@ export class AjouterCommentaireComponent implements OnInit {
         this.publications = pubs || [];
       },
       error: () => {
-        // Garde le champ publicationId utilisable même si le chargement échoue
+        // Garde le sélecteur utilisable même si le chargement échoue
       }
     });
   }
-
 
   private loadCommentaire(id: number): void {
     this.loading = true;
@@ -89,21 +88,23 @@ export class AjouterCommentaireComponent implements OnInit {
     }
 
     const imageTrimmed = (this.form.image ?? '').trim();
-    const pubId =
-        this.form.publicationId != null && this.form.publicationId !== ('' as unknown as number)
-            ? Number(this.form.publicationId)
-            : null;
+    const rawPubId = this.form.publicationId;
+    const parsedPubId =
+        rawPubId === null || rawPubId === undefined || String(rawPubId) === ''
+            ? null
+            : Number(rawPubId);
 
     const payload: Commentaire = {
       description: this.form.description.trim(),
       image: imageTrimmed ? imageTrimmed : null,
-      publicationId: pubId
+      publicationId: parsedPubId != null && !Number.isNaN(parsedPubId) ? parsedPubId : null
     };
 
     this.saving = true;
-    const req$ = this.editingId != null
-        ? this.forumService.updateCommentaire(this.editingId, payload)
-        : this.forumService.createCommentaire(payload);
+    const req$ =
+        this.editingId != null
+            ? this.forumService.updateCommentaire(this.editingId, payload)
+            : this.forumService.createCommentaire(payload);
 
     req$.subscribe({
       next: () => {

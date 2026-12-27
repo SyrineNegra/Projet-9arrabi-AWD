@@ -41,6 +41,55 @@
             </li>
         </ul>
 
+        <!-- Filtres Publications -->
+        <div *ngIf="activeTab === 'publications'" class="d-flex flex-wrap gap-2 p-3 border-bottom">
+            <input
+                    type="text"
+                    class="form-control"
+                    style="max-width: 280px;"
+                    placeholder="Rechercher titre, description..."
+                    [(ngModel)]="searchPub"
+                    (input)="applyPublicationFilters()"
+            />
+            <select
+                    class="form-select"
+                    style="max-width: 220px;"
+                    [(ngModel)]="categorieFilter"
+                    (change)="applyPublicationFilters()"
+            >
+                <option value="">Toutes les catégories</option>
+                <option value="Introduction">Introduction</option>
+                <option value="Discussion Générale">Discussion Générale</option>
+                <option value="Nouveautés">Nouveautés</option>
+                <option value="Questions et Reponses">Questions et Reponses</option>
+                <option value="Avis">Avis</option>
+                <option value="Autre">Autre</option>
+            </select>
+            <select
+                    class="form-select"
+                    style="max-width: 200px;"
+                    [(ngModel)]="sortPub"
+                    (change)="applyPublicationFilters()"
+            >
+                <option value="id_desc">Plus récents (ID)</option>
+                <option value="likes_desc">Plus likés</option>
+                <option value="likes_asc">Moins likés</option>
+                <option value="titre_asc">Titre (A–Z)</option>
+            </select>
+        </div>
+
+        <!-- Filtres Commentaires -->
+        <div *ngIf="activeTab === 'commentaires'" class="d-flex flex-wrap gap-2 p-3 border-bottom">
+            <input
+                    type="text"
+                    class="form-control"
+                    style="max-width: 320px;"
+                    placeholder="Rechercher commentaire ou publicationId..."
+                    [(ngModel)]="searchCom"
+                    (input)="applyCommentaireFilters()"
+            />
+        </div>
+
         <!-- Onglet Publications -->
         <div *ngIf="activeTab === 'publications'" class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -50,25 +99,27 @@
                     <th>Titre</th>
                     <th>Description</th>
                     <th>Catégorie</th>
+                    <th>Image</th>
                     <th>Likes</th>
                     <th class="text-end">Actions</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr *ngIf="loading">
-                    <td colspan="6" class="empty-hint">Chargement...</td>
+                    <td colspan="7" class="empty-hint">Chargement...</td>
                 </tr>
                 <tr *ngIf="!loading && error">
-                    <td colspan="6" class="empty-hint text-danger">{{ error }}</td>
+                    <td colspan="7" class="empty-hint text-danger">{{ error }}</td>
                 </tr>
-                <tr *ngIf="!loading && !error && (isEmpty || publications.length === 0)">
-                    <td colspan="6" class="empty-hint">Aucune publication enregistrée.</td>
+                <tr *ngIf="!loading && !error && filteredPublications.length === 0">
+                    <td colspan="7" class="empty-hint">Aucune publication trouvée.</td>
                 </tr>
-                <tr *ngFor="let pub of publications">
+                <tr *ngFor="let pub of filteredPublications">
                     <td><span class="id-pill">{{ pub.id }}</span></td>
                     <td>{{ pub.titre }}</td>
                     <td>{{ pub.description }}</td>
                     <td>{{ pub.categorie }}</td>
+                    <td>{{ pub.imageP || '-' }}</td>
                     <td>{{ pub.nombre_likes ?? 0 }}</td>
                     <td>
                         <div class="actions-cell">
@@ -104,10 +155,10 @@
                 <tr *ngIf="!loading && error">
                     <td colspan="5" class="empty-hint text-danger">{{ error }}</td>
                 </tr>
-                <tr *ngIf="!loading && !error && (isEmpty || commentaires.length === 0)">
-                    <td colspan="5" class="empty-hint">Aucun commentaire enregistré.</td>
+                <tr *ngIf="!loading && !error && filteredCommentaires.length === 0">
+                    <td colspan="5" class="empty-hint">Aucun commentaire trouvé.</td>
                 </tr>
-                <tr *ngFor="let com of commentaires">
+                <tr *ngFor="let com of filteredCommentaires">
                     <td><span class="id-pill">{{ com.id }}</span></td>
                     <td>{{ com.description }}</td>
                     <td>{{ com.publicationId ?? '-' }}</td>

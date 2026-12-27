@@ -18,23 +18,27 @@
                     name="titre"
                     [(ngModel)]="form.titre"
                     placeholder="Ex: Retour d'expérience sur le service"
+                    [disabled]="loading || saving"
                     required
             />
         </div>
 
         <div class="row g-2 mb-3">
-            <div class="col-6">
+            <div class="col-md-6">
                 <label class="form-label" for="pubCategorie">Catégorie</label>
-                <input
+                <select
                         id="pubCategorie"
-                        class="form-control"
-                        type="text"
+                        class="form-select"
                         name="categorie"
                         [(ngModel)]="form.categorie"
-                        placeholder="Ex: Général"
-                />
+                        [disabled]="loading || saving"
+                >
+                    @for (cat of categories; track cat) {
+                        <option [value]="cat">{{ cat }}</option>
+                    }
+                </select>
             </div>
-            <div class="col-6">
+            <div class="col-md-6">
                 <label class="form-label" for="pubLikes">Likes</label>
                 <input
                         id="pubLikes"
@@ -43,6 +47,7 @@
                         min="0"
                         name="nombre_likes"
                         [(ngModel)]="form.nombre_likes"
+                        [disabled]="loading || saving"
                 />
             </div>
         </div>
@@ -56,6 +61,7 @@
                     name="imageP"
                     [(ngModel)]="form.imageP"
                     placeholder="Optionnel"
+                    [disabled]="loading || saving"
             />
         </div>
 
@@ -68,6 +74,7 @@
                     name="description"
                     [(ngModel)]="form.description"
                     placeholder="Contenu de la publication..."
+                    [disabled]="loading || saving"
             ></textarea>
         </div>
 
@@ -79,16 +86,20 @@
             >
                 {{ saving ? 'Enregistrement...' : (editingId != null ? 'Enregistrer' : "Confirmer l'ajout") }}
             </button>
-            <button type="button" class="btn btn-light border" (click)="cancel()">Annuler</button>
+            <button type="button" class="btn btn-light border" (click)="cancel()" [disabled]="saving">
+                Annuler
+            </button>
         </div>
 
-        <div
-                class="form-msg mt-3"
-                [class.success]="formMsgType === 'success'"
-                [class.error]="formMsgType === 'error'"
-                aria-live="polite"
-        >
-            {{ formMsg }}
-        </div>
+        @if (formMsg) {
+            <div
+                    class="form-msg mt-3"
+                    [class.success]="formMsgType === 'success'"
+                    [class.error]="formMsgType === 'error'"
+                    aria-live="polite"
+            >
+                {{ formMsg }}
+            </div>
+        }
     </form>
 </div>

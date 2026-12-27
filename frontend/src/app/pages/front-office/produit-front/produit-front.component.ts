@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProduitService } from '../../../services/produit.service';
 import { Produit } from '../../../models/produit.model';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-produit-front',
@@ -18,7 +19,7 @@ export class ProduitFrontComponent implements OnInit {
   query = '';
   selectedId: number | null = null;
 
-  constructor(private produitService: ProduitService) {}
+  constructor(private produitService: ProduitService, private router: Router) {}
 
   ngOnInit(): void {
     this.load();
@@ -51,5 +52,11 @@ export class ProduitFrontComponent implements OnInit {
 
   select(p: Produit): void {
     this.selectedId = p.id ?? null;
+  }
+
+  commander(p: Produit): void {
+    this.router.navigate(['/commander'], {
+      queryParams: { produitId: p.id }
+    });
   }
 }

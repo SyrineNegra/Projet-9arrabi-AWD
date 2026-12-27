@@ -1,0 +1,16 @@
+.list-container { max-width: 900px; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; }
+.back-link { color: #2563eb; text-decoration: none; display: inline-block; margin-bottom: 1rem; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+.controls { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.controls input, .controls select { padding: 0.55rem 0.9rem; border: 1px solid #cbd5e1; border-radius: 8px; }
+.pub-list { display: flex; flex-direction: column; gap: 0.75rem; }
+.pub-card {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding: 1rem 1.25rem; border: 1px solid #e2e8f0; border-radius: 10px;
+    text-decoration: none; color: #0f172a; background: #fff;
+}
+.pub-card:hover { border-color: #3b82f6; }
+.pub-card h3 { margin: 0 0 0.25rem; }
+.pub-card p { margin: 0; color: #475569; font-size: 0.9rem; }
+.likes { font-weight: 600; white-space: nowrap; }
+.empty { color: #64748b; }
