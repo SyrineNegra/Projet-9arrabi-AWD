@@ -18,8 +18,10 @@ public class GatewayApplication {
     @Bean
     public RouteLocator gatewayRoutes(RouteLocatorBuilder builder) {
         return builder.routes()
-                .route("produit", r -> r.path("/produit/**").uri("lb://produit"))
-                .route("commande", r -> r.path("/commande/**").uri("lb://produit"))
+                .route("produit", r -> r.path("/api/produits/**", "/api/commandes/**")
+                        .uri("lb://produit"))
+                .route("produit-doc", r -> r.path("/produit/v3/api-docs/**")
+                        .uri("lb://produit"))
                 .route("evenement", r -> r.path("/evenement/**").uri("lb://evenement"))
                 .route("forum", r -> r.path("/api/forum/**").uri("lb://forum"))
                 .route("localisation", r -> r.path("/localisation/**").uri("lb://localisation"))

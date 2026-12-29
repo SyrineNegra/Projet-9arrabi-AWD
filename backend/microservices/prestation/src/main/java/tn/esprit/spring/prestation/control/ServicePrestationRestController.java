@@ -12,7 +12,6 @@ import tn.esprit.spring.prestation.services.IServicePrestationService;
 
 import java.util.List;
 
-// Contrôleur REST pour les services prestation (Ch6 : @RestController, Swagger)
 @Tag(name = "Gestion ServicePrestation")
 @RestController
 @AllArgsConstructor
@@ -20,25 +19,24 @@ import java.util.List;
 @RequestMapping("/api/services")
 public class ServicePrestationRestController {
 
-    // Injection par constructeur (Ch5 — le contrôleur n'appelle jamais le repository directement)
     private final IServicePrestationService servicePrestationService;
 
     @Operation(description = "Récupère la liste de tous les services prestation disponibles")
-    //@PreAuthorize("hasAnyAuthority('admin', 'prestataire', 'client', 'user')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE', 'CLIENT', 'USER')")
     @GetMapping
     public List<ServicePrestation> retrieveAllServicePrestations() {
         return servicePrestationService.retrieveAllServicePrestations();
     }
 
     @Operation(description = "Récupère un service prestation par son identifiant")
-    //@PreAuthorize("hasAnyRole('admin', 'prestataire', 'client')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE', 'CLIENT', 'USER')")
     @GetMapping("/{service-prestation-id}")
     public ServicePrestation retrieveServicePrestation(@PathVariable("service-prestation-id") Long idServicePrestation) {
         return servicePrestationService.retrieveServicePrestation(idServicePrestation);
     }
 
     @Operation(description = "Crée un nouveau service prestation")
-    //@PreAuthorize("hasAnyRole('admin', 'prestataire')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE')")
     @PostMapping
     public ServicePrestation addServicePrestation(@RequestBody ServicePrestation servicePrestation, Authentication authentication) {
         if (authentication != null) {
@@ -53,42 +51,42 @@ public class ServicePrestationRestController {
     }
 
     @Operation(description = "Met à jour un service prestation existant")
-    //@PreAuthorize("hasAnyRole('admin', 'prestataire')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE')")
     @PutMapping("/modify-service-prestation")
     public ServicePrestation modifyServicePrestation(@RequestBody ServicePrestation servicePrestation) {
         return servicePrestationService.modifyServicePrestation(servicePrestation);
     }
 
     @Operation(description = "Supprime un service prestation par son identifiant")
-    //@PreAuthorize("hasAnyRole('admin', 'prestataire')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE')")
     @DeleteMapping("/{service-prestation-id}")
     public void removeServicePrestation(@PathVariable("service-prestation-id") Long idServicePrestation) {
         servicePrestationService.removeServicePrestation(idServicePrestation);
     }
 
     @Operation(description = "Recherche les services par catégorie (ex: bricolage, peinture, cours)")
-    //@PreAuthorize("hasAnyRole('admin', 'prestataire', 'client')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE', 'CLIENT', 'USER')")
     @GetMapping("/retrieve-by-categorie/{categorie}")
     public List<ServicePrestation> retrieveByCategorie(@PathVariable String categorie) {
         return servicePrestationService.retrieveByCategorie(categorie);
     }
 
     @Operation(description = "Recherche les services dont le prix est inférieur ou égal au montant donné")
-    //@PreAuthorize("hasAnyRole('admin', 'prestataire', 'client')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE', 'CLIENT', 'USER')")
     @GetMapping("/retrieve-by-prix-max/{prixMax}")
     public List<ServicePrestation> retrieveByPrixMax(@PathVariable Double prixMax) {
         return servicePrestationService.retrieveByPrixMax(prixMax);
     }
 
     @Operation(description = "Recherche les services par mot-clé dans le nom ou la description")
-    //@PreAuthorize("hasAnyRole('admin', 'prestataire', 'client')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE', 'CLIENT', 'USER')")
     @GetMapping("/search/{mot-cle}")
     public List<ServicePrestation> searchByMotCle(@PathVariable("mot-cle") String motCle) {
         return servicePrestationService.searchByMotCle(motCle);
     }
 
     @Operation(description = "Recherche combinée par catégorie et prix maximum")
-    //@PreAuthorize("hasAnyRole('admin', 'prestataire', 'client')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE', 'CLIENT', 'USER')")
     @GetMapping("/retrieve-by-categorie-and-prix-max")
     public List<ServicePrestation> retrieveByCategorieAndPrixMax(
             @RequestParam String categorie,
@@ -97,7 +95,7 @@ public class ServicePrestationRestController {
     }
 
     @Operation(description = "Récupère tous les services triés par prix (direction: asc ou desc)")
-    //@PreAuthorize("hasAnyRole('admin', 'prestataire', 'client')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE', 'CLIENT', 'USER')")
     @GetMapping("/retrieve-all-sorted-by-prix")
     public List<ServicePrestation> retrieveAllSortedByPrix(
             @RequestParam(defaultValue = "asc") String direction) {
@@ -105,14 +103,14 @@ public class ServicePrestationRestController {
     }
 
     @Operation(description = "Récupère les services d'une catégorie triés par prix croissant")
-    //@PreAuthorize("hasAnyRole('admin', 'prestataire', 'client')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE', 'CLIENT', 'USER')")
     @GetMapping("/retrieve-by-categorie-sorted-by-prix/{categorie}")
     public List<ServicePrestation> retrieveByCategorieSortedByPrix(@PathVariable String categorie) {
         return servicePrestationService.retrieveByCategorieSortedByPrix(categorie);
     }
 
     @Operation(description = "Récupère uniquement les prestations créées par le prestataire connecté")
-    //@PreAuthorize("hasAnyRole('admin', 'prestataire')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE')")
     @GetMapping("/mes-prestations")
     public List<ServicePrestation> retrieveMesPrestations(Authentication authentication) {
         return servicePrestationService.retrieveMesPrestations(authentication.getName());

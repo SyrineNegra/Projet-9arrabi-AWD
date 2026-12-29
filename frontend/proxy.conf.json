@@ -5,13 +5,13 @@
     "changeOrigin": true,
     "logLevel": "warn"
   },
-  "/produit": {
+  "/api/produits": {
     "target": "http://localhost:8085",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "warn"
   },
-  "/commande": {
+  "/api/commandes": {
     "target": "http://localhost:8085",
     "secure": false,
     "changeOrigin": true,

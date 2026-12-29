@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @AllArgsConstructor
-@RequestMapping("/commande")
+@RequestMapping("/api/commandes")
 public class CommandeController {
 
     private final CommandeServiceIMPL commandeService;
