@@ -32,7 +32,9 @@ public class ParticipationServiceImpl
     @Override
     public Participation ajouterParticipation(
             Long evenementId,
-            Participation participation) {
+            String userId,
+            String username) {
+
 
         Evenement evenement = evenementRepository.findById(evenementId)
                 .orElseThrow(() ->
@@ -41,17 +43,34 @@ public class ParticipationServiceImpl
                                 "Evenement introuvable"
                         ));
 
-        long nombreParticipations =
-                participationRepository.countByEvenement_Id(evenementId);
 
-        if (nombreParticipations >= evenement.getCapacite()) {
+        if (participationRepository.existsByEvenement_IdAndUserIdAndStatutNot(
+                evenementId, userId, StatutParticipation.ANNULEE)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Vous participez deja a cet evenement"
+            );
+        }
+
+
+        long nombreParticipations =
+                participationRepository.countByEvenement_IdAndStatutNot(
+                        evenementId, StatutParticipation.ANNULEE);
+
+        int capacite = evenement.getCapacite() == null ? 0 : evenement.getCapacite();
+
+        if (nombreParticipations >= capacite) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Capacite maximale atteinte"
             );
         }
 
+
+        Participation participation = new Participation();
         participation.setEvenement(evenement);
+        participation.setUserId(userId);
+        participation.setUsername(username);
         participation.setDateInscription(new Date());
         participation.setStatut(StatutParticipation.EN_ATTENTE);
 
@@ -61,6 +80,11 @@ public class ParticipationServiceImpl
     @Override
     public List<Participation> afficherParticipations() {
         return participationRepository.findAll();
+    }
+
+    @Override
+    public List<Participation> afficherParticipationsUtilisateur(String userId) {
+        return participationRepository.findByUserId(userId);
     }
 
     @Override

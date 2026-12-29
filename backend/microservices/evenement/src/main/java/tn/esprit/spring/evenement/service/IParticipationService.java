@@ -7,10 +7,13 @@ public interface IParticipationService {
 
     Participation ajouterParticipation(
             Long evenementId,
-            Participation participation
+            String userId,
+            String username
     );
 
     List<Participation> afficherParticipations();
+
+    List<Participation> afficherParticipationsUtilisateur(String userId);
 
     Participation afficherParticipation(Long id);
 
