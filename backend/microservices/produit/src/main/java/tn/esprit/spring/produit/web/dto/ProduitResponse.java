@@ -7,7 +7,11 @@ public record ProduitResponse(
         String nom,
         String description,
         double prix,
-        int stock
+        int stock,
+        String categorie,
+        Double latitude,
+        Double longitude,
+        String adresse
 ) {
     public static ProduitResponse fromEntity(Produit p) {
         if (p == null) return null;
@@ -16,7 +20,11 @@ public record ProduitResponse(
                 p.getNom(),
                 p.getDescription(),
                 p.getPrix(),
-                p.getStock()
+                p.getStock(),
+                p.getCategorie(),
+                p.getLatitude(),
+                p.getLongitude(),
+                p.getAdresse()
         );
     }
 
@@ -27,6 +35,10 @@ public record ProduitResponse(
         p.setDescription(this.description);
         p.setPrix(this.prix);
         p.setStock(this.stock);
+        p.setCategorie(this.categorie);
+        p.setLatitude(this.latitude);
+        p.setLongitude(this.longitude);
+        p.setAdresse(this.adresse);
         return p;
     }
 }

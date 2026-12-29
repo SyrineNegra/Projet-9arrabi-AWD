@@ -111,3 +111,12 @@
 @media (max-width: 900px) {
     .map { height: 360px; }
 }
+
+.adresse-badge {
+    display: inline-block;
+    max-width: 180px; /* à ajuster selon la largeur voulue */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+}

@@ -1,5 +1,7 @@
 package tn.esprit.spring.localisation.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,8 +30,8 @@ public class LocalisationServiceIMPL implements iLocalisationService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<LocalisationResponse> listerLocalisations() {
-        return repository.findAll().stream().map(this::toResponse).toList();
+    public Page<LocalisationResponse> listerLocalisations(String q, Pageable pageable) {
+        return repository.findByAdresseContainingIgnoreCase(q, pageable).map(this::toResponse);
     }
 
     @Override

@@ -9,7 +9,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     if (
         req.url.includes('/auth/register') ||
         req.url.includes('/protocol/openid-connect/token') ||
-        req.url.includes('/protocol/openid-connect/logout')
+        req.url.includes('/protocol/openid-connect/logout') ||
+        req.url.includes('router.project-osrm.org')
     ) {
         return next(req);
     }

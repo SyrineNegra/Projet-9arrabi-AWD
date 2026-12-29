@@ -71,13 +71,8 @@ public class ProduitServiceIMPL implements iProduitService {
                 .toList();
     }
 
+
     private ProduitResponse toResponse(Produit p) {
-        return new ProduitResponse(
-                p.getId(),
-                p.getNom(),
-                p.getDescription(),
-                p.getPrix(),
-                p.getStock()
-        );
+        return ProduitResponse.fromEntity(p);
     }
 }

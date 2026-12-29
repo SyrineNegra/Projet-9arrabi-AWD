@@ -5,5 +5,4 @@ public record LocalisationResponse(
         String adresse,
         Double latitude,
         Double longitude
-) {
-}
+) {}

@@ -1,7 +1,10 @@
 ﻿import { Component, OnInit, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LocalisationService } from '../../services/localisation.service';
+import { HttpClient } from '@angular/common/http';
+import { map, catchError } from 'rxjs/operators';
+import { of, Observable } from 'rxjs';
+import { LocalisationService, LocalisationPage } from '../../services/localisation.service';
 import { Localisation } from '../../models/localisation.model';
 
 declare const L: any;
@@ -25,11 +28,19 @@ export class LocalisationComponent implements OnInit, AfterViewInit {
   formMsgType: 'success' | 'error' | '' = '';
   pendingPick = false;
 
+  // Search, pagination, tri
+  search = '';
+  page = 0;
+  size = 10;
+  sort = 'id,asc';
+  totalElements = 0;
+  totalPages = 0;
+
   private map: any;
   private markersLayer: any;
   private pendingMarker: any;
 
-  constructor(private locService: LocalisationService) {}
+  constructor(private locService: LocalisationService, private http: HttpClient) {}
 
   ngOnInit(): void {
     this.load();
@@ -43,9 +54,11 @@ export class LocalisationComponent implements OnInit, AfterViewInit {
   load(): void {
     this.loading = true;
     this.error = '';
-    this.locService.list().subscribe({
+    this.locService.list(this.search || undefined, this.page, this.size, this.sort).subscribe({
       next: (data) => {
-        this.localisations = data || [];
+        this.localisations = data.content || [];
+        this.totalElements = data.totalElements ?? 0;
+        this.totalPages = data.totalPages ?? 0;
         this.loading = false;
         this.renderMarkers();
       },
@@ -54,6 +67,24 @@ export class LocalisationComponent implements OnInit, AfterViewInit {
         this.loading = false;
       }
     });
+  }
+
+  onSearch(): void {
+    this.page = 0;
+    this.load();
+  }
+
+  onPageChange(delta: number): void {
+    const newPage = this.page + delta;
+    if (newPage < 0 || newPage >= this.totalPages) return;
+    this.page = newPage;
+    this.load();
+  }
+
+  onSortChange(sort: string): void {
+    this.sort = sort;
+    this.page = 0;
+    this.load();
   }
 
   initMap(): void {
@@ -76,6 +107,15 @@ export class LocalisationComponent implements OnInit, AfterViewInit {
       this.pendingPick = true;
       this.formMsg = '';
       this.formMsgType = '';
+      // Reverse geocoding : adresse auto-remplie
+      this.reverseGeocode(e.latlng.lat, e.latlng.lng).subscribe({
+        next: (address) => {
+          if (address) {
+            this.form.adresse = address;
+          }
+        },
+        error: () => {}
+      });
     });
 
     setTimeout(() => {
@@ -176,8 +216,8 @@ export class LocalisationComponent implements OnInit, AfterViewInit {
     this.formMsg = '';
 
     const req = this.editingId != null
-      ? this.locService.update(this.editingId, payload)
-      : this.locService.create(payload);
+        ? this.locService.update(this.editingId, payload)
+        : this.locService.create(payload);
 
     req.subscribe({
       next: () => {
@@ -206,6 +246,16 @@ export class LocalisationComponent implements OnInit, AfterViewInit {
     });
   }
 
+  reverseGeocode(lat: number, lng: number): Observable<string> {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=fr`;
+    return this.http.get<{ display_name?: string }>(url, {
+      headers: { 'Accept-Language': 'fr' }
+    }).pipe(
+        map(res => res.display_name || ''),
+        catchError(() => of(''))
+    );
+  }
+
   private showMsg(msg: string, type: 'success' | 'error'): void {
     this.formMsg = msg;
     this.formMsgType = type;
@@ -213,10 +263,10 @@ export class LocalisationComponent implements OnInit, AfterViewInit {
 
   private escapeHtml(value: string): string {
     return (value || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
   }
 }
