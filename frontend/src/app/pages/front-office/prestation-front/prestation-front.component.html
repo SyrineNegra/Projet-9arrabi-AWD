@@ -1,84 +1,266 @@
-<section class="container py-4">
-    <h1 class="mb-3">Nos prestations</h1>
-
-    <div class="row g-2 mb-4 align-items-center">
-        <div class="col-12 col-md-4">
-            <input
-                    type="search"
-                    class="form-control prod-search"
-                    placeholder="Rechercher (nom, catégorie, prestataire)..."
-                    [(ngModel)]="query"
-            />
+<section class="pf-page">
+    <div class="fo-container py-5">
+        <!-- Hero Header -->
+        <div class="pf-hero">
+            <div class="pf-hero-copy">
+                <span class="fo-eyebrow">Services locaux</span>
+                <h1 class="pf-title">Nos prestations</h1>
+                <p class="pf-subtitle">
+                    Découvrez les services proposés par nos prestataires qualifiés et réservez en quelques secondes.
+                </p>
+            </div>
+            <div class="pf-hero-stat" *ngIf="!loading && !error">
+                <span class="pf-stat-num">{{ filtered.length }}</span>
+                <span class="pf-stat-label">prestation(s)<br />disponible(s)</span>
+            </div>
         </div>
 
-        <div class="col-6 col-md-2">
-            <select class="form-select" [(ngModel)]="categorie">
-                <option value="">Toutes catégories</option>
-                <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
-            </select>
-        </div>
-
-        <div class="col-6 col-md-2">
-            <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    class="form-control"
-                    placeholder="Prix max"
-                    [(ngModel)]="prixMax"
-            />
-        </div>
-
-        <div class="col-6 col-md-2">
-            <select class="form-select" [(ngModel)]="sortPrix">
-                <option value="">Tri par défaut</option>
-                <option value="asc">Prix croissant</option>
-                <option value="desc">Prix décroissant</option>
-            </select>
-        </div>
-
-        <div class="col-6 col-md-2 d-flex gap-2">
-            <button type="button" class="btn btn-primary btn-sm flex-grow-1" (click)="applyServerFilters()">
-                Filtrer
-            </button>
-            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="resetFilters()">
-                Reset
-            </button>
-        </div>
-    </div>
-
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <span class="text-muted small">{{ filtered.length }} prestation(s)</span>
-    </div>
-
-    <div *ngIf="loading" class="text-center text-muted py-4">Chargement...</div>
-    <div *ngIf="!loading && error" class="text-center text-danger py-4">{{ error }}</div>
-    <div *ngIf="!loading && !error && filtered.length === 0" class="text-center text-muted py-4">
-        Aucune prestation trouvée.
-    </div>
-
-    <div *ngIf="!loading && !error && filtered.length > 0" class="row g-3">
-        <div class="col-12 col-sm-6 col-lg-4" *ngFor="let s of filtered; let i = index">
-            <div
-                    class="card h-100"
-                    [class.border-primary]="selectedId !== null && selectedId === (s.idServicePrestation ?? i)"
-                    (click)="select(s)"
-            >
-                <div class="card-body">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="badge text-bg-light">{{ s.categorie || 'Général' }}</span>
-                        <strong>{{ s.prix | number:'1.2-2' }}</strong>
-                    </div>
-                    <h5 class="card-title">{{ s.nom }}</h5>
-                    <p class="card-text text-muted small">{{ s.description }}</p>
-                    <div class="small text-muted" *ngIf="s.prestataireNom || s.prestataireUsername">
-                        Prestataire : {{ s.prestataireNom || s.prestataireUsername }}
+        <!-- Filter Bar -->
+        <div class="pf-filter-card">
+            <div class="row g-2 align-items-center">
+                <div class="col-12 col-lg-4">
+                    <div class="pf-input-wrap">
+                        <i class="bi bi-search"></i>
+                        <input
+                                type="search"
+                                class="form-control pf-input"
+                                placeholder="Rechercher (nom, catégorie, prestataire)..."
+                                [(ngModel)]="query"
+                        />
                     </div>
                 </div>
-                <div class="card-footer bg-transparent small text-muted">
-                    Durée : {{ s.duree }} h
+
+                <div class="col-6 col-md-4 col-lg-2">
+                    <select class="form-select pf-select" [(ngModel)]="categorie">
+                        <option value="">Toutes catégories</option>
+                        <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+                    </select>
                 </div>
+
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="pf-input-wrap">
+                        <i class="bi bi-tag"></i>
+                        <input
+                                type="number"
+                                min="0"
+                                step="1"
+                                class="form-control pf-input"
+                                placeholder="Prix max"
+                                [(ngModel)]="prixMax"
+                        />
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4 col-lg-2">
+                    <select class="form-select pf-select" [(ngModel)]="sortPrix">
+                        <option value="">Tri par défaut</option>
+                        <option value="asc">Prix croissant</option>
+                        <option value="desc">Prix décroissant</option>
+                    </select>
+                </div>
+
+                <div class="col-6 col-md-12 col-lg-2 d-flex gap-2 justify-content-lg-end">
+                    <button type="button" class="btn btn-brand flex-grow-1 flex-lg-grow-0 pf-filter-btn" (click)="applyServerFilters()">
+                        <i class="bi bi-funnel me-1"></i>Filtrer
+                    </button>
+                    <button type="button" class="btn pf-reset-btn" title="Réinitialiser" (click)="resetFilters()">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- States -->
+        <div *ngIf="loading" class="pf-state-card">
+            <div class="spinner-border spinner-border-sm text-brand" role="status"></div>
+            <span>Chargement des prestations...</span>
+        </div>
+
+        <div *ngIf="!loading && error" class="pf-state-card pf-state-error">
+            <i class="bi bi-exclamation-circle"></i>
+            <span>{{ error }}</span>
+        </div>
+
+        <div *ngIf="!loading && !error && filtered.length === 0" class="pf-state-card">
+            <i class="bi bi-search pf-state-icon"></i>
+            <h6 class="mb-1 fw-bold">Aucune prestation trouvée</h6>
+            <p class="small text-muted mb-3">Essayez de modifier vos filtres ou réinitialisez la recherche.</p>
+            <button type="button" class="btn btn-outline-brand btn-sm" (click)="resetFilters()">
+                Afficher toutes les prestations
+            </button>
+        </div>
+
+        <!-- Cards Grid -->
+        <div *ngIf="!loading && !error && filtered.length > 0" class="row g-4">
+            <div class="col-12 col-md-6 col-lg-4" *ngFor="let s of filtered; let i = index">
+                <article
+                        class="pf-card h-100"
+                        [class.selected]="selectedId !== null && selectedId === (s.idServicePrestation ?? i)"
+                        (click)="select(s)"
+                >
+                    <div class="pf-card-accent"></div>
+
+                    <div class="pf-card-body">
+                        <div class="pf-card-top">
+                            <span class="pf-cat-badge">
+                                <i class="bi bi-bookmark-fill"></i>
+                                {{ s.categorie || 'Général' }}
+                            </span>
+                            <span class="pf-price">{{ s.prix | number:'1.2-2' }} <small>DT</small></span>
+                        </div>
+
+                        <h5 class="pf-card-title">{{ s.nom }}</h5>
+                        <p class="pf-card-desc">
+                            {{ s.description || 'Service professionnel proposé par un prestataire vérifié.' }}
+                        </p>
+
+                        <div class="pf-provider" *ngIf="s.prestataireNom || s.prestataireUsername">
+                            <span class="pf-avatar">{{ getInitials(s.prestataireNom || s.prestataireUsername) }}</span>
+                            <div class="pf-provider-info">
+                                <span class="pf-provider-label">Prestataire</span>
+                                <span class="pf-provider-name">{{ s.prestataireNom || s.prestataireUsername }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pf-card-footer">
+                        <span class="pf-duration">
+                            <i class="bi bi-clock"></i>
+                            {{ s.duree }} h
+                        </span>
+                        <button type="button" class="btn pf-reserve-btn" (click)="reserveService(s, $event)">
+                            <i class="bi bi-calendar-check"></i>
+                            Réserver
+                        </button>
+                    </div>
+                </article>
             </div>
         </div>
     </div>
 </section>
+
+<!-- Modal Réservation -->
+<div *ngIf="showReserveModal" class="pf-backdrop" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="pf-modal">
+        <div class="pf-modal-header">
+            <div>
+                <span class="pf-modal-eyebrow">Nouvelle réservation</span>
+                <h5 class="pf-modal-title">{{ selectedServiceToReserve?.nom }}</h5>
+                <div class="pf-modal-meta" *ngIf="selectedServiceToReserve">
+                    <span class="pf-meta-chip" *ngIf="selectedServiceToReserve.categorie">
+                        <i class="bi bi-bookmark"></i>{{ selectedServiceToReserve.categorie }}
+                    </span>
+                    <span class="pf-meta-chip" *ngIf="selectedServiceToReserve.prix != null">
+                        <i class="bi bi-tag"></i>{{ selectedServiceToReserve.prix | number:'1.2-2' }} DT
+                    </span>
+                    <span class="pf-meta-chip" *ngIf="selectedServiceToReserve.duree != null">
+                        <i class="bi bi-clock"></i>{{ selectedServiceToReserve.duree }} h
+                    </span>
+                </div>
+            </div>
+            <button type="button" class="btn-close btn-close-white" aria-label="Fermer" (click)="cancelReserve()" [disabled]="reserveSaving"></button>
+        </div>
+
+        <div class="pf-modal-body">
+            <div *ngIf="reserveError" class="pf-inline-error" role="alert">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span>{{ reserveError }}</span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12 col-sm-6">
+                    <label class="form-label" for="frontReserveNom">Nom</label>
+                    <div class="pf-input-wrap">
+                        <i class="bi bi-person"></i>
+                        <input
+                                id="frontReserveNom"
+                                type="text"
+                                class="form-control pf-input"
+                                [(ngModel)]="reserveForm.nom"
+                                placeholder="Votre nom"
+                                [disabled]="reserveSaving"
+                        />
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <label class="form-label" for="frontReservePrenom">Prénom</label>
+                    <div class="pf-input-wrap">
+                        <i class="bi bi-person-badge"></i>
+                        <input
+                                id="frontReservePrenom"
+                                type="text"
+                                class="form-control pf-input"
+                                [(ngModel)]="reserveForm.prenom"
+                                placeholder="Votre prénom"
+                                [disabled]="reserveSaving"
+                        />
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="frontReserveAdresse">Adresse</label>
+                    <div class="pf-input-wrap">
+                        <i class="bi bi-geo-alt"></i>
+                        <input
+                                id="frontReserveAdresse"
+                                type="text"
+                                class="form-control pf-input"
+                                [(ngModel)]="reserveForm.adresse"
+                                placeholder="Ex : Avenue Habib Bourguiba, Tunis"
+                                [disabled]="reserveSaving"
+                        />
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="frontReserveTelephone">Téléphone</label>
+                    <div class="pf-input-wrap">
+                        <i class="bi bi-telephone"></i>
+                        <input
+                                id="frontReserveTelephone"
+                                type="tel"
+                                class="form-control pf-input"
+                                [(ngModel)]="reserveForm.telephone"
+                                placeholder="Ex : 20 123 456"
+                                [disabled]="reserveSaving"
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pf-modal-footer">
+            <button type="button" class="btn pf-btn-cancel" (click)="cancelReserve()" [disabled]="reserveSaving">
+                Annuler
+            </button>
+            <button type="button" class="btn btn-brand pf-btn-confirm" (click)="confirmReserve()" [disabled]="reserveSaving">
+                <i class="bi" [ngClass]="reserveSaving ? 'bi-hourglass-split' : 'bi-check2-circle'"></i>
+                {{ reserveSaving ? 'Enregistrement...' : 'Confirmer' }}
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Petite fenêtre de notification -->
+<div *ngIf="showNotifModal" class="pf-backdrop pf-backdrop-top" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="pf-notif">
+        <div
+                class="pf-notif-icon"
+                [ngClass]="{
+                    'is-success': notifType === 'success',
+                    'is-warning': notifType === 'warning',
+                    'is-danger': notifType === 'danger'
+                }">
+            <i
+                    class="bi"
+                    [ngClass]="{
+                        'bi-check-lg': notifType === 'success',
+                        'bi-exclamation-lg': notifType === 'warning',
+                        'bi-x-lg': notifType === 'danger'
+                    }"></i>
+        </div>
+        <h6 class="pf-notif-title">{{ notifTitle }}</h6>
+        <p class="pf-notif-msg">{{ notifMessage }}</p>
+        <button type="button" class="btn btn-brand pf-notif-btn" (click)="closeNotif()">
+            OK
+        </button>
+    </div>
+</div>

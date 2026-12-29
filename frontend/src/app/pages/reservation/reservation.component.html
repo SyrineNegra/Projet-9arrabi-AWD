@@ -7,52 +7,110 @@
                 </h2>
                 <p class="panel-sub">
                     {{ activeTab === 'reservations'
-                    ? 'Gérez vos réservations, statuts et disponibilités.'
+                    ? 'Gérez vos réservations, consultez les coordonnées clients et acceptez ou refusez.'
                     : 'Gérez les créneaux horaires et disponibilités par service.' }}
                 </p>
             </div>
             <div class="d-flex flex-wrap gap-2">
-                <a class="btn btn-brand" routerLink="/admin/reservation/ajouter">
+                <a class="btn btn-brand d-inline-flex align-items-center gap-1" routerLink="/admin/reservation/ajouter">
                     <i class="bi bi-plus-lg"></i>
                     Ajouter réservation
                 </a>
-                <a class="btn btn-outline-secondary" routerLink="/admin/reservation/creneaux/ajouter">
-                    <i class="bi bi-plus-lg"></i>
+                <a class="rs-outline-btn" routerLink="/admin/reservation/creneaux/ajouter">
+                    <i class="bi bi-clock"></i>
                     Ajouter créneau
                 </a>
             </div>
         </div>
 
+        <!-- Résumé stats -->
+        <div class="rs-stats" *ngIf="activeTab === 'reservations'">
+            <div class="rs-stat">
+                <span class="rs-stat-icon is-total"><i class="bi bi-calendar2-week"></i></span>
+                <div>
+                    <span class="rs-stat-val">{{ reservations.length }}</span>
+                    <span class="rs-stat-lbl">Total</span>
+                </div>
+            </div>
+            <div class="rs-stat">
+                <span class="rs-stat-icon is-pending"><i class="bi bi-hourglass-split"></i></span>
+                <div>
+                    <span class="rs-stat-val">{{ countEnAttente }}</span>
+                    <span class="rs-stat-lbl">En attente</span>
+                </div>
+            </div>
+            <div class="rs-stat">
+                <span class="rs-stat-icon is-ok"><i class="bi bi-check2-circle"></i></span>
+                <div>
+                    <span class="rs-stat-val">{{ countConfirmees }}</span>
+                    <span class="rs-stat-lbl">Confirmées</span>
+                </div>
+            </div>
+            <div class="rs-stat">
+                <span class="rs-stat-icon is-cancel"><i class="bi bi-x-circle"></i></span>
+                <div>
+                    <span class="rs-stat-val">{{ countAnnulees }}</span>
+                    <span class="rs-stat-lbl">Annulées</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="rs-stats" *ngIf="activeTab === 'creneaux' && serviceFilterId">
+            <div class="rs-stat">
+                <span class="rs-stat-icon is-total"><i class="bi bi-clock-history"></i></span>
+                <div>
+                    <span class="rs-stat-val">{{ creneaux.length }}</span>
+                    <span class="rs-stat-lbl">Total créneaux</span>
+                </div>
+            </div>
+            <div class="rs-stat">
+                <span class="rs-stat-icon is-ok"><i class="bi bi-calendar-check"></i></span>
+                <div>
+                    <span class="rs-stat-val">{{ countCreneauxDisponibles }}</span>
+                    <span class="rs-stat-lbl">Disponibles</span>
+                </div>
+            </div>
+            <div class="rs-stat">
+                <span class="rs-stat-icon is-cancel"><i class="bi bi-calendar-x"></i></span>
+                <div>
+                    <span class="rs-stat-val">{{ creneaux.length - countCreneauxDisponibles }}</span>
+                    <span class="rs-stat-lbl">Réservés</span>
+                </div>
+            </div>
+        </div>
+
         <!-- Tabs Réservations / Créneaux -->
-        <ul class="nav nav-tabs px-3 pt-2" role="tablist">
-            <li class="nav-item" role="presentation">
+        <ul class="rs-tabs" role="tablist">
+            <li role="presentation">
                 <button
                         type="button"
-                        class="nav-link"
+                        class="rs-tab"
                         [class.active]="activeTab === 'reservations'"
                         (click)="switchTab('reservations')">
-                    <i class="bi bi-calendar-event me-1"></i> Réservations
-                    <span class="badge bg-secondary ms-1">{{ reservations.length }}</span>
+                    <i class="bi bi-calendar-event"></i>
+                    Réservations
+                    <span class="rs-tab-count">{{ reservations.length }}</span>
                 </button>
             </li>
-            <li class="nav-item" role="presentation">
+            <li role="presentation">
                 <button
                         type="button"
-                        class="nav-link"
+                        class="rs-tab"
                         [class.active]="activeTab === 'creneaux'"
                         (click)="switchTab('creneaux')">
-                    <i class="bi bi-clock me-1"></i> Créneaux
-                    <span class="badge bg-secondary ms-1">{{ creneaux.length }}</span>
+                    <i class="bi bi-clock"></i>
+                    Créneaux
+                    <span class="rs-tab-count">{{ creneaux.length }}</span>
                 </button>
             </li>
         </ul>
 
         <!-- Filtres & Alertes -->
-        <div class="px-3 pt-3">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="rs-toolbar">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <div class="input-group input-group-sm" style="width: 210px;">
-                        <span class="input-group-text">Service ID</span>
+                        <span class="input-group-text bg-white">Service ID</span>
                         <input
                                 type="number"
                                 min="1"
@@ -62,7 +120,7 @@
                         />
                     </div>
 
-                    <div class="form-check mb-0" *ngIf="activeTab === 'creneaux'">
+                    <div class="form-check mb-0 ms-1" *ngIf="activeTab === 'creneaux'">
                         <input
                                 id="onlyDisponiblesCheck"
                                 type="checkbox"
@@ -79,15 +137,21 @@
                         <i class="bi bi-funnel me-1"></i>Filtrer
                     </button>
                 </div>
+
+                <span class="rs-hint-chip" *ngIf="activeTab === 'reservations' && reservations.length > 0">
+                    <i class="bi bi-hand-index-thumb"></i>
+                    Cliquez sur une ligne pour voir les détails
+                </span>
             </div>
 
             <div
                     *ngIf="message"
-                    class="alert alert-dismissible fade show py-2 small"
-                    [ngClass]="messageType === 'error' ? 'alert-danger' : 'alert-success'"
+                    class="rs-alert mt-3"
+                    [ngClass]="messageType === 'error' ? 'is-error' : 'is-success'"
                     role="alert"
             >
-                {{ message }}
+                <i class="bi" [ngClass]="messageType === 'error' ? 'bi-exclamation-circle-fill' : 'bi-check-circle-fill'"></i>
+                <span>{{ message }}</span>
             </div>
         </div>
 
@@ -102,28 +166,28 @@
                     <th>Service</th>
                     <th>Utilisateur</th>
                     <th>Créneau</th>
-                    <th>Description</th>
                     <th class="text-end">Actions</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr *ngIf="loadingReservations">
-                    <td colspan="8" class="empty-hint">Chargement des réservations...</td>
+                    <td colspan="7" class="empty-hint">Chargement des réservations...</td>
                 </tr>
                 <tr *ngIf="!loadingReservations && reservations.length === 0">
-                    <td colspan="8" class="empty-hint">Aucune réservation trouvée.</td>
+                    <td colspan="7" class="empty-hint">Aucune réservation trouvée.</td>
                 </tr>
-                <tr *ngFor="let r of reservations">
+                <tr *ngFor="let r of reservations" class="rs-row-click" (click)="openReservationDetails(r)">
                     <td><span class="id-pill">{{ r.id }}</span></td>
-                    <td>{{ r.date }}</td>
+                    <td class="coord-cell">{{ r.date }}</td>
                     <td>
                         <span
-                                class="badge"
+                                class="rs-status"
                                 [ngClass]="{
-                                    'bg-success-subtle text-success': r.statut === 'CONFIRMEE' || r.statut === 'CONFIRMÉE',
-                                    'bg-danger-subtle text-danger': r.statut === 'ANNULEE' || r.statut === 'ANNULÉE',
-                                    'bg-secondary-subtle text-secondary': r.statut !== 'CONFIRMEE' && r.statut !== 'CONFIRMÉE' && r.statut !== 'ANNULEE' && r.statut !== 'ANNULÉE'
+                                    'is-ok': r.statut === 'CONFIRMEE' || r.statut === 'CONFIRMÉE',
+                                    'is-cancel': r.statut === 'ANNULEE' || r.statut === 'ANNULÉE',
+                                    'is-pending': r.statut !== 'CONFIRMEE' && r.statut !== 'CONFIRMÉE' && r.statut !== 'ANNULEE' && r.statut !== 'ANNULÉE'
                                 }">
+                            <span class="rs-status-dot"></span>
                             {{ r.statut }}
                         </span>
                     </td>
@@ -131,33 +195,34 @@
                     <td><span class="id-pill">#{{ r.userId }}</span></td>
                     <td>
                         <ng-container *ngIf="hasCreneauDetails(r.creneau); else creneauIdTpl">
-                            #{{ r.creneau!.id }}
-                            <small class="text-muted">({{ r.creneau!.heureDebut }} - {{ r.creneau!.heureFin }})</small>
+                            <span class="id-pill">#{{ r.creneau!.id }}</span>
+                            <small class="text-muted ms-1">({{ r.creneau!.heureDebut }} - {{ r.creneau!.heureFin }})</small>
                         </ng-container>
-                        <ng-template #creneauIdTpl>#{{ r.creneau?.id ?? r.creneauId }}</ng-template>
+                        <ng-template #creneauIdTpl>
+                            <span class="text-muted small">{{ (r.creneau?.id ?? r.creneauId) ? ('#' + (r.creneau?.id ?? r.creneauId)) : '-' }}</span>
+                        </ng-template>
                     </td>
-                    <td>{{ r.description }}</td>
                     <td>
                         <div class="actions-cell">
                             <button
                                     type="button"
-                                    class="action-btn"
+                                    class="action-btn rs-action-ok"
                                     title="Confirmer"
-                                    (click)="confirmer(r)">
+                                    (click)="$event.stopPropagation(); confirmer(r)">
                                 <i class="bi bi-check-lg"></i>
                             </button>
                             <button
                                     type="button"
                                     class="action-btn"
                                     title="Annuler"
-                                    (click)="annuler(r)">
+                                    (click)="$event.stopPropagation(); annuler(r)">
                                 <i class="bi bi-x-lg"></i>
                             </button>
                             <button
                                     type="button"
                                     class="action-btn danger"
                                     title="Supprimer"
-                                    (click)="supprimerReservation(r)">
+                                    (click)="$event.stopPropagation(); supprimerReservation(r)">
                                 <i class="bi bi-trash3"></i>
                             </button>
                         </div>
@@ -196,13 +261,12 @@
                 <tr *ngFor="let c of creneaux">
                     <td><span class="id-pill">{{ c.id }}</span></td>
                     <td><span class="id-pill">#{{ c.serviceId }}</span></td>
-                    <td>{{ c.date }}</td>
-                    <td>{{ c.heureDebut }}</td>
-                    <td>{{ c.heureFin }}</td>
+                    <td class="coord-cell">{{ c.date }}</td>
+                    <td class="coord-cell">{{ c.heureDebut }}</td>
+                    <td class="coord-cell">{{ c.heureFin }}</td>
                     <td>
-                        <span
-                                class="badge"
-                                [ngClass]="c.disponible ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'">
+                        <span class="rs-status" [ngClass]="c.disponible ? 'is-ok' : 'is-pending'">
+                            <span class="rs-status-dot"></span>
                             {{ c.disponible ? 'Oui' : 'Non' }}
                         </span>
                     </td>
@@ -210,7 +274,7 @@
                         <div class="actions-cell">
                             <button
                                     type="button"
-                                    class="action-btn"
+                                    class="action-btn rs-action-ok"
                                     title="Vérifier disponibilité"
                                     (click)="verifierDisponibilite(c)">
                                 <i class="bi bi-calendar-check"></i>
@@ -227,6 +291,91 @@
                 </tr>
                 </tbody>
             </table>
+        </div>
+    </div>
+</div>
+
+<!-- Fenêtre détails réservation (Accepter / Refuser) -->
+<div *ngIf="selectedReservation" class="rs-backdrop" tabindex="-1" role="dialog" aria-modal="true" (click)="closeReservationDetails()">
+    <div class="rs-modal" (click)="$event.stopPropagation()">
+        <div class="rs-modal-header">
+            <div>
+                <span class="rs-modal-eyebrow">Détails client</span>
+                <h6 class="rs-modal-title">Réservation #{{ selectedReservation.id }}</h6>
+            </div>
+            <button type="button" class="btn-close btn-close-white" aria-label="Fermer" (click)="closeReservationDetails()"></button>
+        </div>
+
+        <div class="rs-modal-body">
+            <ng-container *ngIf="parseReservationInfo(selectedReservation.description) as info">
+                <ng-container *ngIf="info.client || info.adresse || info.telephone; else rawDescTpl">
+                    <div class="rs-info-row" *ngIf="info.client">
+                        <span class="rs-info-icon"><i class="bi bi-person"></i></span>
+                        <div>
+                            <span class="rs-info-label">Client</span>
+                            <span class="rs-info-val">{{ info.client }}</span>
+                        </div>
+                    </div>
+                    <div class="rs-info-row" *ngIf="info.adresse">
+                        <span class="rs-info-icon"><i class="bi bi-geo-alt"></i></span>
+                        <div>
+                            <span class="rs-info-label">Adresse</span>
+                            <span class="rs-info-val">{{ info.adresse }}</span>
+                        </div>
+                    </div>
+                    <div class="rs-info-row" *ngIf="info.telephone">
+                        <span class="rs-info-icon"><i class="bi bi-telephone"></i></span>
+                        <div>
+                            <span class="rs-info-label">Téléphone</span>
+                            <span class="rs-info-val">{{ info.telephone }}</span>
+                        </div>
+                    </div>
+                </ng-container>
+                <ng-template #rawDescTpl>
+                    <div class="rs-info-row">
+                        <span class="rs-info-icon"><i class="bi bi-card-text"></i></span>
+                        <div>
+                            <span class="rs-info-label">Informations</span>
+                            <span class="rs-info-val">{{ info.raw || '-' }}</span>
+                        </div>
+                    </div>
+                </ng-template>
+            </ng-container>
+
+            <div class="row g-2">
+                <div class="col-6">
+                    <div class="rs-info-row h-100">
+                        <span class="rs-info-icon"><i class="bi bi-calendar3"></i></span>
+                        <div>
+                            <span class="rs-info-label">Date</span>
+                            <span class="rs-info-val">{{ selectedReservation.date }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="rs-info-row h-100">
+                        <span class="rs-info-icon"><i class="bi bi-flag"></i></span>
+                        <div>
+                            <span class="rs-info-label">Statut</span>
+                            <span class="rs-info-val">{{ selectedReservation.statut }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="rs-modal-footer">
+            <button type="button" class="btn btn-light border btn-sm" (click)="closeReservationDetails()">
+                Fermer
+            </button>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn rs-btn-refuse" (click)="refuserSelected()">
+                    <i class="bi bi-x-lg"></i>Refuser
+                </button>
+                <button type="button" class="btn btn-brand rs-btn-accept" (click)="accepterSelected()">
+                    <i class="bi bi-check-lg"></i>Accepter
+                </button>
+            </div>
         </div>
     </div>
 </div>

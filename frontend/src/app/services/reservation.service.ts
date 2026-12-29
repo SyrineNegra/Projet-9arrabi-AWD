@@ -13,7 +13,8 @@ export interface Creneau {
   serviceId: number;
 }
 
-export interface ReservationPayload extends Omit<Reservation, 'creneau'> {
+export interface ReservationPayload extends Omit<Reservation, 'creneau' | 'creneauId'> {
+  creneauId?: number;
   creneau?: Creneau | { id: number } | null;
 }
 
@@ -67,13 +68,15 @@ export class ReservationService {
       creneau?: Creneau | null
   ): ReservationPayload {
     const sid = Number(serviceId);
-    const resolvedCreneauId = payload.creneauId ?? creneau?.id ?? payload.creneau?.id ?? 0;
-    const creneauObj = this.sanitizeCreneau(creneau ?? payload.creneau, sid, resolvedCreneauId);
+    const resolvedCreneauId = payload.creneauId ?? creneau?.id ?? payload.creneau?.id ?? null;
+    const creneauObj = resolvedCreneauId != null
+        ? this.sanitizeCreneau(creneau ?? payload.creneau, sid, resolvedCreneauId)
+        : null;
 
     return {
       ...payload,
       serviceId: sid,
-      creneauId: Number(resolvedCreneauId),
+      ...(resolvedCreneauId != null ? { creneauId: Number(resolvedCreneauId) } : {}),
       ...(creneauObj ? { creneau: creneauObj } : {})
     };
   }
