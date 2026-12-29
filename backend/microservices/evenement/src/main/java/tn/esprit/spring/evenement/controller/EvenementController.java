@@ -1,5 +1,6 @@
 package tn.esprit.spring.evenement.controller;
 
+import tn.esprit.spring.evenement.dto.LocalisationDTO;
 import tn.esprit.spring.evenement.entity.Evenement;
 import tn.esprit.spring.evenement.service.IEvenementService;
 
@@ -32,6 +33,12 @@ public class EvenementController {
     @GetMapping("/{id}")
     public Evenement afficherEvenement(@PathVariable Long id) {
         return evenementService.afficherEvenement(id);
+    }
+
+    // Afficher la localisation d'un evenement (appel synchrone OpenFeign vers Localisation)
+    @GetMapping("/{id}/localisation")
+    public LocalisationDTO afficherLocalisationEvenement(@PathVariable Long id) {
+        return evenementService.afficherLocalisationEvenement(id);
     }
 
     // Modifier un evenement

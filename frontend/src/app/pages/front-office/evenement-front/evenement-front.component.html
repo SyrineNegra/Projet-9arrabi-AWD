@@ -7,8 +7,56 @@
         Aucun événement enregistré.
     </div>
 
-    <div *ngIf="!loading && !error && evenements.length > 0" class="row g-3">
-        <div class="col-12 col-sm-6 col-lg-4" *ngFor="let e of evenements">
+    <div *ngIf="!loading && !error && evenements.length > 0" class="card card-body mb-3 recherche-bar">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-5">
+                <label for="recherche" class="form-label small text-muted mb-1">Rechercher</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input
+                            id="recherche"
+                            type="search"
+                            class="form-control"
+                            placeholder="Titre ou description..."
+                            [(ngModel)]="motCle"
+                            name="motCle"
+                    />
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="typeFiltre" class="form-label small text-muted mb-1">Type</label>
+                <select id="typeFiltre" class="form-select" [(ngModel)]="typeFiltre" name="typeFiltre">
+                    <option value="">Tous les types</option>
+                    <option *ngFor="let t of types" [value]="t">{{ t }}</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-4">
+                <label for="tri" class="form-label small text-muted mb-1">Trier par</label>
+                <select id="tri" class="form-select" [(ngModel)]="tri" name="tri">
+                    <option *ngFor="let o of optionsTri" [value]="o.valeur">{{ o.libelle }}</option>
+                </select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-2 small text-muted">
+            <span>{{ evenementsAffiches.length }} événement(s) sur {{ evenements.length }}</span>
+            <button
+                    *ngIf="motCle || typeFiltre || tri !== 'dateDebut-asc'"
+                    type="button"
+                    class="btn btn-link btn-sm p-0"
+                    (click)="reinitialiserRecherche()"
+            >
+                Réinitialiser
+            </button>
+        </div>
+    </div>
+
+    <div *ngIf="!loading && !error && evenements.length > 0 && evenementsAffiches.length === 0"
+         class="text-center text-muted py-4">
+        Aucun événement ne correspond à votre recherche.
+    </div>
+
+    <div *ngIf="!loading && !error && evenementsAffiches.length > 0" class="row g-3">
+        <div class="col-12 col-sm-6 col-lg-4" *ngFor="let e of evenementsAffiches">
             <div class="card h-100">
                 <a
                         [routerLink]="['/evenement', e.id]"

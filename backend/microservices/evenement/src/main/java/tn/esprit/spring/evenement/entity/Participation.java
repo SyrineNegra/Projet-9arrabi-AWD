@@ -19,6 +19,9 @@ public class Participation {
     @ManyToOne
     @JoinColumn(name = "evenement_id")
     private Evenement evenement;
+    //Id Keycloak + nom
+    private String userId;
+    private String username;
 
     public Participation() {
     }
@@ -53,5 +56,21 @@ public class Participation {
 
     public void setEvenement(Evenement evenement) {
         this.evenement = evenement;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
     }
 }
