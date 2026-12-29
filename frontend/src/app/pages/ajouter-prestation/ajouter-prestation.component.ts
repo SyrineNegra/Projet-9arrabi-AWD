@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ServicePrestation } from '../../models/prestation.model';
 import { PrestationService } from '../../services/prestation.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-ajouter-prestation',
@@ -31,11 +32,15 @@ export class AjouterPrestationComponent implements OnInit {
   constructor(
       private prestationService: PrestationService,
       private router: Router,
-      private route: ActivatedRoute
+      private route: ActivatedRoute,
+      private auth: AuthService
   ) {}
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
+    if (!idParam && this.auth.currentUser?.name && !this.form.prestataireNom) {
+      this.form.prestataireNom = this.auth.currentUser.name;
+    }
     if (idParam) {
       this.editingId = Number(idParam);
       this.prestationService.get(this.editingId).subscribe({
@@ -105,10 +110,7 @@ export class AjouterPrestationComponent implements OnInit {
     req$.subscribe({
       next: () => {
         this.saving = false;
-        this.router.navigate(['..'], {
-          relativeTo: this.route,
-          queryParams: { tab: 'services' }
-        });
+        this.navigateBack();
       },
       error: (err) => {
         this.saving = false;
@@ -122,9 +124,14 @@ export class AjouterPrestationComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['..'], {
-      relativeTo: this.route,
-      queryParams: { tab: 'services' }
-    });
+    this.navigateBack();
+  }
+
+  private navigateBack(): void {
+    if (this.router.url.startsWith('/admin')) {
+      this.router.navigate(['/admin/prestation'], { queryParams: { tab: 'services' } });
+    } else {
+      this.router.navigate(['/prestation']);
+    }
   }
 }

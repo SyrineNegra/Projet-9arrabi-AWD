@@ -59,6 +59,8 @@ export const routes: Routes = [
             { path: 'produits', component: ProduitFrontComponent },
             { path: 'commander', component: CommanderProduitComponent },
             { path: 'prestation', component: PrestationFrontComponent, title: 'service' },
+            { path: 'prestation/ajouter', component: AjouterPrestationComponent, title: 'Publier une prestation' },
+            { path: 'prestation/:id/modifier', component: AjouterPrestationComponent, title: 'Modifier une prestation' },
             { path: 'promotion', component: PromotionFrontComponent, title: 'Promotion' },
             { path: 'evenement', component: EvenementFrontComponent, title: 'Evenements' },
             { path: 'evenement/:id', component: EvenementDetailsComponent, title: "Détails de l'événement" },

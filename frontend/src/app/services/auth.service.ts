@@ -57,6 +57,13 @@ export class AuthService {
     return this.sessionSubject.value;
   }
 
+  get username(): string {
+    const token = this.getAccessToken();
+    if (!token) return this.currentUser?.email ?? '';
+    const claims = this.decodeJwt(token);
+    return claims?.preferred_username ?? claims?.email ?? this.currentUser?.email ?? '';
+  }
+
   get isLoggedIn(): boolean {
     return !!this.sessionSubject.value;
   }
@@ -74,6 +81,18 @@ export class AuthService {
 
   get isAdmin(): boolean {
     return this.roles.includes('admin');
+  }
+
+  get isPrestataire(): boolean {
+    if (this.roles.includes('prestataire')) {
+      return true;
+    }
+    const token = this.getAccessToken();
+    if (!token) return false;
+    const claims = this.decodeJwt(token);
+    return Object.values(claims?.resource_access ?? {}).some(client =>
+        (client.roles ?? []).some(r => r.toLowerCase() === 'prestataire')
+    );
   }
 
   hasClientRole(clientId: string, role: string): boolean {

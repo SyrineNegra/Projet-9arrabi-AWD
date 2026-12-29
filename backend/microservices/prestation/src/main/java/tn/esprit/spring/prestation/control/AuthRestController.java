@@ -64,6 +64,7 @@ public class AuthRestController {
             boolean enabled
     ) {}
 
+
     @Operation(description = "Crée un nouveau compte utilisateur dans Keycloak avec le rôle client ou prestataire")
     @PostMapping("/register")
     @SuppressWarnings("unchecked")

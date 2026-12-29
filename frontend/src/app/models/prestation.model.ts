@@ -28,10 +28,15 @@ export interface Devis {
 
 export interface PrestataireStatsDTO {
   nbPrestations: number;
-  chiffreAffaires: number;
-  enAttente: number;
-  acceptes: number;
-  refuses: number;
-  annules: number;
+  chiffreAffairesTotal: number;
+  nbEnAttente: number;
+  nbAcceptes: number;
+  nbRefuses: number;
+  nbAnnules: number;
   tauxAcceptation: number;
+  chiffreAffaires?: number;
+  enAttente?: number;
+  acceptes?: number;
+  refuses?: number;
+  annules?: number;
 }
