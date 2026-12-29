@@ -6,7 +6,7 @@ RUN npm ci --omit=dev
 
 RUN apk add --no-cache python3 py3-pip \
     && python3 -m venv /opt/venv
-COPY moderation/requirements.txt /tmp/requirements.txt
+COPY moderation-service/requirements.txt /tmp/requirements.txt
 RUN /opt/venv/bin/pip install --no-cache-dir -r /tmp/requirements.txt gunicorn
 
 COPY . .

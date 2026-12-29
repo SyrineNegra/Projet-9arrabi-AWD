@@ -4,15 +4,23 @@ set -eu
 /opt/venv/bin/gunicorn \
   --bind 127.0.0.1:5001 \
   --workers 2 \
-  --chdir /app/moderation \
+  --chdir /app/moderation-service \
   app:app &
 FLASK_PID=$!
 
 npm start &
 NODE_PID=$!
 
-trap 'kill $FLASK_PID $NODE_PID 2>/dev/null || true; exit 1' INT TERM
-wait -n $FLASK_PID $NODE_PID
+cleanup() {
+  kill "$FLASK_PID" "$NODE_PID" 2>/dev/null || true
+}
+
+trap 'cleanup; exit 1' INT TERM
+
+set +e
+wait -n "$FLASK_PID" "$NODE_PID"
 EXIT_CODE=$?
-kill $FLASK_PID $NODE_PID 2>/dev/null || true
+set -e
+
+cleanup
 exit "$EXIT_CODE"

@@ -14,6 +14,7 @@
         <option value="$PROJECT_DIR$/backend/eureka/pom.xml" />
         <option value="$PROJECT_DIR$/backend/gateway/pom.xml" />
         <option value="$PROJECT_DIR$/backend/microservices/localisation/backend/microservices/localisation/pom.xml" />
+        <option value="$PROJECT_DIR$/backend/microservices/notification/pom.xml" />
       </list>
     </option>
   </component>

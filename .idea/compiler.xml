@@ -7,6 +7,7 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
+        <module name="notification" />
         <module name="eureka" />
         <module name="gateway" />
       </profile>
@@ -39,6 +40,7 @@
       <module name="gateway" options="-parameters" />
       <module name="localisation" options="-parameters" />
       <module name="localisation (1)" options="-parameters" />
+      <module name="notification" options="-parameters" />
       <module name="prestation" options="-parameters" />
       <module name="produit" options="-parameters" />
       <module name="promotion" options="-parameters" />
