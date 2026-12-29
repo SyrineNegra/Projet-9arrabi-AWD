@@ -13,5 +13,5 @@ public interface CodePromoClient {
     AppliquerCodePromoResponse valider(@PathVariable("code") String code);
 
     @PostMapping("/api/code-promo/utiliser/{code}")
-    AppliquerCodePromoResponse utiliser(@PathVariable("code") String code);
+    void utiliser(@PathVariable("code") String code);
 }

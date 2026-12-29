@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const ctrl = require('../controllers/commentaireController');
+const moderate = require('../middlewares/moderation');
 
 /**
  * @openapi
@@ -63,7 +64,7 @@ router.get('/:id', ctrl.getById);
  *       404:
  *         description: Publication introuvable
  */
-router.post('/', ctrl.create);
+router.post('/', moderate, ctrl.create);
 
 /**
  * @openapi
@@ -94,7 +95,7 @@ router.post('/', ctrl.create);
  *       404:
  *         description: Introuvable
  */
-router.put('/:id', ctrl.update);
+router.put('/:id', moderate, ctrl.update);
 
 /**
  * @openapi

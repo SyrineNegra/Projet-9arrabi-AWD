@@ -12,18 +12,20 @@
         <p>Publication introuvable.</p>
     } @else {
         <article class="main-publication">
-            <span class="badge">{{ publication.categorie }}</span>
-            <h1>{{ publication.titre }}</h1>
+            <app-bloc-auteur>
+                <div><span class="badge">{{ publication.categorie }}</span></div>
+                <h1>{{ publication.titre }}</h1>
 
-            @if (publication.imageP) {
-                <img [src]="publication.imageP" [alt]="publication.titre" class="pub-image" />
-            }
+                @if (publication.imageP) {
+                    <img [src]="publication.imageP" [alt]="publication.titre" class="pub-image" />
+                }
 
-            <p class="pub-description">{{ publication.description }}</p>
+                <p class="pub-description">{{ publication.description }}</p>
+            </app-bloc-auteur>
 
             <div class="actions">
-                <button class="like-btn" (click)="likerPublication()" [disabled]="liking">
-                    ❤️ Like ({{ publication.nombre_likes }})
+                <button type="button" class="like-btn" (click)="likerPublication()" [disabled]="liking">
+                    ❤ Like ({{ publication.nombre_likes }})
                 </button>
             </div>
         </article>
@@ -37,22 +39,27 @@
                 <div class="comments-list">
                     @for (com of commentaires; track com.id) {
                         <div class="comment-card">
-                            <p>{{ com.description }}</p>
-                            @if (com.image) {
-                                <img [src]="com.image" alt="Image commentaire" class="comment-image" />
-                            }
+                            <app-bloc-auteur>
+                                <p>{{ com.description }}</p>
+                                @if (com.image) {
+                                    <img [src]="com.image" alt="Image commentaire" class="comment-image" />
+                                }
+                            </app-bloc-auteur>
                         </div>
                     }
                 </div>
             }
 
             <form class="comment-form" (ngSubmit)="ajouterCommentaire()">
-        <textarea
-                rows="3"
-                placeholder="Écrire un commentaire..."
-                [(ngModel)]="nouveauCommentaire"
-                name="description"
-        ></textarea>
+                <textarea
+                        rows="3"
+                        placeholder="Écrire un commentaire..."
+                        [(ngModel)]="nouveauCommentaire"
+                        name="description"
+                ></textarea>
+                @if (erreurCommentaire) {
+                    <p class="form-msg error">{{ erreurCommentaire }}</p>
+                }
                 <button type="submit" [disabled]="!nouveauCommentaire.trim()">
                     Publier
                 </button>

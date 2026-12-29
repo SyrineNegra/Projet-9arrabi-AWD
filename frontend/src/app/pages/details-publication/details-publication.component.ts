@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { ForumService } from '../../services/forum.service';
 import { Commentaire, Publication } from '../../models/forum.model';
+import {BlocAuteurComponent} from "../front-office/bloc-auteur/bloc-auteur.component";
 
 @Component({
   selector: 'app-details-publication',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, BlocAuteurComponent],
   templateUrl: './details-publication.component.html',
   styleUrl: './details-publication.component.css'
 })
@@ -16,6 +17,7 @@ export class DetailsPublicationComponent implements OnInit {
   publication: Publication | null = null;
   commentaires: Commentaire[] = [];
   nouveauCommentaire = '';
+  erreurCommentaire = '';
   liking = false;
   loading = true;
 
@@ -74,6 +76,7 @@ export class DetailsPublicationComponent implements OnInit {
   ajouterCommentaire(): void {
     if (!this.publication || !this.nouveauCommentaire.trim()) return;
 
+    this.erreurCommentaire = '';
     this.forumService
         .createCommentaire({
           description: this.nouveauCommentaire.trim(),
@@ -84,7 +87,9 @@ export class DetailsPublicationComponent implements OnInit {
             this.commentaires.push(com);
             this.nouveauCommentaire = '';
           },
-          error: (err) => console.error('Erreur ajout commentaire:', err)
+          error: (err) => {
+            this.erreurCommentaire = err?.error?.message || "Erreur lors de l'envoi.";
+          }
         });
   }
 }

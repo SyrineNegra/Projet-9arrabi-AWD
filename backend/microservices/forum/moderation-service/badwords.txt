@@ -1,5 +1,7 @@
 # Un mot ou une expression par ligne (redémarrer le service après modification)
 # Français
+idiot
+crétin
 merde
 putain
 connard

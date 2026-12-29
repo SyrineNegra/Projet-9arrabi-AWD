@@ -27,11 +27,11 @@
         <div class="pub-list">
             @for (pub of filteredPublications; track pub.id) {
                 <a [routerLink]="['/forum/publication', pub.id]" class="pub-card">
-                    <div>
-                        <h3>{{ pub.titre }}</h3>
-                        <p>{{ pub.description | slice:0:140 }}...</p>
-                    </div>
-                    <span class="likes">❤️ {{ pub.nombre_likes }}</span>
+                    <app-bloc-auteur>
+                        <h2 style="font-size:20px; font-weight:800;">{{ pub.titre }}</h2>
+                        <p>{{ pub.description | slice:0:140 }}{{ (pub.description?.length ?? 0) > 140 ? '...' : '' }}</p>
+                    </app-bloc-auteur>
+                    <span class="likes" style="color:red;">❤ {{ pub.nombre_likes }}</span>
                 </a>
             }
         </div>
