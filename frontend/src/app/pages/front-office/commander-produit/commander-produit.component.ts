@@ -7,7 +7,7 @@ import {ProduitService} from "../../../services/produit.service";
 import {CommandeService} from "../../../services/commande.service";
 import {PromotionService} from "../../../services/promotion.service";
 import {ValidationResponse} from "../../../models/promotion.model";
-import {of, switchMap} from "rxjs";
+import {catchError, of, switchMap} from "rxjs";
 
 
 @Component({
@@ -120,23 +120,33 @@ export class CommanderProduitComponent implements OnInit {
       }
     });
   }
-
   confirmerCommande(): void {
     if (!this.produit?.id || this.saving) return;
 
     this.saving = true;
     this.error = '';
+    const code = this.promoAppliquee ? this.codePromo.trim() : '';
 
     const payload = {
       date: new Date().toISOString().slice(0, 10),
       status: 'EN_ATTENTE',
-      total: this.totalFinal,
+      total: this.sousTotal + this.fraisLivraison, // sans remise : le serveur l'applique
       fraisLivraison: this.fraisLivraison,
       produitId: this.produit.id,
-      codePromo: this.promoAppliquee ? this.codePromo.trim() : null
+      quantite: this.quantite
     };
 
-    this.commandeService.create(payload as never).subscribe({
+    this.commandeService.create(payload as never).pipe(
+        switchMap((commande: any) => {
+          if (!code) return of(commande);
+          return this.commandeService.appliquerPromo(commande.id, code).pipe(
+              catchError(() => {
+                alert('Commande créée, mais le code promo n’a pas été appliqué.');
+                return of(commande);
+              })
+          );
+        })
+    ).subscribe({
       next: () => {
         this.saving = false;
         this.router.navigate(['/produits']);

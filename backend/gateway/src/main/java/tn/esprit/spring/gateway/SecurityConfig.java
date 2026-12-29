@@ -47,7 +47,10 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/webjars/**",
                                 "/v3/api-docs/**",
-                                "/*/v3/api-docs/**"
+                                "/*/v3/api-docs/**",
+                                "/forum/v3/api-docs",
+                                "/forum/swagger-ui/**",
+                                "/forum/api-docs/**"
                         ).permitAll()
                         .pathMatchers(HttpMethod.POST, "/api/produits/**").hasRole("ADMIN")
                         .pathMatchers(HttpMethod.PUT, "/api/produits/**").hasRole("ADMIN")
@@ -105,7 +108,9 @@ public class SecurityConfig {
                 "http://localhost:4200",
                 "http://127.0.0.1:4200",
                 "http://localhost:8099",
-                "http://127.0.0.1:8099"
+                "http://127.0.0.1:8099",
+                "http://localhost:8085",
+                "http://localhost:8199"
         ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         config.setAllowedHeaders(List.of("*"));

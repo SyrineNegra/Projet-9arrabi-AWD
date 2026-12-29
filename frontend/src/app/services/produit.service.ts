@@ -13,7 +13,7 @@ export class ProduitService {
 
   private get base()
 {
-  return `${this.api.apiBaseUrl}/produit`;
+  return `${this.api.apiBaseUrl}/api/produits`;
 }
 
 list(): Observable<Produit[]>

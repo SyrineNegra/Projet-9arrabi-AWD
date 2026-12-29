@@ -3,6 +3,8 @@ package tn.esprit.spring.produit.domain;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.springframework.cloud.openfeign.EnableFeignClients;
@@ -15,7 +17,6 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EnableFeignClients
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Produit {
 
@@ -26,10 +27,13 @@ public class Produit {
     @NotBlank private String nom;
     @Column(nullable=true, length=200)
     private String description;
-    @Column(nullable=false)
-    @NotBlank private double prix;
-    @Column(nullable=false)
-    @NotBlank private int stock;
+    @Positive
+    @Column(nullable = false)
+    private double prix;
+
+    @PositiveOrZero
+    @Column(nullable = false)
+    private int stock;
     @Column(nullable=false, length=30)
     @NotBlank
     private String categorie;

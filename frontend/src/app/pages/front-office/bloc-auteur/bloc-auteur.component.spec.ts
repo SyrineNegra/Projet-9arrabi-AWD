@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ForumFrontComponent } from './forum-front.component';
+import { BlocAuteurComponent } from './bloc-auteur.component';
 
-describe('ForumFrontComponent', () => {
-  let component: ForumFrontComponent;
-  let fixture: ComponentFixture<ForumFrontComponent>;
+describe('BlocAuteurComponent', () => {
+  let component: BlocAuteurComponent;
+  let fixture: ComponentFixture<BlocAuteurComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ForumFrontComponent]
+      imports: [BlocAuteurComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(ForumFrontComponent);
+    fixture = TestBed.createComponent(BlocAuteurComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

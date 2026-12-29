@@ -2,9 +2,11 @@ package tn.esprit.spring.produit.service;
 
 import feign.FeignException;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.spring.produit.client.CodePromoClient;
+import tn.esprit.spring.produit.client.CodePromoException;
 import tn.esprit.spring.produit.domain.Commande;
 import tn.esprit.spring.produit.domain.Produit;
 import tn.esprit.spring.produit.repository.CommandeRepository;
@@ -106,9 +108,8 @@ public class CommandeServiceIMPL implements iCommandeService {
         try {
             validation = codePromoClient.valider(code);
         } catch (FeignException ex) {
-            throw new IllegalStateException("Service promotion indisponible lors de la validation.");
+            throw erreurPromo("validation", ex);
         }
-
         if (validation == null || !validation.valide()) {
             String motif = (validation != null && validation.message() != null && !validation.message().isBlank())
                     ? validation.message()
@@ -127,7 +128,7 @@ public class CommandeServiceIMPL implements iCommandeService {
         try {
             codePromoClient.utiliser(code);
         } catch (FeignException ex) {
-            throw new IllegalStateException("Impossible de consommer le quota du code promo.");
+            throw erreurPromo("utilisation", ex);
         }
 
         commande.setFraisLivraison(frais);
@@ -159,5 +160,10 @@ public class CommandeServiceIMPL implements iCommandeService {
             return montantProduits * (pct / 100.0);
         }
         return Math.min(montantProduits, Math.max(0.0, promo.valeurReduction()));
+    }
+
+    private CodePromoException erreurPromo(String etape, FeignException ex) {
+        HttpStatus statut = ex.status() == 404 ? HttpStatus.NOT_FOUND : HttpStatus.SERVICE_UNAVAILABLE;
+        return new CodePromoException(statut, "Echec " + etape + " du code promo (statut " + ex.status() + ")", ex);
     }
 }

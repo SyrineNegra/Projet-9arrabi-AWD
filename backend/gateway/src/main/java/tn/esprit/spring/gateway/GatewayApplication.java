@@ -23,7 +23,6 @@ public class GatewayApplication {
                 .route("produit-doc", r -> r.path("/produit/v3/api-docs/**")
                         .uri("lb://produit"))
                 .route("evenement", r -> r.path("/evenement/**").uri("lb://evenement"))
-                .route("forum", r -> r.path("/api/forum/**").uri("lb://forum"))
                 .route("localisation", r -> r.path("/localisation/**").uri("lb://localisation"))
                 .route("prestation-auth", r -> r.path("/auth/**").uri("lb://prestation"))
                 .route("reservation", r -> r.path(
@@ -43,6 +42,9 @@ public class GatewayApplication {
                 .route("participations", r -> r.path("/participations/**", "/evenement/participations/**")
                         .filters(f -> f.rewritePath("^/evenement(?<segment>.*)$", "${segment}"))
                         .uri("lb://evenement"))
+                .route("forum", r -> r.path("/api/forum/**", "/forum/**")
+                        .filters(f -> f.removeRequestHeader("Cookie"))
+                        .uri("lb://forum"))
                 .build();
     }
 }

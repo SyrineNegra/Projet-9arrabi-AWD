@@ -12,7 +12,7 @@ export class CommandeService {
     constructor(private http: HttpClient, private api: ApiConfigService) {}
 
     private get base() {
-        return `${this.api.apiBaseUrl}/commande`;
+        return `${this.api.apiBaseUrl}/api/commandes`;
     }
 
     list(): Observable<Commande[]> {
@@ -33,5 +33,8 @@ export class CommandeService {
 
     delete(id: number): Observable<void> {
         return this.http.delete<void>(`${this.base}/${id}`);
+    }
+    appliquerPromo(id: number, code: string) {
+        return this.http.post(`${this.base}/${id}/appliquer-promo`, null, { params: { code } });
     }
 }

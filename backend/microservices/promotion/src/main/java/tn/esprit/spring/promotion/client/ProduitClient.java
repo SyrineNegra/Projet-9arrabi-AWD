@@ -7,7 +7,7 @@ import tn.esprit.spring.promotion.dto.ProduitDTO;
 
 import java.util.List;
 
-@FeignClient(name = "produit")
+@FeignClient(name = "produit", fallbackFactory = ProduitClientFallbackFactory.class)
 public interface ProduitClient {
 
     @GetMapping("/produit")

@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const ctrl = require('../controllers/publicationController');
+const moderate = require('../middlewares/moderation');
 
 /**
  * @openapi
@@ -7,9 +8,13 @@ const ctrl = require('../controllers/publicationController');
  *   get:
  *     summary: Liste des publications
  *     description: Retourne toutes les publications.
+ *     security:
+ *       - keycloak_oauth2: []
  *     responses:
  *       200:
  *         description: OK
+ *       401:
+ *         description: Non authentifié
  */
 router.get('/', ctrl.getAll);
 
@@ -19,6 +24,8 @@ router.get('/', ctrl.getAll);
  *   get:
  *     summary: Détails d'une publication
  *     description: Retourne une publication par ID.
+ *     security:
+ *       - keycloak_oauth2: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -28,6 +35,8 @@ router.get('/', ctrl.getAll);
  *     responses:
  *       200:
  *         description: OK
+ *       401:
+ *         description: Non authentifié
  *       404:
  *         description: Introuvable
  */
@@ -39,6 +48,8 @@ router.get('/:id', ctrl.getById);
  *   post:
  *     summary: Créer une publication
  *     description: Ajoute une publication.
+ *     security:
+ *       - keycloak_oauth2: []
  *     requestBody:
  *       required: true
  *       content:
@@ -59,8 +70,12 @@ router.get('/:id', ctrl.getById);
  *     responses:
  *       200:
  *         description: Créée
+ *       201:
+ *         description: Créée avec succès
+ *       401:
+ *         description: Non authentifié
  */
-router.post('/', ctrl.create);
+router.post('/', moderate, ctrl.create);
 
 /**
  * @openapi
@@ -68,6 +83,8 @@ router.post('/', ctrl.create);
  *   put:
  *     summary: Modifier une publication
  *     description: Met à jour une publication par ID.
+ *     security:
+ *       - keycloak_oauth2: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -94,10 +111,12 @@ router.post('/', ctrl.create);
  *     responses:
  *       200:
  *         description: Mis à jour
+ *       401:
+ *         description: Non authentifié
  *       404:
  *         description: Introuvable
  */
-router.put('/:id', ctrl.update);
+router.put('/:id', moderate, ctrl.update);
 
 /**
  * @openapi
@@ -105,6 +124,8 @@ router.put('/:id', ctrl.update);
  *   delete:
  *     summary: Supprimer une publication
  *     description: Supprime une publication par ID.
+ *     security:
+ *       - keycloak_oauth2: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -113,7 +134,9 @@ router.put('/:id', ctrl.update);
  *           type: integer
  *     responses:
  *       200:
- *         description: Supprimée
+ *         description: Effacé avec succès
+ *       401:
+ *         description: Non authentifié
  *       404:
  *         description: Introuvable
  */
