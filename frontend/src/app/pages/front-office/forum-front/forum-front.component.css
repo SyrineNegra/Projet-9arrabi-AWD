@@ -1,0 +1,16 @@
+.forum-container { max-width: 900px; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; }
+.forum-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.search-input { padding: 0.6rem 1rem; width: 100%; max-width: 320px; border: 1px solid #cbd5e1; border-radius: 8px; }
+.categories-list, .pub-list { display: flex; flex-direction: column; gap: 0.75rem; }
+.category-card, .pub-card {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem 1.25rem; border: 1px solid #e2e8f0; border-radius: 10px;
+    text-decoration: none; color: #0f172a; background: #fff; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.category-card:hover, .pub-card:hover { border-color: #3b82f6; box-shadow: 0 2px 8px rgba(59,130,246,0.1); }
+.cat-name { font-weight: 600; font-size: 1.05rem; }
+.cat-count, .badge { background: #eff6ff; color: #1d4ed8; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.875rem; font-weight: 500; }
+.pub-info h3 { margin: 0 0 0.25rem; }
+.pub-info p { margin: 0; color: #475569; font-size: 0.9rem; }
+.pub-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; white-space: nowrap; }
+.empty { color: #64748b; }

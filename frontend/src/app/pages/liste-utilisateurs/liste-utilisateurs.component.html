@@ -1,0 +1,80 @@
+<div class="col-12">
+    <div class="panel">
+        <div class="panel-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="panel-title">Liste des utilisateurs (Keycloak)</h2>
+                <p class="panel-sub">Comptes enregistrés dans le realm avec leurs rôles applicatifs.</p>
+            </div>
+            <button type="button" class="btn btn-light border btn-sm" (click)="loadUsers()">
+                <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+            </button>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 px-3 pt-3 pb-2">
+            <input
+                    type="text"
+                    class="form-control form-control-sm"
+                    style="max-width: 260px;"
+                    [(ngModel)]="search"
+                    placeholder="Rechercher nom, prénom, email, tél..."
+            />
+            <select
+                    class="form-select form-select-sm"
+                    style="max-width: 180px;"
+                    [(ngModel)]="roleFilter"
+                    (change)="onRoleChange()"
+            >
+                <option value="">Tous les rôles</option>
+                <option value="admin">admin</option>
+                <option value="prestataire">prestataire</option>
+                <option value="client">client</option>
+            </select>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Téléphone</th>
+                    <th>Email</th>
+                    <th>Rôle</th>
+                    <th>État</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngIf="loading">
+                    <td colspan="6" class="empty-hint">Chargement...</td>
+                </tr>
+                <tr *ngIf="!loading && error">
+                    <td colspan="6" class="empty-hint text-danger">{{ error }}</td>
+                </tr>
+                <tr *ngIf="!loading && !error && filteredUsers.length === 0">
+                    <td colspan="6" class="empty-hint">Aucun utilisateur trouvé.</td>
+                </tr>
+                <tr *ngFor="let u of filteredUsers">
+                    <td>{{ u.nom || '-' }}</td>
+                    <td>{{ u.prenom || '-' }}</td>
+                    <td>{{ u.telephone || '-' }}</td>
+                    <td>{{ u.email || '-' }}</td>
+                    <td>
+              <span class="badge bg-secondary-subtle text-secondary me-1" *ngFor="let r of u.roles">
+                {{ r }}
+              </span>
+                        <span *ngIf="!u.roles?.length">-</span>
+                    </td>
+                    <td>
+              <span
+                      class="badge"
+                      [ngClass]="u.enabled ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'"
+              >
+                {{ u.enabled ? 'Actif' : 'Désactivé' }}
+              </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

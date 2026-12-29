@@ -1,0 +1,62 @@
+<div class="details-container">
+    <a
+            [routerLink]="publication ? ['/forum/categorie', publication.categorie] : ['/forum']"
+            class="back-link"
+    >
+        ← Retour
+    </a>
+
+    @if (loading) {
+        <p>Chargement...</p>
+    } @else if (!publication) {
+        <p>Publication introuvable.</p>
+    } @else {
+        <article class="main-publication">
+            <span class="badge">{{ publication.categorie }}</span>
+            <h1>{{ publication.titre }}</h1>
+
+            @if (publication.imageP) {
+                <img [src]="publication.imageP" [alt]="publication.titre" class="pub-image" />
+            }
+
+            <p class="pub-description">{{ publication.description }}</p>
+
+            <div class="actions">
+                <button class="like-btn" (click)="likerPublication()" [disabled]="liking">
+                    ❤️ Like ({{ publication.nombre_likes }})
+                </button>
+            </div>
+        </article>
+
+        <section class="comments-section">
+            <h2>Commentaires ({{ commentaires.length }})</h2>
+
+            @if (commentaires.length === 0) {
+                <p class="empty">Aucun commentaire pour le moment.</p>
+            } @else {
+                <div class="comments-list">
+                    @for (com of commentaires; track com.id) {
+                        <div class="comment-card">
+                            <p>{{ com.description }}</p>
+                            @if (com.image) {
+                                <img [src]="com.image" alt="Image commentaire" class="comment-image" />
+                            }
+                        </div>
+                    }
+                </div>
+            }
+
+            <form class="comment-form" (ngSubmit)="ajouterCommentaire()">
+        <textarea
+                rows="3"
+                placeholder="Écrire un commentaire..."
+                [(ngModel)]="nouveauCommentaire"
+                name="description"
+        ></textarea>
+                <button type="submit" [disabled]="!nouveauCommentaire.trim()">
+                    Publier
+                </button>
+            </form>
+        </section>
+    }
+</div>

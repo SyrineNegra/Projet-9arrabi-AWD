@@ -1,0 +1,136 @@
+<div class="col-12">
+    <div class="panel">
+        <div class="panel-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="panel-title">
+                    {{ activeTab === 'evenements' ? 'Liste des événements' : 'Liste des participations' }}
+                </h2>
+                <p class="panel-sub">
+                    {{ activeTab === 'evenements'
+                    ? 'Gérez les événements de la plateforme.'
+                    : 'Gérez les participations associées aux événements.' }}
+                </p>
+            </div>
+            <button type="button" class="btn btn-brand" (click)="goToAdd()">
+                <i class="bi bi-plus-lg"></i>
+                {{ activeTab === 'evenements' ? 'Ajouter un événement' : 'Ajouter une participation' }}
+            </button>
+        </div>
+
+        <!-- Tabs Evenements / Participations -->
+        <ul class="nav nav-tabs px-3 pt-2" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button
+                        type="button"
+                        class="nav-link"
+                        [class.active]="activeTab === 'evenements'"
+                        (click)="setTab('evenements')">
+                    <i class="bi bi-calendar-event me-1"></i> Événements
+                    <span class="badge bg-secondary ms-1">{{ evenements.length }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button
+                        type="button"
+                        class="nav-link"
+                        [class.active]="activeTab === 'participations'"
+                        (click)="setTab('participations')">
+                    <i class="bi bi-person-check me-1"></i> Participations
+                    <span class="badge bg-secondary ms-1">{{ participations.length }}</span>
+                </button>
+            </li>
+        </ul>
+
+        <!-- Onglet Événements -->
+        <div *ngIf="activeTab === 'evenements'" class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Titre</th>
+                    <th>Description</th>
+                    <th>Type</th>
+                    <th>Capacité</th>
+                    <th>Début</th>
+                    <th>Fin</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngIf="loading">
+                    <td colspan="8" class="empty-hint">Chargement...</td>
+                </tr>
+                <tr *ngIf="!loading && error">
+                    <td colspan="8" class="empty-hint text-danger">{{ error }}</td>
+                </tr>
+                <tr *ngIf="!loading && !error && (isEmpty || evenements.length === 0)">
+                    <td colspan="8" class="empty-hint">Aucun événement enregistré.</td>
+                </tr>
+                <tr *ngFor="let ev of evenements">
+                    <td><span class="id-pill">{{ ev.id }}</span></td>
+                    <td>{{ ev.titre }}</td>
+                    <td>{{ ev.description }}</td>
+                    <td>{{ ev.typeEvenement }}</td>
+                    <td>{{ ev.capacite }}</td>
+                    <td>{{ ev.dateDebut | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td>{{ ev.dateFin | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button type="button" class="action-btn" title="Modifier" (click)="editEvenement(ev)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button" class="action-btn danger" title="Supprimer" (click)="removeEvenement(ev)">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Onglet Participations -->
+        <div *ngIf="activeTab === 'participations'" class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Événement</th>
+                    <th>Date inscription</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngIf="loading">
+                    <td colspan="5" class="empty-hint">Chargement...</td>
+                </tr>
+                <tr *ngIf="!loading && error">
+                    <td colspan="5" class="empty-hint text-danger">{{ error }}</td>
+                </tr>
+                <tr *ngIf="!loading && !error && (isEmpty || participations.length === 0)">
+                    <td colspan="5" class="empty-hint">Aucune participation enregistrée.</td>
+                </tr>
+                <tr *ngFor="let part of participations">
+                    <td><span class="id-pill">{{ part.id }}</span></td>
+                    <td>{{ getEvenementLabel(part) }}</td>
+                    <td>{{ part.dateInscription | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td>{{ part.statut }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button
+                                    type="button"
+                                    class="action-btn danger"
+                                    title="Annuler"
+                                    [disabled]="part.statut === 'ANNULEE'"
+                                    (click)="annulerParticipation(part)">
+                                <i class="bi bi-x-circle"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

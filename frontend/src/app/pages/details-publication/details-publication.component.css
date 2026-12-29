@@ -1,0 +1,26 @@
+.details-container { max-width: 850px; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; }
+.back-link { color: #2563eb; text-decoration: none; display: inline-block; margin-bottom: 1rem; }
+.main-publication { border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; background: #fff; margin-bottom: 2rem; }
+.badge { background: #eff6ff; color: #1d4ed8; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 500; }
+.main-publication h1 { margin: 0.75rem 0 1rem; }
+.pub-image { max-width: 100%; border-radius: 8px; margin-bottom: 1rem; }
+.pub-description { color: #334155; line-height: 1.6; white-space: pre-line; }
+.actions { margin-top: 1.25rem; }
+.like-btn {
+    padding: 0.55rem 1.2rem; border: 1px solid #fca5a5; background: #fef2f2;
+    color: #dc2626; border-radius: 8px; font-weight: 600; cursor: pointer;
+}
+.like-btn:hover:not(:disabled) { background: #fee2e2; }
+.comments-section h2 { margin-bottom: 1rem; }
+.comments-list { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+.comment-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.9rem 1.1rem; background: #f8fafc; }
+.comment-card p { margin: 0; color: #1e293b; }
+.comment-image { max-width: 260px; border-radius: 6px; margin-top: 0.5rem; }
+.comment-form { display: flex; flex-direction: column; gap: 0.75rem; }
+.comment-form textarea { padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; resize: vertical; }
+.comment-form button {
+    align-self: flex-end; padding: 0.55rem 1.2rem; background: #2563eb;
+    color: #fff; border: none; border-radius: 8px; font-weight: 500; cursor: pointer;
+}
+.comment-form button:disabled { opacity: 0.5; cursor: not-allowed; }
+.empty { color: #64748b; }

@@ -1,0 +1,402 @@
+<section class="fo-container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="fo-eyebrow">Services locaux</span>
+            <h1 class="page-title mt-2 mb-0">Nos prestations</h1>
+        </div>
+        <a
+                *ngIf="auth.isPrestataire || auth.isAdmin"
+                routerLink="/prestation/ajouter"
+                class="btn btn-brand text-decoration-none"
+        >
+            <i class="bi bi-plus-lg me-1"></i> Publier une prestation
+        </a>
+    </div>
+
+    <!-- Onglets selon le rôle connecté -->
+    <div class="fo-tabs" *ngIf="auth.isLoggedIn">
+        <button
+                type="button"
+                class="fo-tab"
+                [class.active]="activeTab === 'all'"
+                (click)="setTab('all')"
+        >
+            Toutes les prestations
+        </button>
+        <button
+                type="button"
+                class="fo-tab"
+                *ngIf="auth.isPrestataire || auth.isAdmin"
+                [class.active]="activeTab === 'mine'"
+                (click)="setTab('mine')"
+        >
+            Mes prestations ({{ myServices.length }})
+        </button>
+        <button
+                type="button"
+                class="fo-tab"
+                *ngIf="auth.isPrestataire || auth.isAdmin"
+                [class.active]="activeTab === 'devis-recus'"
+                (click)="setTab('devis-recus')"
+        >
+            Devis reçus &amp; Chiffre d'affaires ({{ devisRecus.length }})
+        </button>
+        <button
+                type="button"
+                class="fo-tab"
+                *ngIf="!auth.isPrestataire"
+                [class.active]="activeTab === 'mes-devis'"
+                (click)="setTab('mes-devis')"
+        >
+            Mes devis envoyés ({{ mesDevisList.length }})
+        </button>
+    </div>
+
+    <div
+            *ngIf="feedback"
+            class="alert py-2 mb-3"
+            [class.alert-success]="feedbackType === 'success'"
+            [class.alert-danger]="feedbackType === 'error'"
+    >
+        {{ feedback }}
+    </div>
+
+    <!-- ==================== VUE CATALOGUE / MES PRESTATIONS ==================== -->
+    <ng-container *ngIf="activeTab === 'all' || activeTab === 'mine'">
+        <div class="filter-bar mb-4">
+            <div class="row g-2 align-items-center">
+                <div class="col-12 col-md-4">
+                    <input
+                            type="search"
+                            class="form-control"
+                            placeholder="Rechercher (nom, catégorie, prestataire)..."
+                            [(ngModel)]="query"
+                    />
+                </div>
+
+                <div class="col-6 col-md-2">
+                    <select class="form-select" [(ngModel)]="categorie">
+                        <option value="">Toutes catégories</option>
+                        <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+                    </select>
+                </div>
+
+                <div class="col-6 col-md-2">
+                    <input
+                            type="number"
+                            min="0"
+                            step="1"
+                            class="form-control"
+                            placeholder="Prix max"
+                            [(ngModel)]="prixMax"
+                    />
+                </div>
+
+                <div class="col-6 col-md-2">
+                    <select class="form-select" [(ngModel)]="sortPrix">
+                        <option value="">Tri par défaut</option>
+                        <option value="asc">Prix croissant</option>
+                        <option value="desc">Prix décroissant</option>
+                    </select>
+                </div>
+
+                <div class="col-6 col-md-2 d-flex gap-2">
+                    <button type="button" class="btn btn-brand flex-grow-1" (click)="applyServerFilters()">
+                        Filtrer
+                    </button>
+                    <button type="button" class="btn btn-outline-brand" (click)="resetFilters()">
+                        Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-muted small">{{ filtered.length }} prestation(s)</span>
+        </div>
+
+        <!-- Formulaire inline pour postuler un devis sur la prestation sélectionnée -->
+        <div class="devis-panel mb-4" *ngIf="devisTarget">
+            <div class="devis-panel-header">
+                <span>Demander / Postuler un devis pour : <strong>{{ devisTarget.nom }}</strong></span>
+                <button type="button" class="btn-close btn-close-white" aria-label="Fermer" (click)="closeDevisForm()"></button>
+            </div>
+            <div class="p-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Prix proposé (DT) *</label>
+                        <input type="number" min="1" step="0.5" class="form-control" [(ngModel)]="devisForm.prixPropose" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Date souhaitée / estimée</label>
+                        <input type="date" class="form-control" [(ngModel)]="devisForm.dureeEstimee" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Téléphone</label>
+                        <input type="tel" class="form-control" placeholder="Ex: 22 123 456" [(ngModel)]="devisForm.clientTelephone" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Description du besoin</label>
+                        <textarea rows="2" class="form-control" placeholder="Décrivez votre demande..." [(ngModel)]="devisForm.description"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Conditions particulières</label>
+                        <textarea rows="2" class="form-control" placeholder="Disponibilités, lieu, etc." [(ngModel)]="devisForm.condition"></textarea>
+                    </div>
+                </div>
+                <p class="text-danger small mt-2 mb-0" *ngIf="devisFormError">{{ devisFormError }}</p>
+                <div class="mt-3 d-flex gap-2 justify-content-end">
+                    <button type="button" class="btn btn-outline-brand" (click)="closeDevisForm()">Annuler</button>
+                    <button type="button" class="btn btn-brand" [disabled]="devisSaving" (click)="submitDevis()">
+                        {{ devisSaving ? 'Envoi...' : 'Envoyer le devis' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="loading" class="text-center text-muted py-4">Chargement...</div>
+        <div *ngIf="!loading && error" class="text-center text-danger py-4">{{ error }}</div>
+        <div *ngIf="!loading && !error && filtered.length === 0" class="text-center text-muted py-4">
+            Aucune prestation trouvée.
+        </div>
+
+        <div *ngIf="!loading && !error && filtered.length > 0" class="row g-3">
+            <div class="col-12 col-sm-6 col-lg-4" *ngFor="let s of filtered; let i = index">
+                <div
+                        class="card service-card h-100"
+                        [class.selected]="selectedId !== null && selectedId === (s.idServicePrestation ?? i)"
+                        (click)="select(s)"
+                >
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge-cat">{{ s.categorie || 'Général' }}</span>
+                            <span class="price-tag">{{ s.prix | number:'1.2-2' }} DT</span>
+                        </div>
+                        <h5 class="card-title mt-2">{{ s.nom }}</h5>
+                        <p class="card-text text-muted small">{{ s.description }}</p>
+                        <div class="small text-muted" *ngIf="s.prestataireNom || s.prestataireUsername">
+                            Prestataire : {{ s.prestataireNom || s.prestataireUsername }}
+                        </div>
+                        <div class="small text-muted" *ngIf="s.prestataireTelephone">
+                            Tél : {{ s.prestataireTelephone }}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-top d-flex justify-content-between align-items-center gap-2">
+                        <span class="small text-muted">Durée : {{ s.duree }} h</span>
+                        <div class="d-flex gap-1" *ngIf="isOwner(s); else clientAction">
+                            <a
+                                    [routerLink]="['/prestation', s.idServicePrestation, 'modifier']"
+                                    class="btn btn-outline-brand text-decoration-none"
+                                    (click)="$event.stopPropagation()"
+                            >
+                                Modifier
+                            </a>
+                            <button
+                                    type="button"
+                                    class="btn btn-outline-clay"
+                                    (click)="deleteService(s, $event)"
+                            >
+                                Supprimer
+                            </button>
+                        </div>
+                        <ng-template #clientAction>
+                            <button
+                                    type="button"
+                                    class="btn btn-brand py-1 px-3"
+                                    (click)="openDevisForm(s, $event)"
+                            >
+                                Postuler un devis
+                            </button>
+                        </ng-template>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </ng-container>
+
+    <!-- ==================== VUE PRESTATAIRE : DEVIS REÇUS & CA ==================== -->
+    <ng-container *ngIf="activeTab === 'devis-recus'">
+        <div class="row g-3 mb-4" *ngIf="stats">
+            <div class="col-6 col-md-2">
+                <div class="kpi-card kpi-brand text-center h-100 p-3">
+                    <div class="small text-muted">Chiffre d'affaires</div>
+                    <div class="fs-5 fw-bold kpi-value-brand">{{ stats.chiffreAffairesTotal | number:'1.2-2' }} DT</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="kpi-card text-center h-100 p-3">
+                    <div class="small text-muted">Mes prestations</div>
+                    <div class="fs-5 fw-bold">{{ stats.nbPrestations }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="kpi-card text-center h-100 p-3">
+                    <div class="small text-muted">En attente</div>
+                    <div class="fs-5 fw-bold kpi-value-sand">{{ stats.nbEnAttente }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="kpi-card text-center h-100 p-3">
+                    <div class="small text-muted">Acceptés</div>
+                    <div class="fs-5 fw-bold kpi-value-brand">{{ stats.nbAcceptes }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="kpi-card text-center h-100 p-3">
+                    <div class="small text-muted">Refusés</div>
+                    <div class="fs-5 fw-bold kpi-value-clay">{{ stats.nbRefuses }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="kpi-card text-center h-100 p-3">
+                    <div class="small text-muted">Taux d'acceptation</div>
+                    <div class="fs-5 fw-bold">{{ stats.tauxAcceptation | number:'1.0-1' }} %</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-bar mb-3" *ngIf="devisRecus.length > 0">
+            <div class="row g-2 align-items-center">
+                <div class="col-6 col-md-3">
+                    <select class="form-select form-select-sm" [(ngModel)]="devisStatutFilter">
+                        <option value="">Tous les statuts</option>
+                        <option value="EN_ATTENTE">En attente</option>
+                        <option value="ACCEPTE">Acceptés</option>
+                        <option value="REFUSE">Refusés</option>
+                        <option value="ANNULE">Annulés</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <select class="form-select form-select-sm" [(ngModel)]="devisSortPrix">
+                        <option value="">Tri par défaut</option>
+                        <option value="asc">Prix croissant</option>
+                        <option value="desc">Prix décroissant</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="loading" class="text-center text-muted py-4">Chargement...</div>
+        <div *ngIf="!loading && error" class="text-center text-danger py-4">{{ error }}</div>
+        <div *ngIf="!loading && !error && filteredDevisRecus.length === 0" class="text-center text-muted py-4">
+            Aucun devis trouvé pour vos prestations.
+        </div>
+
+        <div class="panel" *ngIf="!loading && !error && filteredDevisRecus.length > 0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Prestation</th>
+                            <th>Client</th>
+                            <th>Prix proposé</th>
+                            <th>Date souhaitée</th>
+                            <th>Description / Conditions</th>
+                            <th>Statut</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let d of filteredDevisRecus">
+                            <td>#{{ d.idDevis }}</td>
+                            <td>{{ d.servicePrestation?.nom || '-' }}</td>
+                            <td>
+                                <div>{{ d.clientNom || d.clientUsername || '-' }}</div>
+                                <small class="text-muted" *ngIf="d.clientTelephone">{{ d.clientTelephone }}</small>
+                            </td>
+                            <td><strong class="price-tag">{{ d.prixPropose | number:'1.2-2' }} DT</strong></td>
+                            <td>{{ d.dureeEstimee || '-' }}</td>
+                            <td>
+                                <div>{{ d.description || '-' }}</div>
+                                <small class="text-muted" *ngIf="d.condition">{{ d.condition }}</small>
+                            </td>
+                            <td>
+                                <span
+                                        class="status-badge"
+                                        [ngClass]="{
+                                            'status-accepte': d.statut === 'ACCEPTE',
+                                            'status-refuse': d.statut === 'REFUSE',
+                                            'status-annule': d.statut === 'ANNULE',
+                                            'status-en-attente': !d.statut || d.statut === 'EN_ATTENTE'
+                                        }"
+                                >
+                                    {{ d.statut }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-1" *ngIf="d.statut === 'EN_ATTENTE'">
+                                    <button type="button" class="btn btn-brand py-1 px-2" (click)="accepterDevis(d)">
+                                        Accepter
+                                    </button>
+                                    <button type="button" class="btn btn-clay py-1 px-2" (click)="refuserDevis(d)">
+                                        Refuser
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </ng-container>
+
+    <!-- ==================== VUE CLIENT : MES DEVIS ENVOYÉS ==================== -->
+    <ng-container *ngIf="activeTab === 'mes-devis'">
+        <div *ngIf="loading" class="text-center text-muted py-4">Chargement...</div>
+        <div *ngIf="!loading && error" class="text-center text-danger py-4">{{ error }}</div>
+        <div *ngIf="!loading && !error && mesDevisList.length === 0" class="text-center text-muted py-4">
+            Vous n'avez envoyé aucun devis pour le moment.
+        </div>
+
+        <div class="panel" *ngIf="!loading && !error && mesDevisList.length > 0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Prestation</th>
+                            <th>Prestataire</th>
+                            <th>Prix proposé</th>
+                            <th>Date souhaitée</th>
+                            <th>Statut</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let d of mesDevisList">
+                            <td>#{{ d.idDevis }}</td>
+                            <td>{{ d.servicePrestation?.nom || '-' }}</td>
+                            <td>{{ d.servicePrestation?.prestataireNom || d.servicePrestation?.prestataireUsername || '-' }}</td>
+                            <td><strong class="price-tag">{{ d.prixPropose | number:'1.2-2' }} DT</strong></td>
+                            <td>{{ d.dureeEstimee || '-' }}</td>
+                            <td>
+                                <span
+                                        class="status-badge"
+                                        [ngClass]="{
+                                            'status-accepte': d.statut === 'ACCEPTE',
+                                            'status-refuse': d.statut === 'REFUSE',
+                                            'status-annule': d.statut === 'ANNULE',
+                                            'status-en-attente': !d.statut || d.statut === 'EN_ATTENTE'
+                                        }"
+                                >
+                                    {{ d.statut }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <button
+                                        *ngIf="d.statut === 'EN_ATTENTE'"
+                                        type="button"
+                                        class="btn btn-outline-clay"
+                                        (click)="annulerDevis(d)"
+                                >
+                                    Annuler
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </ng-container>
+</section>

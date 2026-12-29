@@ -1,0 +1,105 @@
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2 class="panel-title">
+                {{ editingId != null ? 'Modifier la commande' : 'Nouvelle commande' }}
+            </h2>
+            <p class="panel-sub">Renseignez la commande et le produit associé, puis confirmez.</p>
+        </div>
+    </div>
+
+    <form class="p-3 pt-0" (ngSubmit)="save()">
+        <div class="mb-3">
+            <label class="form-label" for="cmdProduit">Produit</label>
+            <select
+                    id="cmdProduit"
+                    class="form-select"
+                    name="produitId"
+                    [(ngModel)]="form.produitId"
+            >
+                <option [ngValue]="null">Aucun / non associé</option>
+                <option *ngFor="let prod of produits" [ngValue]="prod.id">
+                    #{{ prod.id }} — {{ prod.nom }}
+                </option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="cmdDate">Date</label>
+            <input
+                    id="cmdDate"
+                    class="form-control"
+                    type="date"
+                    name="date"
+                    [(ngModel)]="form.date"
+                    required
+            />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="cmdStatus">Statut</label>
+            <select
+                    id="cmdStatus"
+                    class="form-select"
+                    name="status"
+                    [(ngModel)]="form.status"
+                    required
+            >
+                <option value="EN_ATTENTE">EN_ATTENTE</option>
+                <option value="CONFIRMEE">CONFIRMEE</option>
+                <option value="LIVREE">LIVREE</option>
+                <option value="ANNULEE">ANNULEE</option>
+            </select>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label" for="cmdTotal">Total</label>
+                <input
+                        id="cmdTotal"
+                        class="form-control"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="total"
+                        [(ngModel)]="form.total"
+                        required
+                />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label" for="cmdFrais">Frais de livraison</label>
+                <input
+                        id="cmdFrais"
+                        class="form-control"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="fraisLivraison"
+                        [(ngModel)]="form.fraisLivraison"
+                        required
+                />
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button
+                    type="submit"
+                    class="btn btn-brand flex-grow-1"
+                    [disabled]="saving || loading || !form.date || !form.status.trim()"
+            >
+                {{ saving ? 'Enregistrement...' : (editingId != null ? 'Enregistrer' : "Confirmer l'ajout") }}
+            </button>
+            <button type="button" class="btn btn-light border" (click)="cancel()">Annuler</button>
+        </div>
+
+        <div
+                class="form-msg mt-3"
+                [class.success]="formMsgType === 'success'"
+                [class.error]="formMsgType === 'error'"
+                aria-live="polite"
+        >
+            {{ formMsg }}
+        </div>
+    </form>
+</div>

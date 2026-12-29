@@ -1,0 +1,170 @@
+.fo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.fo-tab {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.fo-tab:hover {
+  border-color: #b9d4cc;
+  color: var(--brand-dark);
+  background: var(--brand-soft);
+}
+
+.fo-tab.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.filter-bar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+
+.service-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+.service-card:hover {
+  transform: translateY(-2px);
+  border-color: #b9d4cc;
+}
+
+.service-card.selected {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(47, 111, 98, 0.12);
+}
+
+.badge-cat {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.price-tag {
+  color: var(--brand-dark);
+  font-weight: 700;
+}
+
+.devis-panel {
+  background: var(--surface);
+  border: 1px solid #b9d4cc;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.devis-panel-header {
+  background: var(--brand);
+  color: #fff;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-clay {
+  background: var(--clay);
+  color: #fff;
+  border: 1px solid var(--clay);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.btn-clay:hover {
+  background: #b35a3f;
+  border-color: #b35a3f;
+  color: #fff;
+}
+
+.btn-outline-clay {
+  color: var(--clay);
+  border: 1px solid #e5bdb0;
+  background: transparent;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: 8px;
+}
+
+.btn-outline-clay:hover {
+  background: #fbefe9;
+  color: #a94f35;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.kpi-card.kpi-brand {
+  border-color: #b9d4cc;
+  background: var(--brand-soft);
+}
+
+.kpi-value-brand {
+  color: var(--brand-dark);
+}
+
+.kpi-value-sand {
+  color: #b37c22;
+}
+
+.kpi-value-clay {
+  color: var(--clay);
+}
+
+.status-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.status-accepte {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.status-en-attente {
+  background: #fbf3e2;
+  color: #9e6b17;
+}
+
+.status-refuse {
+  background: #fbefe9;
+  color: #a94f35;
+}
+
+.status-annule {
+  background: var(--bg-warm);
+  color: var(--muted);
+}
