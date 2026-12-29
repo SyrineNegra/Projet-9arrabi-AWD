@@ -15,20 +15,16 @@ export class ApiConfigService {
 
   async load(): Promise<void> {
     const saved = localStorage.getItem('apiBaseUrl');
-    if (saved !== null) {
+    if (saved !== null && saved !== '') {
+      // Ignore misconfigured values that point to a microservice instead of the gateway
+      if (saved.includes(':8091')) {
+        localStorage.removeItem('apiBaseUrl');
+        this.baseUrl = '';
+        return;
+      }
       this.baseUrl = saved.replace(/\/+$/, '');
       return;
     }
-    try {
-      const res = await fetch('/config.json', { cache: 'no-store' });
-      if (res.ok) {
-        const cfg = await res.json();
-        if (cfg && typeof cfg.apiBaseUrl === 'string') {
-          this.baseUrl = cfg.apiBaseUrl.trim().replace(/\/+$/, '');
-        }
-      }
-    } catch {
-      // keep default
-    }
+    this.baseUrl = '';
   }
 }

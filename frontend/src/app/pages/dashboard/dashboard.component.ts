@@ -2,7 +2,7 @@
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { LocalisationService } from '../../services/localisation.service';
+import { LocalisationService, LocalisationPage } from '../../services/localisation.service';
 import { Localisation } from '../../models/localisation.model';
 
 interface ModuleStat {
@@ -40,9 +40,9 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadLocalisations();
-    this.loadCount('/prestation/service', 'Prestations');
-    this.loadCount('/produit', 'Produits');
-    this.loadCount('/api/promotion', 'Promotions');
+    this.loadCount('/api/services', 'Prestations');
+    this.loadCount('/api/produits', 'Produits');
+    this.loadCount('/api/promotions', 'Promotions');
     this.loadCount('/evenement', 'Événements');
     this.loadCount('/auth/users', 'Utilisateurs');
     this.loadReservationCount();
@@ -52,7 +52,7 @@ export class DashboardComponent implements OnInit {
   loadLocalisations(): void {
     this.locService.list().subscribe({
       next: (data) => {
-        this.localisations = data || [];
+        this.localisations = (data as LocalisationPage)?.content || [];
         this.loading = false;
         this.setCount('Localisations', this.localisations.length);
       },

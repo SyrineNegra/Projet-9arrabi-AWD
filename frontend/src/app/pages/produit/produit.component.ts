@@ -37,7 +37,6 @@ export class ProduitComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Optional: keep tab in sync if returning from /commandes/ajouter
     const tabParam = this.route.snapshot.queryParamMap.get('tab');
     if (tabParam === 'commandes') {
       this.activeTab = 'commandes';
@@ -45,14 +44,7 @@ export class ProduitComponent implements OnInit {
     this.loadCountsAndActiveTab();
   }
 
-  setTab(tab: ProduitTab): void {
-    if (this.activeTab === tab) return;
-    this.activeTab = tab;
-    this.load();
-  }
-
   private loadCountsAndActiveTab(): void {
-    // Fetch both once so both tab badges are accurate right away
     this.loading = true;
     this.error = '';
 
@@ -87,6 +79,12 @@ export class ProduitComponent implements OnInit {
         }
       }
     });
+  }
+
+  setTab(tab: ProduitTab): void {
+    if (this.activeTab === tab) return;
+    this.activeTab = tab;
+    this.load();
   }
 
   load(): void {

@@ -1,8 +1,16 @@
 ﻿import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiConfigService } from './api-config.service';
 import { Localisation } from '../models/localisation.model';
+
+export interface LocalisationPage {
+  content: Localisation[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class LocalisationService {
@@ -12,8 +20,15 @@ export class LocalisationService {
     return `${this.api.apiBaseUrl}/localisation`;
   }
 
-  list(): Observable<Localisation[]> {
-    return this.http.get<Localisation[]>(this.base);
+  list(q?: string, page = 0, size = 10, sort = 'id,asc'): Observable<LocalisationPage> {
+    let params = new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size))
+      .set('sort', sort);
+    if (q) {
+      params = params.set('q', q);
+    }
+    return this.http.get<LocalisationPage>(this.base, { params });
   }
 
   get(id: number): Observable<Localisation> {

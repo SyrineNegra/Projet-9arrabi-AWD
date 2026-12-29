@@ -1,0 +1,44 @@
+@import '../../shared/tablestyle.css';
+
+.produit-map {
+  width: 100%;
+  height: 500px;
+  border-radius: 10px;
+  border: 1px solid #dee2e6;
+  overflow: hidden;
+  background: #eef2ef;
+}
+
+.carte-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.carte-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 0 1rem;
+}
+
+.carte-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.carte-info {
+  background: #f8f9fa;
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+}
+
+.carte-info .row {
+  margin-bottom: 0.5rem;
+}
+
+.carte-info .row:last-child {
+  margin-bottom: 0;
+}

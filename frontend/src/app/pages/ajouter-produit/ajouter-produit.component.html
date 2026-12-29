@@ -72,6 +72,52 @@
             ></textarea>
         </div>
 
+        <!-- Localisation avec carte -->
+        <div class="mb-3">
+            <label class="form-label" for="prodAdresse">Adresse de localisation</label>
+            <input
+                    id="prodAdresse"
+                    class="form-control"
+                    type="text"
+                    name="adresse"
+                    [(ngModel)]="form.adresse"
+                    placeholder="Adresse (remplie automatiquement par clic sur la carte)"
+            />
+        </div>
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="form-label" for="prodLat">Latitude</label>
+                <input
+                        id="prodLat"
+                        class="form-control"
+                        type="number"
+                        step="any"
+                        name="latitude"
+                        [(ngModel)]="form.latitude"
+                        placeholder="36.8065"
+                        readonly
+                />
+            </div>
+            <div class="col-6">
+                <label class="form-label" for="prodLng">Longitude</label>
+                <input
+                        id="prodLng"
+                        class="form-control"
+                        type="number"
+                        step="any"
+                        name="longitude"
+                        [(ngModel)]="form.longitude"
+                        placeholder="10.1815"
+                        readonly
+                />
+            </div>
+        </div>
+
+        <div class="map-wrap mb-3">
+            <div id="produit-map" class="produit-map"></div>
+            <small class="text-muted d-block mt-1">Cliquez sur la carte pour choisir l'emplacement. L'adresse est récupérée automatiquement.</small>
+        </div>
+
         <div class="d-flex gap-2">
             <button
                     type="submit"

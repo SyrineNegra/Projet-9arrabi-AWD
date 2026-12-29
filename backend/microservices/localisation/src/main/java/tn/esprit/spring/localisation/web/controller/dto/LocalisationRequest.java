@@ -7,5 +7,4 @@ public record LocalisationRequest(
         @NotBlank String adresse,
         @NotNull Double latitude,
         @NotNull Double longitude
-) {
-}
+) {}

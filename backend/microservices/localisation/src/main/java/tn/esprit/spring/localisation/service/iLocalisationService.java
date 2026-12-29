@@ -1,5 +1,7 @@
 package tn.esprit.spring.localisation.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import tn.esprit.spring.localisation.web.controller.dto.LocalisationRequest;
 import tn.esprit.spring.localisation.web.controller.dto.LocalisationResponse;
 
@@ -9,7 +11,7 @@ public interface iLocalisationService {
 
     LocalisationResponse ajouterLocalisation(LocalisationRequest request);
 
-    List<LocalisationResponse> listerLocalisations();
+    Page<LocalisationResponse> listerLocalisations(String q, Pageable pageable);
 
     LocalisationResponse findById(Long id);
 
