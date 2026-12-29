@@ -216,8 +216,8 @@ export class LocalisationComponent implements OnInit, AfterViewInit {
     this.formMsg = '';
 
     const req = this.editingId != null
-      ? this.locService.update(this.editingId, payload)
-      : this.locService.create(payload);
+        ? this.locService.update(this.editingId, payload)
+        : this.locService.create(payload);
 
     req.subscribe({
       next: () => {
@@ -251,8 +251,8 @@ export class LocalisationComponent implements OnInit, AfterViewInit {
     return this.http.get<{ display_name?: string }>(url, {
       headers: { 'Accept-Language': 'fr' }
     }).pipe(
-      map(res => res.display_name || ''),
-      catchError(() => of(''))
+        map(res => res.display_name || ''),
+        catchError(() => of(''))
     );
   }
 
@@ -263,10 +263,10 @@ export class LocalisationComponent implements OnInit, AfterViewInit {
 
   private escapeHtml(value: string): string {
     return (value || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
   }
 }

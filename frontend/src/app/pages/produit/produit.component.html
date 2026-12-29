@@ -66,8 +66,16 @@
                     <td>{{ p.stock }}</td>
                     <td>{{ p.categorie }}</td>
                     <td>
-                        <span *ngIf="p.adresse" class="badge bg-info-subtle text-info">{{ p.adresse }}</span>
-                        <span *ngIf="!p.adresse" class="text-muted small">-</span>
+  <span
+          *ngIf="p.adresse; else noAdresse"
+          class="badge bg-info-subtle text-info"
+          [title]="p.adresse"
+  >
+    {{ p.adresse.length > 20 ? (p.adresse | slice:0:20) + '…' : p.adresse }}
+  </span>
+                        <ng-template #noAdresse>
+                            <span class="text-muted small">-</span>
+                        </ng-template>
                     </td>
                     <td>
                         <div class="actions-cell">

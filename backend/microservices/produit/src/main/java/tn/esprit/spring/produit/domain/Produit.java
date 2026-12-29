@@ -40,4 +40,9 @@ public class Produit {
     @OneToMany(mappedBy="produit")
     @JsonIgnore
     List<Commande> commandes;
+    private Long localisationId;
+
+    private Double latitude;
+    private Double longitude;
+    private String adresse;
 }

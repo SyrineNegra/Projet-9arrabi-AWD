@@ -1,7 +1,7 @@
 import { Component, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LocalisationService } from '../../../services/localisation.service';
+import { LocalisationService, LocalisationPage } from '../../../services/localisation.service';
 import { Localisation } from '../../../models/localisation.model';
 
 declare const L: any;
@@ -54,7 +54,7 @@ export class ClientLocationsComponent implements OnInit, AfterViewInit, OnDestro
     this.error = '';
     this.locService.list().subscribe({
       next: (data) => {
-        this.localisations = data || [];
+        this.localisations = (data as LocalisationPage)?.content || [];
         this.loading = false;
         this.renderMarkers();
       },
@@ -96,7 +96,7 @@ export class ClientLocationsComponent implements OnInit, AfterViewInit, OnDestro
       const key = this.keyFor(loc, index);
       const marker = L.marker([loc.latitude, loc.longitude]).addTo(this.markersLayer);
       marker.bindPopup(
-        `<strong>${this.escapeHtml(loc.adresse)}</strong><br><span>${loc.latitude}, ${loc.longitude}</span>`
+          `<strong>${this.escapeHtml(loc.adresse)}</strong><br><span>${loc.latitude}, ${loc.longitude}</span>`
       );
       marker.on('click', () => this.selectedKey = key);
       this.markers.set(key, marker);
@@ -128,10 +128,10 @@ export class ClientLocationsComponent implements OnInit, AfterViewInit, OnDestro
 
   private escapeHtml(value: string): string {
     return (value || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
   }
 }
