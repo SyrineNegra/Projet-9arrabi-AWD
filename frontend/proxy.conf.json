@@ -23,7 +23,7 @@
     "changeOrigin": true,
     "logLevel": "warn"
   },
-  "/evenement": {
+  "/api/evenements": {
     "target": "http://localhost:8085",
     "secure": false,
     "changeOrigin": true,

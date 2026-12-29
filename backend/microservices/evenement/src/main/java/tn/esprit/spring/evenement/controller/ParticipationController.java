@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/participations")
+@RequestMapping("/api/participations")
 public class ParticipationController {
 
     private final IParticipationService participationService;

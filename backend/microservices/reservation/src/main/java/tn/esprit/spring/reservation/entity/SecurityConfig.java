@@ -20,7 +20,10 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
-                                "/swagger-ui.html"
+                                "/swagger-ui.html",
+                                "/reservation/v3/api-docs/**",
+                                "/reservation/swagger-ui/**",
+                                "/reservation/swagger-ui.html"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

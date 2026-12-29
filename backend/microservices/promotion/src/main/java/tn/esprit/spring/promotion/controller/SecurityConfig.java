@@ -16,9 +16,9 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/produit/v3/api-docs/**",
-                                "/produit/swagger-ui/**",
-                                "/produit/swagger-ui.html",
+                                "/promotion/v3/api-docs/**",
+                                "/promotion/swagger-ui/**",
+                                "/promotion/swagger-ui.html",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"

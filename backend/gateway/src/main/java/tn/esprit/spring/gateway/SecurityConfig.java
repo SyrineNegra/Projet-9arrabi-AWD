@@ -50,7 +50,16 @@ public class SecurityConfig {
                                 "/*/v3/api-docs/**",
                                 "/forum/v3/api-docs",
                                 "/forum/swagger-ui/**",
-                                "/forum/api-docs/**"
+                                "/forum/api-docs/**",
+                                "/evenement/v3/api-docs",
+                                "/evenement/swagger-ui/**",
+                                "/evenement/api-docs/**",
+                                "/reservation/v3/api-docs",
+                                "/reservation/swagger-ui/**",
+                                "/reservation/api-docs/**",
+                                "/promotion/v3/api-docs",
+                                "/promotion/swagger-ui/**",
+                                "/promotion/api-docs/**"
                         ).permitAll()
                         .pathMatchers(HttpMethod.POST, "/api/produits/**").hasRole("ADMIN")
                         .pathMatchers(HttpMethod.PUT, "/api/produits/**").hasRole("ADMIN")

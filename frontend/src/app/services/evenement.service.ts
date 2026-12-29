@@ -30,11 +30,11 @@ export class EvenementService {
     }
 
     private get evenementBase(): string {
-        return `${this.baseUrl}/evenement`;
+        return `${this.baseUrl}/api/evenements`;
     }
 
     private get participationBase(): string {
-        return `${this.baseUrl}/participations`;
+        return `${this.baseUrl}/api/participations`;
     }
 
     // --- Evenements ---
