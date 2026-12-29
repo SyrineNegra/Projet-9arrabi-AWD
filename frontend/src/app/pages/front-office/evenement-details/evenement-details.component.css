@@ -1,0 +1,23 @@
+.back-link {
+  display: inline-block;
+  text-decoration: none;
+  color: var(--brand-dark, #333);
+  font-weight: 500;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.description {
+  white-space: pre-line;
+}
+
+.infos li {
+  padding: 0.35rem 0;
+}
+
+.id-pill {
+  font-size: 0.8rem;
+  color: #6c757d;
+}
