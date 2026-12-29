@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.spring.reservation.dto.ReservationRequestDto;
 import tn.esprit.spring.reservation.dto.ReservationResponseDto;
+import tn.esprit.spring.reservation.dto.ServicePrestationDto;
 import tn.esprit.spring.reservation.service.IReservationService;
 
 import java.util.List;
@@ -17,6 +18,22 @@ import java.util.List;
 public class ReservationController {
 
     private final IReservationService reservationService;
+
+    /**
+     * GET /api/prestations — Récupère tous les services depuis le microservice prestation (OpenFeign)
+     */
+    @GetMapping("/prestations")
+    public ResponseEntity<List<ServicePrestationDto>> getAllServices() {
+        return ResponseEntity.ok(reservationService.getAllServices());
+    }
+
+    /**
+     * GET /api/prestations/{id} — Récupère un service par ID depuis le microservice prestation (OpenFeign)
+     */
+    @GetMapping("/prestations/{id}")
+    public ResponseEntity<ServicePrestationDto> getServiceById(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(reservationService.getServiceById(id));
+    }
 
     /**
      * GET /reservation/api/reservations

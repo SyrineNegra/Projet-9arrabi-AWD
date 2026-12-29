@@ -12,7 +12,7 @@ type ReservationTab = 'reservations' | 'creneaux';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './reservation.component.html',
-  styleUrl: '../../shared/tablestyle.css'
+  styleUrls: ['../../shared/tablestyle.css', './reservation.component.css']
 })
 export class ReservationComponent implements OnInit {
   activeTab: ReservationTab = 'reservations';
@@ -27,6 +27,23 @@ export class ReservationComponent implements OnInit {
   loadingCreneaux = false;
   message = '';
   messageType: 'success' | 'error' | '' = '';
+  selectedReservation: Reservation | null = null;
+
+  get countEnAttente(): number {
+    return this.reservations.filter((r) => r.statut === 'EN_ATTENTE').length;
+  }
+
+  get countConfirmees(): number {
+    return this.reservations.filter((r) => r.statut === 'CONFIRMEE' || r.statut === 'CONFIRMÉE').length;
+  }
+
+  get countAnnulees(): number {
+    return this.reservations.filter((r) => r.statut === 'ANNULEE' || r.statut === 'ANNULÉE').length;
+  }
+
+  get countCreneauxDisponibles(): number {
+    return this.creneaux.filter((c) => c.disponible).length;
+  }
 
   constructor(
       private route: ActivatedRoute,
@@ -115,6 +132,41 @@ export class ReservationComponent implements OnInit {
         this.showMsg('Impossible de charger les créneaux.', 'error');
       }
     });
+  }
+
+  openReservationDetails(r: Reservation): void {
+    this.selectedReservation = r;
+  }
+
+  closeReservationDetails(): void {
+    this.selectedReservation = null;
+  }
+
+  parseReservationInfo(description?: string): { client: string; adresse: string; telephone: string; raw: string } {
+    const text = (description || '').trim();
+    const clientMatch = text.match(/Client:\s*([^|]+)/i);
+    const adresseMatch = text.match(/Adresse:\s*([^|]+)/i);
+    const telMatch = text.match(/T[eé]l:\s*([^|]+)/i);
+    return {
+      client: clientMatch ? clientMatch[1].trim() : '',
+      adresse: adresseMatch ? adresseMatch[1].trim() : '',
+      telephone: telMatch ? telMatch[1].trim() : '',
+      raw: text
+    };
+  }
+
+  accepterSelected(): void {
+    if (!this.selectedReservation) return;
+    const target = this.selectedReservation;
+    this.closeReservationDetails();
+    this.confirmer(target);
+  }
+
+  refuserSelected(): void {
+    if (!this.selectedReservation) return;
+    const target = this.selectedReservation;
+    this.closeReservationDetails();
+    this.annuler(target);
   }
 
   confirmer(r: Reservation): void {

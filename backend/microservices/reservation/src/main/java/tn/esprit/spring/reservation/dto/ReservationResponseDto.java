@@ -20,4 +20,5 @@ public class ReservationResponseDto {
     private Long userId;
     @JsonIgnore
     private CreneauDto creneau;
+    private ServicePrestationDto service;
 }

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PrestationService } from '../../../services/prestation.service';
 import { ServicePrestation } from '../../../models/prestation.model';
+import { ReservationPayload, ReservationService } from '../../../services/reservation.service';
 
 @Component({
   selector: 'app-prestation-front',
@@ -22,7 +23,28 @@ export class PrestationFrontComponent implements OnInit {
   sortPrix: '' | 'asc' | 'desc' = '';
   selectedId: number | null = null;
 
-  constructor(private prestationService: PrestationService) {}
+  // Modal Réservation
+  showReserveModal = false;
+  selectedServiceToReserve: ServicePrestation | null = null;
+  reserveSaving = false;
+  reserveError = '';
+  reserveForm = {
+    nom: '',
+    prenom: '',
+    adresse: '',
+    telephone: ''
+  };
+
+  // Petite fenêtre de notification
+  showNotifModal = false;
+  notifTitle = '';
+  notifMessage = '';
+  notifType: 'success' | 'warning' | 'danger' = 'success';
+
+  constructor(
+      private prestationService: PrestationService,
+      private reservationService: ReservationService
+  ) {}
 
   ngOnInit(): void {
     this.load();
@@ -127,5 +149,84 @@ export class PrestationFrontComponent implements OnInit {
 
   select(s: ServicePrestation): void {
     this.selectedId = s.idServicePrestation ?? null;
+  }
+
+  getInitials(name?: string | null): string {
+    const clean = (name || '').trim();
+    if (!clean) return 'P';
+    const parts = clean.split(/\s+/);
+    return parts.slice(0, 2).map((p) => p[0]?.toUpperCase() || '').join('') || 'P';
+  }
+
+  reserveService(s: ServicePrestation, event?: Event): void {
+    event?.stopPropagation();
+    if (s.idServicePrestation == null) return;
+    this.selectedServiceToReserve = s;
+    this.reserveForm = { nom: '', prenom: '', adresse: '', telephone: '' };
+    this.reserveError = '';
+    this.reserveSaving = false;
+    this.showReserveModal = true;
+  }
+
+  cancelReserve(): void {
+    this.showReserveModal = false;
+    this.selectedServiceToReserve = null;
+    this.reserveError = '';
+    this.openNotif('Annulation', 'Réservation annulée.', 'warning');
+  }
+
+  confirmReserve(): void {
+    if (!this.selectedServiceToReserve?.idServicePrestation) return;
+
+    const nom = this.reserveForm.nom.trim();
+    const prenom = this.reserveForm.prenom.trim();
+    const adresse = this.reserveForm.adresse.trim();
+    const telephone = this.reserveForm.telephone.trim();
+
+    if (!nom || !prenom || !adresse || !telephone) {
+      this.reserveError = 'Veuillez remplir tous les champs (nom, prénom, adresse, téléphone).';
+      return;
+    }
+
+    const serviceId = this.selectedServiceToReserve.idServicePrestation;
+    const serviceNom = this.selectedServiceToReserve.nom;
+    const payload: ReservationPayload = {
+      date: new Date().toISOString().slice(0, 10),
+      statut: 'EN_ATTENTE',
+      description: `Client: ${prenom} ${nom} | Adresse: ${adresse} | Tél: ${telephone}`,
+      serviceId,
+      userId: 0
+    };
+
+    this.reserveSaving = true;
+    this.reserveError = '';
+    this.reservationService.create(serviceId, payload).subscribe({
+      next: () => {
+        this.reserveSaving = false;
+        this.showReserveModal = false;
+        this.selectedServiceToReserve = null;
+        this.openNotif('Confirmation', `Réservation confirmée pour "${serviceNom}" !`, 'success');
+      },
+      error: (err) => {
+        this.reserveSaving = false;
+        const msg =
+            err?.error?.message || err?.error?.error || 'Erreur lors de la confirmation de la réservation.';
+        this.reserveError = msg;
+        this.openNotif('Erreur', msg, 'danger');
+      }
+    });
+  }
+
+  openNotif(title: string, message: string, type: 'success' | 'warning' | 'danger' = 'success'): void {
+    this.notifTitle = title;
+    this.notifMessage = message;
+    this.notifType = type;
+    this.showNotifModal = true;
+  }
+
+  closeNotif(): void {
+    this.showNotifModal = false;
+    this.notifTitle = '';
+    this.notifMessage = '';
   }
 }

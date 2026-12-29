@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Creneau, ReservationPayload, ReservationService } from '../../services/reservation.service';
 
 @Component({
@@ -11,7 +11,7 @@ import { Creneau, ReservationPayload, ReservationService } from '../../services/
   templateUrl: './ajouter-reservation.component.html',
   styleUrl: '../../shared/tablestyle.css'
 })
-export class AjouterReservationComponent {
+export class AjouterReservationComponent implements OnInit {
   serviceId: number | null = null;
   userId: number | null = null;
   date = new Date().toISOString().slice(0, 10);
@@ -28,8 +28,20 @@ export class AjouterReservationComponent {
 
   constructor(
       private router: Router,
+      private route: ActivatedRoute,
       private reservationService: ReservationService
   ) {}
+
+  ngOnInit(): void {
+    const serviceIdParam = this.route.snapshot.queryParamMap.get('serviceId');
+    if (serviceIdParam) {
+      const parsed = Number(serviceIdParam);
+      if (!Number.isNaN(parsed) && parsed > 0) {
+        this.serviceId = parsed;
+        this.onServiceChange();
+      }
+    }
+  }
 
   onServiceChange(): void {
     this.selectedCreneauId = null;
