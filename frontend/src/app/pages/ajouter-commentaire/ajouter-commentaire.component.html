@@ -1,0 +1,72 @@
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2 class="panel-title">
+                {{ editingId != null ? 'Modifier le commentaire' : 'Nouveau commentaire' }}
+            </h2>
+            <p class="panel-sub">Renseignez le commentaire et la publication associée, puis confirmez.</p>
+        </div>
+    </div>
+
+    <form class="p-3 pt-0" (ngSubmit)="save()">
+        <div class="mb-3">
+            <label class="form-label" for="comPublication">Publication</label>
+            <select
+                    id="comPublication"
+                    class="form-select"
+                    name="publicationId"
+                    [(ngModel)]="form.publicationId"
+            >
+                <option [ngValue]="null">Aucune / non associée</option>
+                <option *ngFor="let pub of publications" [ngValue]="pub.id">
+                    #{{ pub.id }} — {{ pub.titre }}
+                </option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="comImage">Image (URL ou nom)</label>
+            <input
+                    id="comImage"
+                    class="form-control"
+                    type="text"
+                    name="image"
+                    [(ngModel)]="form.image"
+                    placeholder="Optionnel"
+            />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="comDescription">Description</label>
+            <textarea
+                    id="comDescription"
+                    class="form-control"
+                    rows="3"
+                    name="description"
+                    [(ngModel)]="form.description"
+                    placeholder="Écrivez votre commentaire..."
+                    required
+            ></textarea>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button
+                    type="submit"
+                    class="btn btn-brand flex-grow-1"
+                    [disabled]="saving || loading || !form.description.trim()"
+            >
+                {{ saving ? 'Enregistrement...' : (editingId != null ? 'Enregistrer' : "Confirmer l'ajout") }}
+            </button>
+            <button type="button" class="btn btn-light border" (click)="cancel()">Annuler</button>
+        </div>
+
+        <div
+                class="form-msg mt-3"
+                [class.success]="formMsgType === 'success'"
+                [class.error]="formMsgType === 'error'"
+                aria-live="polite"
+        >
+            {{ formMsg }}
+        </div>
+    </form>
+</div>

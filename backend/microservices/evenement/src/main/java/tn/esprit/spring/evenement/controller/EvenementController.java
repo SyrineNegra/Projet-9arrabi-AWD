@@ -1,5 +1,6 @@
 package tn.esprit.spring.evenement.controller;
 
+import tn.esprit.spring.evenement.dto.LocalisationDTO;
 import tn.esprit.spring.evenement.entity.Evenement;
 import tn.esprit.spring.evenement.service.IEvenementService;
 
@@ -7,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/evenements")
+@RequestMapping("/api/evenements")
 public class EvenementController {
 
     private final IEvenementService evenementService;
@@ -16,25 +17,26 @@ public class EvenementController {
         this.evenementService = evenementService;
     }
 
-    // Ajouter un evenement
     @PostMapping
     public Evenement creerEvenement(@RequestBody Evenement evenement) {
         return evenementService.creerEvenement(evenement);
     }
 
-    // Afficher tous les evenements
     @GetMapping
     public List<Evenement> afficherEvenements() {
         return evenementService.afficherEvenements();
     }
 
-    // Afficher un evenement par ID
     @GetMapping("/{id}")
     public Evenement afficherEvenement(@PathVariable Long id) {
         return evenementService.afficherEvenement(id);
     }
 
-    // Modifier un evenement
+    @GetMapping("/{id}/localisation")
+    public LocalisationDTO afficherLocalisationEvenement(@PathVariable Long id) {
+        return evenementService.afficherLocalisationEvenement(id);
+    }
+
     @PutMapping("/{id}")
     public Evenement modifierEvenement(
             @PathVariable Long id,
@@ -43,7 +45,6 @@ public class EvenementController {
         return evenementService.modifierEvenement(id, evenement);
     }
 
-    // Annuler (supprimer) un evenement
     @DeleteMapping("/{id}")
     public void annulerEvenement(@PathVariable Long id) {
         evenementService.annulerEvenement(id);

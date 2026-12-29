@@ -1,0 +1,21 @@
+# Un mot ou une expression par ligne (redémarrer le service après modification)
+# Français
+idiot
+crétin
+merde
+putain
+connard
+connasse
+con
+salope
+encule
+batard
+pute
+ta gueule
+# Anglais
+fuck
+fucking
+shit
+bitch
+asshole
+# Ajoutez ici vos mots en arabe / arabizi

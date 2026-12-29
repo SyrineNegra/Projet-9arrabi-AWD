@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>9arrabi — Prestations &amp; Devis (Keycloak)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=4">
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-logo">9</div>
+                <div>
+                    <span class="brand-title">9arrabi</span>
+                    <span class="brand-sub">Microservice Prestation &amp; Keycloak</span>
+                </div>
+            </div>
+
+            <div class="topbar-right" id="userBadgeArea" style="display: none;">
+                <nav class="nav-links">
+                    <a href="index.html" class="nav-link active">Prestations</a>
+                    <a href="devis.html" class="nav-link">Liste des Devis</a>
+                    <a href="prestataires.html" class="nav-link" id="navPrestataires" style="display: none;">Prestataires</a>
+                </nav>
+                <div class="user-pill">
+                    <span class="role-badge" id="roleBadge">ROLE</span>
+                    <span class="user-name" id="userNameDisplay">Utilisateur</span>
+                </div>
+                <button class="btn btn-outline-white btn-sm" id="btnLogout">Déconnexion</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- LOGIN VIEW -->
+    <main id="loginView" class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-icon">🔐</div>
+                <h1>Bienvenue sur 9arrabi</h1>
+                <p>Connectez-vous ou créez votre compte (<strong>Client</strong> ou <strong>Prestataire</strong>) sur <strong>Keycloak</strong>.</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="tabLogin">Se connecter</button>
+                <button type="button" class="auth-tab" id="tabRegister">Créer un compte</button>
+            </div>
+
+            <form id="loginForm" class="form-stack">
+                <div class="field">
+                    <label for="username">Nom d'utilisateur</label>
+                    <input type="text" id="username" placeholder="ex: prestataire1, amine ou ahmed" required>
+                </div>
+                <div class="field">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" id="password" value="1234" required>
+                </div>
+
+                <button type="submit" class="btn btn-orange btn-full" id="btnLogin">
+                    Se connecter avec Keycloak
+                </button>
+            </form>
+
+            <form id="registerForm" class="form-stack" style="display: none;">
+                <div class="field-row">
+                    <div class="field">
+                        <label for="regFirstName">Prénom *</label>
+                        <input type="text" id="regFirstName" placeholder="ex: Meriem" required>
+                    </div>
+                    <div class="field">
+                        <label for="regLastName">Nom *</label>
+                        <input type="text" id="regLastName" placeholder="ex: Dimassi" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="regUsername">Nom d'utilisateur *</label>
+                    <input type="text" id="regUsername" placeholder="ex: meriem.client" required>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="regEmail">Email *</label>
+                        <input type="email" id="regEmail" placeholder="ex: meriem@gmail.com" required>
+                    </div>
+                    <div class="field">
+                        <label for="regTelephone">Téléphone *</label>
+                        <input type="tel" id="regTelephone" placeholder="ex: 22 334 455" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="regPassword">Mot de passe *</label>
+                    <input type="password" id="regPassword" placeholder="Choisissez un mot de passe" required minlength="4">
+                </div>
+                <div class="field">
+                    <label>Type de compte *</label>
+                    <div class="role-choice-grid">
+                        <label class="role-choice">
+                            <input type="radio" name="regRole" value="client" checked>
+                            <div class="role-choice-box">
+                                <strong>Simple Client</strong>
+                                <small>Consulter &amp; proposer des devis</small>
+                            </div>
+                        </label>
+                        <label class="role-choice">
+                            <input type="radio" name="regRole" value="prestataire">
+                            <div class="role-choice-box">
+                                <strong>Prestataire</strong>
+                                <small>Publier &amp; gérer prestations/devis</small>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-orange btn-full" id="btnRegister">
+                    Créer mon compte et me connecter
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- DASHBOARD VIEW -->
+    <main id="appView" class="container" style="display: none;">
+
+        <!-- Role Info Banner -->
+        <section class="role-banner">
+            <div>
+                <h2 id="welcomeTitle">Bienvenue</h2>
+                <p id="roleDescription">Permissions actives</p>
+            </div>
+            <div class="banner-actions">
+                <button class="btn btn-outline-blue btn-sm" id="btnToggleToken">Voir Token JWT</button>
+                <button class="btn btn-outline-orange btn-sm" id="btnMesPrestations" style="display: none;">Mes Prestations</button>
+                <button class="btn btn-orange" id="btnNewService" style="display: none;">+ Nouvelle Prestation</button>
+            </div>
+        </section>
+
+        <!-- Collapsible JWT Inspector -->
+        <section id="tokenPanel" class="card token-panel" style="display: none;">
+            <div class="card-header">
+                <h3>Token JWT Keycloak (Bearer)</h3>
+                <button class="btn btn-sm btn-outline-blue" id="btnCopyToken">Copier</button>
+            </div>
+            <pre id="tokenPreview" class="token-code"></pre>
+        </section>
+
+        <!-- Search & Filter Bar (Available to all authenticated roles) -->
+        <section class="card filter-card">
+            <div class="filter-grid">
+                <div class="field">
+                    <label for="searchMotCle">Mot-clé (nom / description)</label>
+                    <input type="text" id="searchMotCle" placeholder="ex: peinture, plomberie...">
+                </div>
+                <div class="field">
+                    <label for="searchCategorie">Catégorie</label>
+                    <input type="text" id="searchCategorie" placeholder="ex: bricolage, cours...">
+                </div>
+                <div class="field">
+                    <label for="searchPrixMax">Prix max (DT)</label>
+                    <input type="number" id="searchPrixMax" min="0" step="1" placeholder="ex: 150">
+                </div>
+                <div class="field">
+                    <label for="sortPrix">Trier par prix</label>
+                    <select id="sortPrix">
+                        <option value="">Par défaut</option>
+                        <option value="asc">Prix croissant (↑)</option>
+                        <option value="desc">Prix décroissant (↓)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-blue" id="btnApplyFilters">Rechercher / Trier</button>
+                <button class="btn btn-outline-blue" id="btnResetFilters">Tout afficher</button>
+            </div>
+        </section>
+
+        <!-- Services Grid -->
+        <section>
+            <div class="section-head">
+                <h3>Prestations disponibles <span class="count-pill" id="servicesCount">0</span></h3>
+            </div>
+            <div id="servicesGrid" class="services-grid"></div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: Create / Edit Service (Prestataire / Admin) -->
+    <div id="serviceModal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="serviceModalTitle">Nouvelle Prestation</h3>
+                <button class="modal-close" data-close="serviceModal">&times;</button>
+            </div>
+            <form id="serviceForm" class="form-stack">
+                <input type="hidden" id="srvId">
+                <div class="field">
+                    <label for="srvNom">Nom du service *</label>
+                    <input type="text" id="srvNom" required placeholder="ex: Peinture intérieure">
+                </div>
+                <div class="field">
+                    <label for="srvCategorie">Catégorie *</label>
+                    <input type="text" id="srvCategorie" required placeholder="ex: peinture, bricolage, cours">
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="srvPrix">Prix (DT) *</label>
+                        <input type="number" id="srvPrix" step="0.5" min="0" required placeholder="120">
+                    </div>
+                    <div class="field">
+                        <label for="srvDuree">Durée (heures) *</label>
+                        <input type="number" id="srvDuree" step="0.5" min="0.5" required placeholder="3">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="srvTelephone">Téléphone du prestataire *</label>
+                    <input type="tel" id="srvTelephone" required placeholder="ex: 22 334 455">
+                </div>
+                <div class="field">
+                    <label for="srvDescription">Description</label>
+                    <textarea id="srvDescription" rows="3" placeholder="Détails de la prestation..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline-blue" data-close="serviceModal">Annuler</button>
+                    <button type="submit" class="btn btn-orange">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Propose Devis (Client / Admin) -->
+    <div id="devisModal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Proposer un Devis</h3>
+                <button class="modal-close" data-close="devisModal">&times;</button>
+            </div>
+            <form id="devisForm" class="form-stack">
+                <input type="hidden" id="devServiceId">
+                <p class="modal-service-ref">Service : <strong id="devServiceName"></strong></p>
+                <div class="field">
+                    <label for="devPrix">Prix proposé (DT) *</label>
+                    <input type="number" id="devPrix" step="0.5" min="1" required placeholder="100">
+                </div>
+                <div class="field">
+                    <label for="devDureeEstimee">Date estimée de réalisation</label>
+                    <input type="date" id="devDureeEstimee">
+                </div>
+                <div class="field">
+                    <label for="devTelephone">Votre téléphone *</label>
+                    <input type="tel" id="devTelephone" required placeholder="ex: 55 112 233">
+                </div>
+                <div class="field">
+                    <label for="devCondition">Conditions</label>
+                    <input type="text" id="devCondition" placeholder="ex: Paiement à la livraison">
+                </div>
+                <div class="field">
+                    <label for="devDescription">Description / Message *</label>
+                    <textarea id="devDescription" rows="3" required placeholder="Précisez votre demande..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline-blue" data-close="devisModal">Annuler</button>
+                    <button type="submit" class="btn btn-orange">Envoyer le devis</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js?v=5"></script>
+</body>
+</html>

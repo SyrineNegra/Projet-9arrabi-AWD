@@ -26,6 +26,8 @@ public class Evenement {
     @Temporal(TemporalType.TIMESTAMP)
     private Date dateFin;
 
+    private Long localisationId;
+
     @JsonIgnore
     @OneToMany(mappedBy = "evenement",
             cascade = CascadeType.ALL)
@@ -88,6 +90,14 @@ public class Evenement {
 
     public void setDateFin(Date dateFin) {
         this.dateFin = dateFin;
+    }
+
+    public Long getLocalisationId() {
+        return localisationId;
+    }
+
+    public void setLocalisationId(Long localisationId) {
+        this.localisationId = localisationId;
     }
 
     public List<Participation> getParticipations() {

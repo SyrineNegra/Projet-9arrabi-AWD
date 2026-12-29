@@ -1,0 +1,58 @@
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2 class="panel-title">{{ editingId != null ? 'Modifier la prestation' : 'Nouvelle prestation' }}</h2>
+            <p class="panel-sub">Renseignez les informations du service, puis confirmez.</p>
+        </div>
+    </div>
+
+    <form class="p-3 pt-0" (ngSubmit)="save()">
+        <div class="mb-3">
+            <label class="form-label" for="srvNom">Nom</label>
+            <input id="srvNom" class="form-control" type="text" name="nom" [(ngModel)]="form.nom" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="srvCat">Catégorie</label>
+            <input id="srvCat" class="form-control" type="text" name="categorie" [(ngModel)]="form.categorie" />
+        </div>
+
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="form-label" for="srvPrix">Prix</label>
+                <input id="srvPrix" class="form-control" type="number" step="0.01" min="0" name="prix" [(ngModel)]="form.prix" required />
+            </div>
+            <div class="col-6">
+                <label class="form-label" for="srvDuree">Durée (h)</label>
+                <input id="srvDuree" class="form-control" type="number" step="any" min="0.1" name="duree" [(ngModel)]="form.duree" required />
+            </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="form-label" for="srvPrestNom">Nom prestataire</label>
+                <input id="srvPrestNom" class="form-control" type="text" name="prestataireNom" [(ngModel)]="form.prestataireNom" />
+            </div>
+            <div class="col-6">
+                <label class="form-label" for="srvPrestTel">Téléphone</label>
+                <input id="srvPrestTel" class="form-control" type="text" name="prestataireTelephone" [(ngModel)]="form.prestataireTelephone" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="srvDesc">Description</label>
+            <textarea id="srvDesc" class="form-control" rows="3" name="description" [(ngModel)]="form.description"></textarea>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-brand flex-grow-1" [disabled]="saving || !form.nom.trim()">
+                {{ saving ? 'Enregistrement...' : (editingId != null ? 'Enregistrer' : "Confirmer l'ajout") }}
+            </button>
+            <button type="button" class="btn btn-light border" (click)="cancel()">Annuler</button>
+        </div>
+
+        <div class="form-msg mt-3" [class.success]="formMsgType === 'success'" [class.error]="formMsgType === 'error'">
+            {{ formMsg }}
+        </div>
+    </form>
+</div>

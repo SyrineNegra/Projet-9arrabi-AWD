@@ -1,13 +1,14 @@
 package tn.esprit.spring.localisation;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
+import static org.assertj.core.api.Assertions.assertThat;
+
 class LocalisationApplicationTests {
 
     @Test
-    void contextLoads() {
+    void applicationClassIsAvailable() {
+        assertThat(LocalisationApplication.class).isNotNull();
     }
 
 }

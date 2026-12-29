@@ -1,0 +1,50 @@
+<div class="forum-container">
+    <header class="forum-header">
+        <h1>Forum</h1>
+        <input
+                type="text"
+                class="search-input"
+                placeholder="Rechercher une publication..."
+                [(ngModel)]="searchTerm"
+                (input)="onSearch()"
+        />
+    </header>
+
+    @if (loading) {
+        <p>Chargement...</p>
+    } @else if (searchTerm.trim()) {
+        <section class="search-results">
+            <h2>Résultats pour « {{ searchTerm }} » ({{ searchResults.length }})</h2>
+            @if (searchResults.length === 0) {
+                <p class="empty">Aucune publication trouvée.</p>
+            } @else {
+                <div class="pub-list">
+                    @for (pub of searchResults; track pub.id) {
+                        <a [routerLink]="['/forum/publication', pub.id]" class="pub-card">
+                            <div class="pub-info">
+                                <h3>{{ pub.titre }}</h3>
+                                <p>{{ pub.description | slice:0:120 }}...</p>
+                            </div>
+                            <div class="pub-meta">
+                                <span class="badge">{{ pub.categorie }}</span>
+                                <span>❤️ {{ pub.nombre_likes }}</span>
+                            </div>
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+    } @else {
+        <section class="categories-list">
+            @for (cat of categories; track cat.nom) {
+                <a
+                        [routerLink]="['/forum/categorie', cat.nom]"
+                        class="category-card"
+                >
+                    <span class="cat-name">{{ cat.nom }}</span>
+                    <span class="cat-count">{{ cat.count }} publication(s)</span>
+                </a>
+            }
+        </section>
+    }
+</div>

@@ -1,6 +1,8 @@
 package tn.esprit.spring.produit.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.servers.Server;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -29,6 +31,13 @@ public class Commande
     @Column(nullable = false)
     private float fraisLivraison;
 
-    @ManyToOne(optional = false)
+    @ManyToOne
+    @JoinColumn(name="produit_id")
     Produit produit;
+
+    @Transient
+    Long produitId;
+
+    @Transient
+    Integer quantite;
 }

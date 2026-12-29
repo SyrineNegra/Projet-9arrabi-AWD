@@ -1,0 +1,139 @@
+<div class="col-12">
+    <div class="panel">
+        <div class="panel-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="panel-title">
+                    {{ activeTab === 'produits' ? 'Liste des produits' : 'Liste des commandes' }}
+                </h2>
+                <p class="panel-sub">
+                    {{ activeTab === 'produits'
+                    ? 'Gérez votre catalogue produit.'
+                    : 'Gérez les commandes associées aux produits.' }}
+                </p>
+            </div>
+            <button type="button" class="btn btn-brand" (click)="goToAdd()">
+                <i class="bi bi-plus-lg"></i>
+                {{ activeTab === 'produits' ? 'Ajouter un produit' : 'Ajouter une commande' }}
+            </button>
+        </div>
+
+        <!-- Tabs Produits / Commandes -->
+        <ul class="nav nav-tabs px-3 pt-2" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button
+                        type="button"
+                        class="nav-link"
+                        [class.active]="activeTab === 'produits'"
+                        (click)="setTab('produits')">
+                    <i class="bi bi-box-seam me-1"></i> Produits
+                    <span class="badge bg-secondary ms-1">{{ produits.length }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button
+                        type="button"
+                        class="nav-link"
+                        [class.active]="activeTab === 'commandes'"
+                        (click)="setTab('commandes')">
+                    <i class="bi bi-receipt me-1"></i> Commandes
+                    <span class="badge bg-secondary ms-1">{{ commandes.length }}</span>
+                </button>
+            </li>
+        </ul>
+
+        <!-- Onglet Produits -->
+        <div *ngIf="activeTab === 'produits'" class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Description</th>
+                    <th>Prix</th>
+                    <th>Stock</th>
+                    <th>Catégorie</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngIf="loading">
+                    <td colspan="7" class="empty-hint">Chargement...</td>
+                </tr>
+                <tr *ngIf="!loading && error">
+                    <td colspan="7" class="empty-hint text-danger">{{ error }}</td>
+                </tr>
+                <tr *ngIf="!loading && !error && (isEmpty || produits.length === 0)">
+                    <td colspan="7" class="empty-hint">Aucun produit enregistré.</td>
+                </tr>
+                <tr *ngFor="let p of produits">
+                    <td><span class="id-pill">{{ p.id }}</span></td>
+                    <td>{{ p.nom }}</td>
+                    <td>{{ p.description }}</td>
+                    <td>{{ p.prix }}</td>
+                    <td>{{ p.stock }}</td>
+                    <td>{{ p.categorie }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button type="button" class="action-btn" title="Modifier" (click)="edit(p)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button" class="action-btn danger" title="Supprimer" (click)="remove(p)">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Onglet Commandes -->
+        <div *ngIf="activeTab === 'commandes'" class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                    <th>Total</th>
+                    <th>Frais livraison</th>
+                    <th>Produit ID</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngIf="loading">
+                    <td colspan="7" class="empty-hint">Chargement...</td>
+                </tr>
+                <tr *ngIf="!loading && error">
+                    <td colspan="7" class="empty-hint text-danger">{{ error }}</td>
+                </tr>
+                <tr *ngIf="!loading && !error && (isEmpty || commandes.length === 0)">
+                    <td colspan="7" class="empty-hint">Aucune commande enregistrée.</td>
+                </tr>
+                <tr *ngFor="let cmd of commandes">
+                    <td><span class="id-pill">{{ cmd.id }}</span></td>
+                    <td>{{ cmd.date }}</td>
+                    <td>{{ cmd.status }}</td>
+                    <td>{{ cmd.total }}</td>
+                    <td>{{ cmd.fraisLivraison }}</td>
+                    <td>
+                        {{ getProduitId(cmd) }}
+                        <small class="text-muted" *ngIf="getProduitNom(cmd)">({{ getProduitNom(cmd) }})</small>
+                    </td>
+                    <td>
+                        <div class="actions-cell">
+                            <button type="button" class="action-btn" title="Modifier" (click)="editCommande(cmd)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button" class="action-btn danger" title="Supprimer" (click)="removeCommande(cmd)">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

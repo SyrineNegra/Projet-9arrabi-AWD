@@ -1,11 +1,14 @@
 package tn.esprit.spring.reservation.service.impl;
 
+import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.spring.reservation.client.ServicePrestationClient;
 import tn.esprit.spring.reservation.dto.CreneauDto;
 import tn.esprit.spring.reservation.dto.ReservationRequestDto;
 import tn.esprit.spring.reservation.dto.ReservationResponseDto;
+import tn.esprit.spring.reservation.dto.ServicePrestationDto;
 import tn.esprit.spring.reservation.entity.Creneau;
 import tn.esprit.spring.reservation.entity.Reservation;
 import tn.esprit.spring.reservation.entity.StatutReservation;
@@ -25,6 +28,29 @@ public class ReservationServiceImpl implements IReservationService {
 
     private final ReservationRepository reservationRepository;
     private final CreneauRepository creneauRepository;
+    private final ServicePrestationClient servicePrestationClient;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ServicePrestationDto> getAllServices() {
+        return servicePrestationClient.findAll();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ServicePrestationDto getServiceById(Long serviceId) {
+        try {
+            return servicePrestationClient.findById(serviceId);
+        } catch (FeignException.NotFound ex) {
+            throw new ResourceNotFoundException("Service introuvable avec l'ID: " + serviceId);
+        } catch (FeignException ex) {
+            String msg = ex.contentUTF8();
+            if (ex.status() == 404 || (msg != null && msg.toLowerCase().contains("introuvable"))) {
+                throw new ResourceNotFoundException("Service introuvable avec l'ID: " + serviceId);
+            }
+            throw new BadRequestException("Impossible de contacter le microservice prestation: " + ex.getMessage());
+        }
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -57,6 +83,8 @@ public class ReservationServiceImpl implements IReservationService {
         if (serviceId == null) {
             throw new BadRequestException("L'identifiant du service est obligatoire.");
         }
+
+        ServicePrestationDto service = getServiceById(serviceId);
 
         Creneau creneau = null;
         if (request.getCreneauId() != null) {
@@ -94,7 +122,7 @@ public class ReservationServiceImpl implements IReservationService {
         }
 
         Reservation saved = reservationRepository.save(reservation);
-        return mapToResponse(saved);
+        return mapToResponse(saved, service);
     }
 
     @Override
@@ -184,6 +212,18 @@ public class ReservationServiceImpl implements IReservationService {
     }
 
     private ReservationResponseDto mapToResponse(Reservation r) {
+        ServicePrestationDto service = null;
+        if (r.getServiceId() != null) {
+            try {
+                service = servicePrestationClient.findById(r.getServiceId());
+            } catch (FeignException ignored) {
+                // Ne bloque pas la lecture des réservations si le service prestation est indisponible
+            }
+        }
+        return mapToResponse(r, service);
+    }
+
+    private ReservationResponseDto mapToResponse(Reservation r, ServicePrestationDto service) {
         CreneauDto creneauDto = null;
         if (r.getCreneau() != null) {
             Creneau c = r.getCreneau();
@@ -205,6 +245,7 @@ public class ReservationServiceImpl implements IReservationService {
                 .serviceId(r.getServiceId())
                 .userId(r.getUserId())
                 .creneau(creneauDto)
+                .service(service)
                 .build();
     }
 }
