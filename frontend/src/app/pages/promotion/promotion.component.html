@@ -1,0 +1,189 @@
+<div class="col-12">
+    <div class="panel">
+        <div class="panel-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="panel-title">
+                    {{ activeTab === 'promotions' ? 'Liste des promotions' : 'Liste des codes promo' }}
+                </h2>
+                <p class="panel-sub">
+                    {{ activeTab === 'promotions'
+                    ? 'Gérez vos campagnes promotionnelles et générez des codes.'
+                    : 'Gérez les codes promo, quotas et révocations.' }}
+                </p>
+            </div>
+            <button type="button" class="btn btn-brand" (click)="goToAdd()">
+                <i class="bi bi-plus-lg"></i>
+                Ajouter une promotion
+            </button>
+        </div>
+
+        <!-- Tabs Promotions / Codes Promo -->
+        <ul class="nav nav-tabs px-3 pt-2" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button
+                        type="button"
+                        class="nav-link"
+                        [class.active]="activeTab === 'promotions'"
+                        (click)="setTab('promotions')">
+                    <i class="bi bi-percent me-1"></i> Promotions
+                    <span class="badge bg-secondary ms-1">{{ promotions.length }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button
+                        type="button"
+                        class="nav-link"
+                        [class.active]="activeTab === 'codes'"
+                        (click)="setTab('codes')">
+                    <i class="bi bi-ticket-perforated me-1"></i> Codes promo
+                    <span class="badge bg-secondary ms-1">{{ codesPromo.length }}</span>
+                </button>
+            </li>
+        </ul>
+
+        <div
+                *ngIf="feedback"
+                class="alert mx-3 mt-3 mb-0 py-2 small"
+                [class.alert-success]="feedbackType === 'success'"
+                [class.alert-danger]="feedbackType === 'error'"
+                role="alert">
+            {{ feedback }}
+        </div>
+
+        <!-- Onglet Promotions -->
+        <div *ngIf="activeTab === 'promotions'" class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Titre</th>
+                    <th>Description</th>
+                    <th>Type</th>
+                    <th>Valeur</th>
+                    <th>Période</th>
+                    <th>Statut</th>
+                    <th>Codes</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngIf="loading">
+                    <td colspan="9" class="empty-hint">Chargement...</td>
+                </tr>
+                <tr *ngIf="!loading && error">
+                    <td colspan="9" class="empty-hint text-danger">{{ error }}</td>
+                </tr>
+                <tr *ngIf="!loading && !error && (isEmpty || promotions.length === 0)">
+                    <td colspan="9" class="empty-hint">Aucune promotion enregistrée.</td>
+                </tr>
+                <tr *ngFor="let p of promotions">
+                    <td><span class="id-pill">{{ p.id }}</span></td>
+                    <td>{{ p.titre }}</td>
+                    <td>{{ p.description }}</td>
+                    <td>{{ p.typeReduction }}</td>
+                    <td>
+                        {{ p.valeur }}{{ p.typeReduction === 'POURCENTAGE' ? '%' : '' }}
+                    </td>
+                    <td>
+                        {{ p.dateDebut }}
+                        <small class="text-muted">→ {{ p.dateFin }}</small>
+                    </td>
+                    <td>
+                        <span
+                                class="badge"
+                                [ngClass]="p.statut === 'ACTIVE' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'">
+                            {{ p.statut }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary">{{ p.codesPromo?.length ?? 0 }}</span>
+                    </td>
+                    <td>
+                        <div class="actions-cell">
+                            <button
+                                    type="button"
+                                    class="action-btn"
+                                    title="Générer code promo"
+                                    [disabled]="generatingPromoId === p.id"
+                                    (click)="genererCode(p)">
+                                <i class="bi bi-ticket-perforated"></i>
+                            </button>
+                            <button
+                                    type="button"
+                                    class="action-btn"
+                                    [title]="p.statut === 'ACTIVE' ? 'Désactiver' : 'Activer'"
+                                    (click)="toggleStatut(p)">
+                                <i class="bi" [ngClass]="p.statut === 'ACTIVE' ? 'bi-pause-circle' : 'bi-play-circle'"></i>
+                            </button>
+                            <button type="button" class="action-btn" title="Modifier" (click)="edit(p)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button" class="action-btn danger" title="Supprimer" (click)="remove(p)">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Onglet Codes Promo -->
+        <div *ngIf="activeTab === 'codes'" class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Code</th>
+                    <th>Promotion</th>
+                    <th>Quota</th>
+                    <th>Statut</th>
+                    <th>Expiration</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngIf="loading">
+                    <td colspan="7" class="empty-hint">Chargement...</td>
+                </tr>
+                <tr *ngIf="!loading && error">
+                    <td colspan="7" class="empty-hint text-danger">{{ error }}</td>
+                </tr>
+                <tr *ngIf="!loading && !error && (isEmpty || codesPromo.length === 0)">
+                    <td colspan="7" class="empty-hint">Aucun code promo enregistré.</td>
+                </tr>
+                <tr *ngFor="let c of codesPromo">
+                    <td><span class="id-pill">{{ c.id }}</span></td>
+                    <td><span class="id-pill">{{ c.code }}</span></td>
+                    <td>{{ getPromotionTitre(c) }}</td>
+                    <td>{{ c.quota }}</td>
+                    <td>
+                        <span
+                                class="badge"
+                                [ngClass]="c.status === 'ACTIF' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'">
+                            {{ c.status }}
+                        </span>
+                    </td>
+                    <td>{{ c.dateExpiration }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button type="button" class="action-btn" title="Utiliser (consommer)" (click)="utiliserCode(c)">
+                                <i class="bi bi-check2-circle"></i>
+                            </button>
+                            <button type="button" class="action-btn" title="Vérifier quota" (click)="verifierQuota(c)">
+                                <i class="bi bi-speedometer2"></i>
+                            </button>
+                            <button type="button" class="action-btn" title="Révoquer" (click)="revoquerCode(c)">
+                                <i class="bi bi-slash-circle"></i>
+                            </button>
+                            <button type="button" class="action-btn danger" title="Supprimer" (click)="removeCode(c)">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

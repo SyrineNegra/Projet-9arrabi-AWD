@@ -1,0 +1,115 @@
+<!-- src/app/components/ajouter-evenement/ajouter-evenement.component.html -->
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2 class="panel-title">
+                {{ editingId != null ? 'Modifier l’événement' : 'Nouvel événement' }}
+            </h2>
+            <p class="panel-sub">Renseignez les informations de l’événement, puis confirmez.</p>
+        </div>
+    </div>
+
+    <form class="p-3 pt-0" (ngSubmit)="save()">
+        <div class="mb-3">
+            <label class="form-label" for="evTitre">Titre</label>
+            <input
+                    id="evTitre"
+                    class="form-control"
+                    type="text"
+                    name="titre"
+                    [(ngModel)]="form.titre"
+                    placeholder="Ex. Forum Small Business"
+                    required
+            />
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label" for="evType">Type d'événement</label>
+                <select
+                        id="evType"
+                        class="form-select"
+                        name="typeEvenement"
+                        [(ngModel)]="form.typeEvenement"
+                        required
+                >
+                    <option value="CONFERENCE">CONFERENCE</option>
+                    <option value="ATELIER">ATELIER</option>
+                    <option value="SEMINAIRE">SEMINAIRE</option>
+                    <option value="WEBINAIRE">WEBINAIRE</option>
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label" for="evCapacite">Capacité</label>
+                <input
+                        id="evCapacite"
+                        class="form-control"
+                        type="number"
+                        min="1"
+                        name="capacite"
+                        [(ngModel)]="form.capacite"
+                        required
+                />
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label" for="evDebut">Date de début</label>
+                <input
+                        id="evDebut"
+                        class="form-control"
+                        type="datetime-local"
+                        name="dateDebut"
+                        [(ngModel)]="form.dateDebut"
+                        required
+                />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label" for="evFin">Date de fin</label>
+                <input
+                        id="evFin"
+                        class="form-control"
+                        type="datetime-local"
+                        name="dateFin"
+                        [(ngModel)]="form.dateFin"
+                        required
+                />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="evDescription">Description</label>
+            <textarea
+                    id="evDescription"
+                    class="form-control"
+                    rows="3"
+                    name="description"
+                    [(ngModel)]="form.description"
+                    placeholder="Décrivez l'événement..."
+            ></textarea>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button
+                    type="submit"
+                    class="btn btn-brand flex-grow-1"
+                    [disabled]="saving || loading || !form.titre.trim()"
+            >
+                {{ saving ? 'Enregistrement...' : (editingId != null ? 'Enregistrer' : "Confirmer l'ajout") }}
+            </button>
+            <button type="button" class="btn btn-light border" (click)="cancel()">Annuler</button>
+        </div>
+
+        <div
+                class="form-msg mt-3"
+                [class.success]="formMsgType === 'success'"
+                [class.error]="formMsgType === 'error'"
+                aria-live="polite"
+        >
+            {{ formMsg }}
+        </div>
+    </form>
+</div>

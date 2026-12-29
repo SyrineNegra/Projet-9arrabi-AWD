@@ -1,0 +1,71 @@
+<section class="container py-4" *ngIf="produit as p">
+    <h1 class="mb-3">Commander : {{ p.nom }}</h1>
+
+    <div class="card p-4" style="max-width: 600px;">
+        <div class="mb-3">
+            <label class="form-label" for="qte">Quantité</label>
+            <input
+                    id="qte"
+                    type="number"
+                    min="1"
+                    [max]="p.stock"
+                    class="form-control"
+                    [(ngModel)]="quantite"
+                    (change)="recalculer()"
+            />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="codePromo">Code promo</label>
+            <div class="input-group">
+                <input
+                        id="codePromo"
+                        type="text"
+                        class="form-control"
+                        placeholder="Ex: PROMO20"
+                        [(ngModel)]="codePromo"
+                />
+                <button
+                        type="button"
+                        class="btn btn-outline-primary"
+                        [disabled]="applyingPromo || !codePromo.trim()"
+                        (click)="appliquerCodePromo()"
+                >
+                    {{ applyingPromo ? 'Vérification...' : 'Appliquer' }}
+                </button>
+            </div>
+            <div *ngIf="promoMessage" class="form-text text-success">{{ promoMessage }}</div>
+            <div *ngIf="promoError" class="form-text text-danger">{{ promoError }}</div>
+        </div>
+
+        <ul class="list-group mb-3">
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Sous-total</span>
+                <strong>{{ sousTotal | number:'1.2-2' }} DT</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Remise</span>
+                <strong class="text-success">-{{ montantRemise | number:'1.2-2' }} DT</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Frais de livraison</span>
+                <strong>{{ fraisLivraison | number:'1.2-2' }} DT</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Total à payer</span>
+                <strong class="fs-5">{{ totalFinal | number:'1.2-2' }} DT</strong>
+            </li>
+        </ul>
+
+        <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+        <button
+                type="button"
+                class="btn btn-brand w-100"
+                [disabled]="saving"
+                (click)="confirmerCommande()"
+        >
+            {{ saving ? 'Validation...' : 'Confirmer la commande' }}
+        </button>
+    </div>
+</section>

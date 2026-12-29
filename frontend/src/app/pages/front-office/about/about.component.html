@@ -1,0 +1,63 @@
+<section class="about-hero">
+  <div class="fo-container">
+    <span class="fo-eyebrow">Notre histoire</span>
+    <h1 class="fo-h1">À propos de <span class="accent">9arrabi</span></h1>
+    <p class="fo-lead">Une plateforme pensée pour rapprocher les gens de ce qui se fait près de chez eux : produits, services, offres et vie locale.</p>
+  </div>
+</section>
+
+<section class="fo-section">
+  <div class="fo-container about-story">
+    <div>
+      <span class="fo-eyebrow">Notre mission</span>
+      <h2 class="fo-h2">Faire découvrir le local, simplement</h2>
+      <p>9arrabi est une application web qui facilite la recherche de produits et de services locaux. Elle repose sur une architecture en microservices, chaque module étant dédié à un besoin précis : prestations, produits, promotions, événements, réservations et forum.</p>
+      <p>Notre objectif est d'offrir aux visiteurs un point d'entrée unique pour découvrir les offres proposées par les acteurs de leur ville.</p>
+      <a class="fo-btn mt-2" routerLink="/"><i class="bi bi-arrow-left"></i> Retour à l'accueil</a>
+    </div>
+    <div class="story-panel">
+      <div class="story-stat"><strong>7</strong><span>Modules prévus</span></div>
+      <div class="story-stat"><strong>1</strong><span>Module disponible</span></div>
+      <div class="story-stat"><strong>100%</strong><span>Orientation locale</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="fo-section">
+  <div class="fo-container">
+    <div class="fo-section-head">
+      <span class="fo-eyebrow">Ce qui nous guide</span>
+      <h2 class="fo-h2">Nos valeurs</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-sm-6 col-lg-3" *ngFor="let v of values">
+        <div class="fo-card h-100">
+          <div class="fo-card-icon"><i class="bi" [ngClass]="v.icon"></i></div>
+          <h3 class="fo-card-title">{{ v.title }}</h3>
+          <p class="fo-card-text">{{ v.text }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fo-section">
+  <div class="fo-container">
+    <div class="fo-section-head">
+      <span class="fo-eyebrow">Derrière la plateforme</span>
+      <h2 class="fo-h2">Les équipes par module</h2>
+      <p class="fo-lead">Chaque microservice est développé et maintenu par une équipe dédiée.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-sm-6 col-lg-4" *ngFor="let t of team">
+        <div class="team-card">
+          <span class="team-icon"><i class="bi" [ngClass]="t.icon"></i></span>
+          <div>
+            <p class="team-module">{{ t.name }}</p>
+            <p class="team-member">{{ t.member }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

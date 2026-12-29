@@ -1,0 +1,77 @@
+<section class="container py-4 evenement-details">
+    <a routerLink="/evenement" class="back-link">← Retour aux événements</a>
+
+    @if (loading) {
+        <div class="text-center text-muted py-5">Chargement...</div>
+    } @else if (error || !evenement) {
+        <div class="text-center text-danger py-5">{{ error || 'Événement introuvable.' }}</div>
+    } @else {
+        <div class="card shadow-sm mt-3">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="badge text-bg-light">{{ evenement.typeEvenement || 'Général' }}</span>
+                    <span class="id-pill">#{{ evenement.id }}</span>
+                </div>
+
+                <h1 class="h3 mb-3">{{ evenement.titre }}</h1>
+
+                @if (evenement.description) {
+                    <p class="text-muted description">{{ evenement.description }}</p>
+                }
+
+                <ul class="list-unstyled infos mb-4">
+                    <li>
+                        <i class="bi bi-calendar-event me-2"></i>
+                        <strong>Début :</strong> {{ evenement.dateDebut | date:'dd/MM/yyyy HH:mm' }}
+                    </li>
+                    <li>
+                        <i class="bi bi-calendar-check me-2"></i>
+                        <strong>Fin :</strong> {{ evenement.dateFin | date:'dd/MM/yyyy HH:mm' }}
+                    </li>
+                    <li>
+                        <i class="bi bi-people me-2"></i>
+                        <strong>Capacité :</strong> {{ evenement.capacite }} places
+                    </li>
+                    <li>
+                        <i class="bi bi-geo-alt me-2"></i>
+                        <strong>Lieu :</strong>
+                        @if (localisation) {
+                            {{ localisation.adresse }}
+                        } @else {
+                            <span class="text-muted">{{ localisationMsg || 'Chargement...' }}</span>
+                        }
+                    </li>
+                </ul>
+
+                @if (message) {
+                    <div class="alert py-2"
+                         [class.alert-success]="messageType === 'success'"
+                         [class.alert-danger]="messageType === 'error'">
+                        {{ message }}
+                    </div>
+                }
+
+                @if (!auth.isLoggedIn) {
+                    <a routerLink="/login" class="btn btn-brand">
+                        Connectez-vous pour participer
+                    </a>
+                } @else if (maParticipation) {
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        <span class="badge text-bg-success fs-6">
+                            Vous participez ({{ maParticipation.statut }})
+                        </span>
+                        <button type="button" class="btn btn-outline-danger"
+                                (click)="annuler()" [disabled]="envoi">
+                            Annuler ma participation
+                        </button>
+                    </div>
+                } @else {
+                    <button type="button" class="btn btn-brand px-4"
+                            (click)="participer()" [disabled]="envoi">
+                        {{ envoi ? 'Envoi...' : 'Participer' }}
+                    </button>
+                }
+            </div>
+        </div>
+    }
+</section>
