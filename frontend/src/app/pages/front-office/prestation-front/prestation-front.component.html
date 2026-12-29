@@ -154,6 +154,171 @@
             </div>
         </div>
 
+        <!-- Modale de formulaire de réservation -->
+        <div
+                class="rs-modal-backdrop"
+                *ngIf="reservationTarget"
+                role="dialog"
+                aria-modal="true"
+                (click)="requestVerification('cancel')"
+        >
+            <div class="rs-modal-card" (click)="$event.stopPropagation()">
+                <div class="rs-modal-header">
+                    <span>
+                        <i class="bi bi-calendar-plus me-2"></i>
+                        Réserver : <strong>{{ reservationTarget.nom }}</strong>
+                    </span>
+                    <button
+                            type="button"
+                            class="btn-close btn-close-white"
+                            aria-label="Fermer"
+                            (click)="requestVerification('cancel')"
+                    ></button>
+                </div>
+
+                <div class="rs-modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="resNom">Nom *</label>
+                            <input
+                                    id="resNom"
+                                    name="resNom"
+                                    type="text"
+                                    class="form-control"
+                                    placeholder="Votre nom"
+                                    [(ngModel)]="reservationForm.nom"
+                            />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="resPrenom">Prénom *</label>
+                            <input
+                                    id="resPrenom"
+                                    name="resPrenom"
+                                    type="text"
+                                    class="form-control"
+                                    placeholder="Votre prénom"
+                                    [(ngModel)]="reservationForm.prenom"
+                            />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="resTel">Téléphone *</label>
+                            <input
+                                    id="resTel"
+                                    name="resTel"
+                                    type="tel"
+                                    class="form-control"
+                                    placeholder="Ex: 22 123 456"
+                                    [(ngModel)]="reservationForm.tel"
+                            />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="resLieu">Lieu *</label>
+                            <input
+                                    id="resLieu"
+                                    name="resLieu"
+                                    type="text"
+                                    class="form-control"
+                                    placeholder="Ex: Tunis, Rue..."
+                                    [(ngModel)]="reservationForm.lieu"
+                            />
+                        </div>
+                    </div>
+
+                    <p class="text-danger small mt-3 mb-0" *ngIf="reservationFormError">
+                        {{ reservationFormError }}
+                    </p>
+                </div>
+
+                <div class="rs-modal-footer">
+                    <button
+                            type="button"
+                            class="btn btn-outline-clay"
+                            [disabled]="reservationSaving"
+                            (click)="requestVerification('cancel')"
+                    >
+                        Non
+                    </button>
+                    <button
+                            type="button"
+                            class="btn btn-brand"
+                            [disabled]="reservationSaving"
+                            (click)="requestVerification('confirm')"
+                    >
+                        <i class="bi bi-check2-circle me-1"></i>
+                        Confirmer
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fenêtre de vérification (Confirmer / Annuler) -->
+        <div
+                class="rs-modal-backdrop is-top"
+                *ngIf="reservationTarget && verificationAction"
+                role="dialog"
+                aria-modal="true"
+                (click)="closeVerification()"
+        >
+            <div class="rs-modal-card is-sm" (click)="$event.stopPropagation()">
+                <div class="rs-modal-header" [class.is-cancel]="verificationAction === 'cancel'">
+                    <span>
+                        <i
+                                class="bi me-2"
+                                [ngClass]="verificationAction === 'confirm' ? 'bi-shield-check' : 'bi-exclamation-triangle'"
+                        ></i>
+                        {{ verificationAction === 'confirm' ? 'Vérification de confirmation' : "Vérification d'annulation" }}
+                    </span>
+                    <button
+                            type="button"
+                            class="btn-close btn-close-white"
+                            aria-label="Fermer"
+                            [disabled]="reservationSaving"
+                            (click)="closeVerification()"
+                    ></button>
+                </div>
+
+                <div class="rs-modal-body">
+                    <ng-container *ngIf="verificationAction === 'confirm'">
+                        <p class="mb-3">
+                            Voulez-vous confirmer votre réservation pour <strong>{{ reservationTarget.nom }}</strong> ?
+                        </p>
+                        <div class="rs-summary-box small">
+                            <div><strong>Nom :</strong> {{ reservationForm.nom }}</div>
+                            <div><strong>Prénom :</strong> {{ reservationForm.prenom }}</div>
+                            <div><strong>Téléphone :</strong> {{ reservationForm.tel }}</div>
+                            <div><strong>Lieu :</strong> {{ reservationForm.lieu }}</div>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngIf="verificationAction === 'cancel'">
+                        <p class="mb-0">
+                            Voulez-vous vraiment annuler cette réservation et fermer le formulaire ?
+                        </p>
+                    </ng-container>
+                </div>
+
+                <div class="rs-modal-footer">
+                    <button
+                            type="button"
+                            class="btn btn-outline-brand"
+                            [disabled]="reservationSaving"
+                            (click)="closeVerification()"
+                    >
+                        Annuler
+                    </button>
+                    <button
+                            type="button"
+                            class="btn"
+                            [ngClass]="verificationAction === 'confirm' ? 'btn-brand' : 'btn-clay'"
+                            [disabled]="reservationSaving"
+                            (click)="confirmVerification()"
+                    >
+                        {{ reservationSaving ? 'Envoi...' : 'Confirmer' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <div *ngIf="loading" class="text-center text-muted py-4">Chargement...</div>
         <div *ngIf="!loading && error" class="text-center text-danger py-4">{{ error }}</div>
         <div *ngIf="!loading && !error && filtered.length === 0" class="text-center text-muted py-4">
@@ -181,33 +346,42 @@
                             Tél : {{ s.prestataireTelephone }}
                         </div>
                     </div>
-                    <div class="card-footer bg-transparent border-top d-flex justify-content-between align-items-center gap-2">
+                    <div class="card-footer bg-transparent border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <span class="small text-muted">Durée : {{ s.duree }} h</span>
-                        <div class="d-flex gap-1" *ngIf="isOwner(s); else clientAction">
-                            <a
-                                    [routerLink]="['/prestation', s.idServicePrestation, 'modifier']"
-                                    class="btn btn-outline-brand text-decoration-none"
-                                    (click)="$event.stopPropagation()"
-                            >
-                                Modifier
-                            </a>
-                            <button
-                                    type="button"
-                                    class="btn btn-outline-clay"
-                                    (click)="deleteService(s, $event)"
-                            >
-                                Supprimer
-                            </button>
-                        </div>
-                        <ng-template #clientAction>
+                        <div class="d-flex flex-wrap justify-content-end gap-1">
                             <button
                                     type="button"
                                     class="btn btn-brand py-1 px-3"
-                                    (click)="openDevisForm(s, $event)"
+                                    (click)="openReservationForm(s, $event)"
                             >
-                                Postuler un devis
+                                <i class="bi bi-calendar-plus me-1"></i>Réserver
                             </button>
-                        </ng-template>
+                            <ng-container *ngIf="isOwner(s); else clientDevisAction">
+                                <a
+                                        [routerLink]="['/prestation', s.idServicePrestation, 'modifier']"
+                                        class="btn btn-outline-brand text-decoration-none"
+                                        (click)="$event.stopPropagation()"
+                                >
+                                    Modifier
+                                </a>
+                                <button
+                                        type="button"
+                                        class="btn btn-outline-clay"
+                                        (click)="deleteService(s, $event)"
+                                >
+                                    Supprimer
+                                </button>
+                            </ng-container>
+                            <ng-template #clientDevisAction>
+                                <button
+                                        type="button"
+                                        class="btn btn-outline-brand py-1 px-2"
+                                        (click)="openDevisForm(s, $event)"
+                                >
+                                    Postuler un devis
+                                </button>
+                            </ng-template>
+                        </div>
                     </div>
                 </div>
             </div>

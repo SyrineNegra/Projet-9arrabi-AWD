@@ -168,3 +168,72 @@
   background: var(--bg-warm);
   color: var(--muted);
 }
+
+/* Modales Réservation & Vérification */
+.rs-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 32, 36, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1050;
+}
+
+.rs-modal-backdrop.is-top {
+  z-index: 1060;
+  background: rgba(20, 32, 36, 0.55);
+}
+
+.rs-modal-card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.rs-modal-card.is-sm {
+  max-width: 420px;
+}
+
+.rs-modal-header {
+  background: var(--brand);
+  color: #fff;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+
+.rs-modal-header.is-cancel {
+  background: var(--clay);
+}
+
+.rs-modal-body {
+  padding: 20px 18px;
+}
+
+.rs-modal-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-warm);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.rs-summary-box {
+  background: var(--brand-soft);
+  border: 1px solid #b9d4cc;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--brand-dark);
+}

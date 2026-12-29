@@ -216,6 +216,13 @@ export class PrestationComponent implements OnInit {
     this.router.navigate([s.idServicePrestation, 'modifier'], { relativeTo: this.route });
   }
 
+  reserverService(s: ServicePrestation): void {
+    if (s.idServicePrestation == null) return;
+    this.router.navigate(['/admin/reservation/ajouter'], {
+      queryParams: { serviceId: s.idServicePrestation }
+    });
+  }
+
   editDevis(d: Devis): void {
     if (d.idDevis == null) return;
     this.router.navigate(['devis', d.idDevis, 'modifier'], { relativeTo: this.route });
