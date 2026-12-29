@@ -69,7 +69,7 @@ export class ReservationService {
   ): ReservationPayload {
     const sid = Number(serviceId);
     const resolvedCreneauId = payload.creneauId ?? creneau?.id ?? payload.creneau?.id ?? null;
-    const creneauObj = resolvedCreneauId != null
+    const creneauObj = (resolvedCreneauId != null || payload.creneau || creneau)
         ? this.sanitizeCreneau(creneau ?? payload.creneau, sid, resolvedCreneauId)
         : null;
 

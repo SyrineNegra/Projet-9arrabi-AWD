@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { PrestationService } from '../../../services/prestation.service';
+import { Creneau, ReservationPayload, ReservationService } from '../../../services/reservation.service';
 import { Devis, PrestataireStatsDTO, ServicePrestation, StatutDevis } from '../../../models/prestation.model';
 import { AuthService } from '../../../services/auth.service';
 
@@ -51,8 +52,24 @@ export class PrestationFrontComponent implements OnInit {
   devisSaving = false;
   devisFormError = '';
 
+  // Formulaire de réservation (Client)
+  reservationTarget: ServicePrestation | null = null;
+  availableCreneaux: Creneau[] = [];
+  selectedCreneauId: number | null = null;
+  reservationForm = {
+    nom: '',
+    prenom: '',
+    tel: '',
+    lieu: '',
+    date: new Date().toISOString().slice(0, 10)
+  };
+  reservationSaving = false;
+  reservationFormError = '';
+  verificationAction: 'confirm' | 'cancel' | null = null;
+
   constructor(
       private prestationService: PrestationService,
+      private reservationService: ReservationService,
       private router: Router,
       public auth: AuthService
   ) {}
@@ -311,6 +328,8 @@ export class PrestationFrontComponent implements OnInit {
       this.router.navigate(['/login']);
       return;
     }
+    this.reservationTarget = null;
+    this.reservationFormError = '';
     this.devisTarget = s;
     this.devisFormError = '';
     this.devisForm = {
@@ -325,6 +344,130 @@ export class PrestationFrontComponent implements OnInit {
   closeDevisForm(): void {
     this.devisTarget = null;
     this.devisFormError = '';
+  }
+
+  // --- Client : réserver une prestation ---
+  openReservationForm(s: ServicePrestation, event: Event): void {
+    event.stopPropagation();
+    if (!this.auth.isLoggedIn) {
+      this.router.navigate(['/login']);
+      return;
+    }
+    const serviceId = s.idServicePrestation;
+    if (serviceId == null) return;
+
+    this.devisTarget = null;
+    this.devisFormError = '';
+    this.reservationTarget = s;
+    this.reservationFormError = '';
+    this.verificationAction = null;
+    this.selectedCreneauId = null;
+    this.availableCreneaux = [];
+
+    const fullName = (this.auth.currentUser?.name || '').trim();
+    const parts = fullName ? fullName.split(/\s+/) : [];
+    this.reservationForm = {
+      nom: parts.length > 1 ? parts.slice(1).join(' ') : '',
+      prenom: parts.length > 0 ? parts[0] : '',
+      tel: '',
+      lieu: '',
+      date: new Date().toISOString().slice(0, 10)
+    };
+
+    this.reservationService.listCreneauxDisponibles(serviceId).subscribe({
+      next: (list) => {
+        this.availableCreneaux = list || [];
+        if (this.availableCreneaux.length > 0 && this.availableCreneaux[0].id != null) {
+          this.selectedCreneauId = Number(this.availableCreneaux[0].id);
+          this.reservationForm.date = this.availableCreneaux[0].date || this.reservationForm.date;
+        }
+      },
+      error: () => {
+        this.availableCreneaux = [];
+      }
+    });
+  }
+
+  closeReservationForm(): void {
+    this.reservationTarget = null;
+    this.reservationFormError = '';
+    this.verificationAction = null;
+    this.availableCreneaux = [];
+    this.selectedCreneauId = null;
+  }
+
+  requestVerification(action: 'confirm' | 'cancel'): void {
+    this.reservationFormError = '';
+    if (action === 'confirm') {
+      const nom = this.reservationForm.nom.trim();
+      const prenom = this.reservationForm.prenom.trim();
+      const tel = this.reservationForm.tel.trim();
+      const lieu = this.reservationForm.lieu.trim();
+      if (!nom || !prenom || !tel || !lieu) {
+        this.reservationFormError = 'Veuillez remplir tous les champs (Nom, Prénom, Téléphone, Lieu).';
+        return;
+      }
+    }
+    this.verificationAction = action;
+  }
+
+  closeVerification(): void {
+    if (this.reservationSaving) return;
+    this.verificationAction = null;
+  }
+
+  confirmVerification(): void {
+    if (this.verificationAction === 'cancel') {
+      this.closeReservationForm();
+      return;
+    }
+    if (this.verificationAction === 'confirm') {
+      this.submitReservation();
+    }
+  }
+
+  submitReservation(): void {
+    const serviceId = this.reservationTarget?.idServicePrestation;
+    if (serviceId == null) return;
+    this.reservationFormError = '';
+
+    const nom = this.reservationForm.nom.trim();
+    const prenom = this.reservationForm.prenom.trim();
+    const tel = this.reservationForm.tel.trim();
+    const lieu = this.reservationForm.lieu.trim();
+
+    const selectedCreneau =
+        this.selectedCreneauId != null
+            ? this.availableCreneaux.find((c) => Number(c.id) === Number(this.selectedCreneauId)) ?? null
+            : null;
+
+    const date = selectedCreneau?.date || this.reservationForm.date || new Date().toISOString().slice(0, 10);
+    const description = `Client: ${prenom} ${nom} | Adresse: ${lieu} | Tél: ${tel}`;
+
+    const payload: ReservationPayload = {
+      date,
+      statut: 'EN_ATTENTE',
+      description,
+      serviceId: Number(serviceId),
+      userId: 0,
+      ...(selectedCreneau?.id != null ? { creneauId: Number(selectedCreneau.id) } : {})
+    };
+
+    this.reservationSaving = true;
+    this.reservationService.create(Number(serviceId), payload, selectedCreneau).subscribe({
+      next: () => {
+        const serviceNom = this.reservationTarget?.nom || 'la prestation';
+        this.reservationSaving = false;
+        this.closeReservationForm();
+        this.showFeedback(`Votre réservation pour "${serviceNom}" a été enregistrée avec succès.`, 'success');
+      },
+      error: (err) => {
+        this.reservationSaving = false;
+        this.verificationAction = null;
+        this.reservationFormError =
+            err?.error?.message || err?.error?.error || 'Erreur lors de la création de la réservation.';
+      }
+    });
   }
 
   submitDevis(): void {
