@@ -24,6 +24,22 @@ export class EvenementFrontComponent implements OnInit {
     formMsg = '';
     formMsgType: 'success' | 'error' | '' = '';
 
+    // --- Recherche / filtre / tri (côté navigateur) ---
+    motCle = '';
+    typeFiltre = '';
+    tri = 'dateDebut-asc';
+
+    readonly types = ['CONFERENCE', 'ATELIER', 'FORMATION', 'AUTRE'];
+
+    readonly optionsTri = [
+        { valeur: 'dateDebut-asc', libelle: 'Date de début (plus proche)' },
+        { valeur: 'dateDebut-desc', libelle: 'Date de début (plus lointaine)' },
+        { valeur: 'titre-asc', libelle: 'Titre (A → Z)' },
+        { valeur: 'titre-desc', libelle: 'Titre (Z → A)' },
+        { valeur: 'capacite-desc', libelle: 'Capacité (plus grande)' },
+        { valeur: 'capacite-asc', libelle: 'Capacité (plus petite)' }
+    ];
+
     constructor(private evenementService: EvenementService, private router: Router) {}
 
     ngOnInit(): void {
@@ -81,6 +97,55 @@ export class EvenementFrontComponent implements OnInit {
                 this.loading = false;
             }
         });
+    }
+
+    // Liste affichée : on filtre puis on trie une copie, sans modifier la liste chargée
+    get evenementsAffiches(): Evenement[] {
+        const motCle = this.normaliser(this.motCle);
+
+        const filtres = this.evenements.filter((e) => {
+            const correspondMotCle =
+                !motCle ||
+                this.normaliser(e.titre).includes(motCle) ||
+                this.normaliser(e.description).includes(motCle);
+            const correspondType = !this.typeFiltre || e.typeEvenement === this.typeFiltre;
+            return correspondMotCle && correspondType;
+        });
+
+        const [champ, ordre] = this.tri.split('-');
+        const sens = ordre === 'desc' ? -1 : 1;
+
+        return [...filtres].sort((a, b) => {
+            let comparaison = 0;
+            if (champ === 'titre') {
+                comparaison = (a.titre ?? '').localeCompare(b.titre ?? '', 'fr', { sensitivity: 'base' });
+            } else if (champ === 'capacite') {
+                comparaison = (a.capacite ?? 0) - (b.capacite ?? 0);
+            } else {
+                comparaison = this.temps(a.dateDebut) - this.temps(b.dateDebut);
+            }
+            return comparaison * sens;
+        });
+    }
+
+    reinitialiserRecherche(): void {
+        this.motCle = '';
+        this.typeFiltre = '';
+        this.tri = 'dateDebut-asc';
+    }
+
+    // Minuscules et sans accents : "Conférence" est trouvé en tapant "conference"
+    private normaliser(valeur: string | null | undefined): string {
+        return (valeur ?? '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    }
+
+    private temps(date: string | null | undefined): number {
+        const t = date ? new Date(date).getTime() : NaN;
+        return Number.isNaN(t) ? 0 : t;
     }
 
     edit(e: Evenement): void {
